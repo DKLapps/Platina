@@ -13,6 +13,9 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
     var refreshFails = false
     /// The dice trophy (12) is earned from now on.
     var diceEarned = false
+    /// Bloodborne is a PS4 game (the fixtures' Vita list becomes PS4's) and was played on the
+    /// console under its PS4 title, CUSA00207_00.
+    var playsPS4 = false
 
     var requestedPaths: [String] { lock.withLock { paths } }
 
@@ -25,9 +28,9 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
         let path = url.path
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let offset = query.first { $0.name == "offset" }?.value
-        let (failsRefresh, isExpired, dice) = lock.withLock { () -> (Bool, Bool, Bool) in
+        let (failsRefresh, isExpired, dice, ps4) = lock.withLock { () -> (Bool, Bool, Bool, Bool) in
             paths.append(path)
-            return (refreshFails, refreshFails && request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer") == true, diceEarned)
+            return (refreshFails, refreshFails && request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer") == true, diceEarned, playsPS4)
         }
 
         let status: Int
@@ -58,7 +61,8 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
         case path.hasSuffix("/profiles"):
             (status, body) = (200, try fixture("profile"))
         case path.hasSuffix("/users/me/trophyTitles"):
-            (status, body) = (200, try fixture(offset == "0" ? "trophyTitles-page1" : "trophyTitles-page2"))
+            let page = try fixture(offset == "0" ? "trophyTitles-page1" : "trophyTitles-page2")
+            (status, body) = (200, try ps4 ? Self.bloodborneOnPS4(page) : page)
         case path.contains("/users/me/npCommunicationIds/") && path.hasSuffix("/trophyGroups"):
             (status, body) = (200, try fixture(dice ? "titleProgress" : "titleProgress-before"))
         case path.hasSuffix("/trophyGroups"):
@@ -68,13 +72,70 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
         case path.contains("/npCommunicationIds/"):
             (status, body) = (200, try fixture("titleTrophies"))
         case path.hasSuffix("/titles/trophyTitles"):
-            (status, body) = (200, try fixture("trophyLinks"))
+            // Only the titles asked about are answered, as PSN does.
+            let asked = query.first { $0.name == "npTitleIds" }?.value?.split(separator: ",") ?? []
+            let links = try fixture("trophyLinks")
+            (status, body) = (200, try ps4 && asked.contains("CUSA00207_00") ? Self.addingBloodborneLink(links) : links)
         case path.contains("/gamelist/"):
-            (status, body) = (200, try fixture("playedGames"))
+            let played = try fixture("playedGames")
+            (status, body) = (200, try ps4 ? Self.addingBloodbornePlayed(played) : played)
         default:
             (status, body) = (404, Data())
         }
         return (body, HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: [:])!)
+    }
+
+    // MARK: PS4
+
+    private static func json(_ data: Data) throws -> [String: Any] {
+        try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    /// The fixtures' Bloodborne list as a PS4 game's.
+    static func bloodborneOnPS4(_ page: Data) throws -> Data {
+        var object = try json(page)
+        let titles = try #require(object["trophyTitles"] as? [[String: Any]])
+        object["trophyTitles"] = titles.map { title in
+            var title = title
+            if title["npCommunicationId"] as? String == "NPWR10600_00" { title["trophyTitlePlatform"] = "PS4" }
+            return title
+        }
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    /// Bloodborne's PS4 title in the game list: ten hours, its cover and the store's background.
+    static func addingBloodbornePlayed(_ page: Data) throws -> Data {
+        var object = try json(page)
+        var titles = try #require(object["titles"] as? [[String: Any]])
+        titles.append([
+            "titleId": "CUSA00207_00",
+            "name": "Bloodborne",
+            "imageUrl": "https://image.api.playstation.com/bloodborne.png",
+            "category": "ps4_game",
+            "playCount": 12,
+            "concept": ["media": ["images": [
+                ["url": "https://image.api.playstation.com/bloodborne-bg.jpg", "type": "BACKGROUND"],
+            ]]],
+            "firstPlayedDateTime": "2020-03-01T10:00:00.00Z",
+            "lastPlayedDateTime": "2026-11-28T21:00:00.00Z",
+            "playDuration": "PT10H",
+        ])
+        object["titles"] = titles
+        object["totalItemCount"] = titles.count
+        object["nextOffset"] = titles.count
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    /// PSN's answer for CUSA00207_00: Bloodborne's PS4 list.
+    static func addingBloodborneLink(_ links: Data) throws -> Data {
+        var object = try json(links)
+        var titles = try #require(object["titles"] as? [[String: Any]])
+        titles.append([
+            "npTitleId": "CUSA00207_00",
+            "trophyTitles": [["npServiceName": "trophy", "npCommunicationId": "NPWR10600_00"]],
+        ])
+        object["titles"] = titles
+        return try JSONSerialization.data(withJSONObject: object)
     }
 
     static let hints = #"{"data":{"hintAvailabilityRetrieve":{"trophies":[{"trophyId":"12","udsObjectId":"DICE","helpType":"HINT"}]}}}"#
@@ -141,6 +202,22 @@ struct StoreTests {
         #expect(profile.onlineId == "trophy_hunter")
 
         #expect(try store.earnedTrophies().count == 2)
+    }
+
+    @Test("A PS4 game gets its time, cover and art from the game list")
+    func ps4PlayTime() async throws {
+        let (sync, store, psn) = try makeSync()
+        psn.playsPS4 = true
+        await sync.sync()
+
+        let bloodborne = try #require(try store.game("NPWR10600_00"))
+        #expect(bloodborne.isPS4)
+        #expect(bloodborne.playSeconds == 36_000)
+        #expect(bloodborne.playCount == 12)
+        #expect(bloodborne.coverURLString?.hasSuffix("bloodborne.png") == true)
+        #expect(bloodborne.artURLString?.hasSuffix("bloodborne-bg.jpg") == true)
+        // The PS5 game keeps its time.
+        #expect(try store.game("NPWR28536_00")?.playSeconds == 137_525)
     }
 
     @Test("A sync with nothing changed fetches no trophies and asks no title twice")

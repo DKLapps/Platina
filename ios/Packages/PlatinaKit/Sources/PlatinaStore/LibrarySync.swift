@@ -212,9 +212,10 @@ public final class LibrarySync {
     /// list the library is still whole.
     private func syncPlayTime() async throws {
         do {
+            // PS5 and PS4 titles alike (the game list asks for both): a PS4 game's time, cover and
+            // art come only through its title's link to the trophy list.
             let played = try await client.playedGames()
-            let ps5 = played.filter { $0.category == nil || $0.category == "ps5_native_game" }
-            let unlinked = PlayTimeLinker.unlinkedTitleIds(played: ps5, known: try store.knownTitleIds(), limit: 25)
+            let unlinked = PlayTimeLinker.unlinkedTitleIds(played: played, known: try store.knownTitleIds(), limit: 25)
             if !unlinked.isEmpty {
                 let links = try await client.trophyLinks(forTitleIds: unlinked)
                 try store.save(links: links, asked: unlinked, at: now())
