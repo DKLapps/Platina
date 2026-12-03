@@ -25,6 +25,8 @@ extension AssignsChanges {
 }
 
 extension GameRecord: AssignsChanges {}
+extension FriendRecord: AssignsChanges {}
+extension FriendTitleRecord: AssignsChanges {}
 extension TrophyRecord: AssignsChanges {}
 extension TrophyGroupRecord: AssignsChanges {}
 extension ProfileRecord: AssignsChanges {}
@@ -372,6 +374,14 @@ public final class FriendTitleRecord {
         earnedTotal = title.earnedTrophies.total
         hasPlatinum = title.isPlatinumEarned
         lastUpdated = title.lastUpdatedDateTime
+    }
+
+    /// What the list says now; a value that did not change is not written (`assign`).
+    func update(from title: TrophyTitle) {
+        assign(\.progress, title.progress)
+        assign(\.earnedTotal, title.earnedTrophies.total)
+        assign(\.hasPlatinum, title.isPlatinumEarned)
+        assign(\.lastUpdated, title.lastUpdatedDateTime)
     }
 }
 
