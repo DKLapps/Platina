@@ -476,6 +476,23 @@ struct FriendsStoreTests {
         #expect(!psn.requestedPaths.contains { $0.hasSuffix("/profiles") })
     }
 
+    @Test("A refresh with nothing new keeps each list's rows and saves once")
+    func quietRefresh() async throws {
+        let (friends, store, _, clock) = try await make()
+        await friends.refresh()
+        let rows = Set(try store.context.fetch(FetchDescriptor<FriendTitleRecord>()).map(\.persistentModelID))
+        #expect(!rows.isEmpty)
+        let saves = store.saves
+
+        clock.advance(3600)
+        await friends.refresh(force: true)
+        #expect(friends.status == .idle)
+        // Updated in place: the same rows, and one save for the whole refresh.
+        #expect(Set(try store.context.fetch(FetchDescriptor<FriendTitleRecord>()).map(\.persistentModelID)) == rows)
+        #expect(store.saves == saves + 1)
+        #expect(store.context.hasChanges == false)
+    }
+
     @Test("A friend who left the list is forgotten with their lists")
     func formerFriend() async throws {
         let (_, store, _, _) = try await make()

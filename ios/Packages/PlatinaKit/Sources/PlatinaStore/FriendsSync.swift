@@ -21,6 +21,8 @@ public final class FriendsSync {
 
     public static let refreshInterval: TimeInterval = 12 * 3600
     public static let profileInterval: TimeInterval = 7 * 24 * 3600
+    /// How many friends a refresh reads between two saves.
+    static let friendsPerSave = 5
 
     public private(set) var status: Status = .idle
     public private(set) var lastRefreshedAt: Date?
@@ -48,24 +50,29 @@ public final class FriendsSync {
             return
         }
         status = .syncing
+        // The friends read before a failure stay: the next refresh would ask about them again.
+        defer { try? store.commit() }
         do {
             let ids = try await client.friendIds()
             try store.keepFriends(ids)
-            for id in ids {
+            for (index, id) in ids.enumerated() {
                 let profileDate = try store.friend(id)?.profileUpdatedAt
                 if profileDate.map({ now().timeIntervalSince($0) >= Self.profileInterval }) ?? true {
                     // A profile PSN will not give (privacy, a closed account) leaves the friend
                     // nameless, not the whole list failed; a session or limit error stops.
                     do {
                         let profile = try await client.profile(accountId: id)
-                        try store.saveFriendProfile(profile, accountId: id, at: now())
+                        try store.saveFriendProfile(profile, accountId: id, at: now(), saving: false)
                     } catch let error as PSNError where !error.stopsFriendsSync {
                         log.error("Friend profile: \(String(describing: error), privacy: .public)")
                     }
                 }
                 let titles = try await client.trophyTitles(of: id)
-                try store.saveFriendTitles(titles, accountId: id, at: now())
+                try store.saveFriendTitles(titles, accountId: id, at: now(), saving: false)
+                // Saved every few friends: each save makes the friends screen read again.
+                if (index + 1) % Self.friendsPerSave == 0 { try store.commit() }
             }
+            try store.commit()
             lastRefreshedAt = now()
             status = .idle
         } catch let error as PSNError {

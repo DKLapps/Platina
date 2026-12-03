@@ -5,9 +5,9 @@ import PSNKit
 import PlatinaCore
 import PlatinaAssistant
 
-/// The app's SwiftData container and every write into it. Writes happen on the main context: a
-/// sync writes one game at a time (a few dozen trophies), small enough for the main thread,
-/// and `@Query` sees each at once.
+/// The app's SwiftData container and every write into it. Writes happen on the main context
+/// (docs/decisions/2026-12-03-sync-main-context.md): a sync writes only the values that changed
+/// and saves every few games or friends, small enough for the main thread, and `@Query` sees it.
 @MainActor
 public final class LibraryStore {
     public static let cacheModels: [any PersistentModel.Type] = [
@@ -303,28 +303,40 @@ public final class LibraryStore {
         for id in accountIds where !known.contains(id) {
             context.insert(FriendRecord(accountId: id))
         }
-        try context.save()
+        try commit()
     }
 
-    public func saveFriendProfile(_ profile: PSNProfile, accountId: String, at date: Date) throws {
+    /// `saving: false` leaves the save to a later `commit()`, as a refresh of many friends does.
+    public func saveFriendProfile(_ profile: PSNProfile, accountId: String, at date: Date, saving: Bool = true) throws {
         guard let friend = try friend(accountId) else { return }
-        friend.onlineId = profile.onlineId
-        friend.avatarURLString = profile.avatarURL?.absoluteString
+        friend.assign(\.onlineId, profile.onlineId)
+        friend.assign(\.avatarURLString, profile.avatarURL?.absoluteString)
         friend.profileUpdatedAt = date
-        try context.save()
+        if saving { try commit() }
     }
 
-    /// A friend's trophy lists in place of the ones kept; nil: the friend hides them.
-    public func saveFriendTitles(_ titles: [TrophyTitle]?, accountId: String, at date: Date) throws {
+    /// A friend's trophy lists as PSN has them now; nil: the friend hides them. Kept rows are
+    /// updated in place, not deleted and inserted again: a refresh of a friend with hundreds of
+    /// lists rewrote them all while the friends screen was reading them.
+    public func saveFriendTitles(_ titles: [TrophyTitle]?, accountId: String, at date: Date, saving: Bool = true) throws {
         guard let friend = try friend(accountId) else { return }
         let descriptor = FetchDescriptor<FriendTitleRecord>(predicate: #Predicate { $0.friendId == accountId })
-        for title in try context.fetch(descriptor) { context.delete(title) }
-        friend.isHidden = titles == nil
+        let stored = Dictionary(try context.fetch(descriptor).map { ($0.gameId, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen = Set<String>()
         for title in titles ?? [] where title.isSupported {
-            context.insert(FriendTitleRecord(friendId: accountId, title: title))
+            guard seen.insert(title.npCommunicationId).inserted else { continue }
+            if let record = stored[title.npCommunicationId] {
+                record.update(from: title)
+            } else {
+                context.insert(FriendTitleRecord(friendId: accountId, title: title))
+            }
         }
+        for (gameId, record) in stored where !seen.contains(gameId) {
+            context.delete(record)
+        }
+        friend.assign(\.isHidden, titles == nil)
         friend.titlesUpdatedAt = date
-        try context.save()
+        if saving { try commit() }
     }
 
     /// A friend's progress by game (trophy list id → percent).
