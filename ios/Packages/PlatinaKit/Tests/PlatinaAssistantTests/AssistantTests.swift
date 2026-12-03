@@ -232,4 +232,20 @@ struct ConversationTests {
         #expect(conversation.messages.count <= AssistantConversation.maxKeptMessages)
         #expect(conversation.messages.first?.role == .user)
     }
+
+    @Test("Measured off the main thread, a history is trimmed the same way")
+    func trimInBackground() async {
+        var messages: [AssistantWireMessage] = []
+        for index in 0..<60 {
+            messages.append(AssistantWireMessage(role: .user, content: [AssistantWireMessage.textBlock("q\(index)")]))
+            messages.append(AssistantWireMessage(role: .assistant, content: [AssistantWireMessage.textBlock("a\(index)")]))
+        }
+        let here = AssistantConversation(transport: ScriptedTransport([]), toolkit: RecordingToolkit(), language: "ru", messages: messages)
+        let there = AssistantConversation(transport: ScriptedTransport([]), toolkit: RecordingToolkit(), language: "ru", messages: messages)
+        #expect(here.trimIfNeeded())
+        #expect(await there.trimIfNeededInBackground())
+        #expect(there.messages == here.messages)
+        // Within the limits now: nothing more goes.
+        #expect(await there.trimIfNeededInBackground() == false)
+    }
 }
