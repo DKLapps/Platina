@@ -6,6 +6,7 @@ size: m
 created: 2026-11-26
 updated: 2026-12-03
 branch: claude/admiring-cori-hx6vu7
+pr: 11
 ---
 # Зависание: игра, сессия или трофей, открытые с «Пути»
 

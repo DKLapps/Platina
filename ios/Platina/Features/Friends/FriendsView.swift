@@ -62,10 +62,13 @@ struct FriendsView: View {
             }
         } else {
             let mine = Dictionary(games.map { ($0.id, $0.progress) }, uniquingKeysWith: { first, _ in first })
+            // Every friend's games in one pass: filtering all titles once per friend made the
+            // list cost friends × titles on every redraw.
+            let byFriend = Dictionary(grouping: titles, by: \.friendId)
             CardList(friends, layout: .section, onOpen: { openedFriend = $0.accountId }) { (friend: FriendRecord) in
                 PersonRow(
                     name: friend.displayName,
-                    subtitle: standingText(friend, mine: mine),
+                    subtitle: standingText(friend, mine: mine, titles: byFriend[friend.accountId] ?? []),
                     avatar: FriendAvatar(friend: friend)
                 )
                 .padding(.vertical, AppSpacing.md)
@@ -73,12 +76,9 @@ struct FriendsView: View {
         }
     }
 
-    private func standingText(_ friend: FriendRecord, mine: [String: Int]) -> String {
+    private func standingText(_ friend: FriendRecord, mine: [String: Int], titles: [FriendTitleRecord]) -> String {
         if friend.isHidden { return String(localized: "friends.hidden") }
-        let theirs = Dictionary(
-            titles.filter { $0.friendId == friend.accountId }.map { ($0.gameId, $0.progress) },
-            uniquingKeysWith: { first, _ in first }
-        )
+        let theirs = Dictionary(titles.map { ($0.gameId, $0.progress) }, uniquingKeysWith: { first, _ in first })
         let standing = FriendStanding(FriendComparison.shared(mine: mine, theirs: theirs).values)
         if standing.shared == 0 { return String(localized: "friends.noShared") }
         return String(localized: "friends.standing \(standing.ahead) \(standing.shared)")

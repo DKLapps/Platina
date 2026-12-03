@@ -88,7 +88,10 @@ public final class LibrarySync {
             status = .syncing(done: 0, total: plan.items.count)
             var newlyEarned: [TrophyRecord] = []
             for (index, item) in plan.items.enumerated() {
-                newlyEarned += try await fetchTrophies(of: item.title, groups: item.fetchesGroups)
+                // Saved every few games, and after the last: each save makes every screen on the
+                // store read again, and a first sync fetches dozens of games.
+                let saving = (index + 1) % Self.gamesPerSave == 0 || index == plan.items.count - 1
+                newlyEarned += try await fetchTrophies(of: item.title, groups: item.fetchesGroups, saving: saving)
                 status = .syncing(done: index + 1, total: plan.items.count)
             }
             if !newlyEarned.isEmpty {
@@ -104,6 +107,9 @@ public final class LibrarySync {
             status = .idle
             onSynced?()
         } catch {
+            // The games fetched since the last save stay: PSN asking to wait mid-sync would
+            // otherwise fetch them again next time.
+            try? store.commit()
             fail(error)
         }
     }
@@ -197,15 +203,18 @@ public final class LibrarySync {
         return gameId
     }
 
+    /// How many games' trophies a sync fetches between two saves.
+    static let gamesPerSave = 5
+
     @discardableResult
-    private func fetchTrophies(of title: TrophyTitle, groups fetchesGroups: Bool) async throws -> [TrophyRecord] {
+    private func fetchTrophies(of title: TrophyTitle, groups fetchesGroups: Bool, saving: Bool = true) async throws -> [TrophyRecord] {
         async let trophiesRequest = client.trophies(for: title)
         var groups: [TrophyGroup]?
         if fetchesGroups {
             groups = try await client.trophyGroups(for: title)
         }
         let trophies = try await trophiesRequest
-        return try store.save(trophies: trophies, groups: groups, for: title)
+        return try store.save(trophies: trophies, groups: groups, for: title, saving: saving)
     }
 
     /// The time played. Only a session or rate-limit error stops the sync: without the game

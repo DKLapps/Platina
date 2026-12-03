@@ -77,12 +77,15 @@ public final class LibraryStore {
 
     /// What the store remembers about each game's last trophy fetch.
     public func detailStates() throws -> [String: DetailState] {
+        // Which games have groups, in one fetch: asking each game for its groups loaded them
+        // game by game at the start of every sync.
+        let withGroups = Set(try context.fetch(FetchDescriptor<TrophyGroupRecord>()).map(\.gameId))
         var states: [String: DetailState] = [:]
         for game in try games() where game.detailsLastUpdated != nil {
             states[game.id] = DetailState(
                 lastUpdated: game.detailsLastUpdated,
                 trophySetVersion: game.detailsVersion,
-                hasGroups: !game.groups.isEmpty
+                hasGroups: withGroups.contains(game.id)
             )
         }
         return states
@@ -108,6 +111,12 @@ public final class LibraryStore {
 
     // MARK: Writing what PSN says
 
+    /// Saves what changed, if anything did. A save with nothing in it still makes every `@Query`
+    /// on screen read again.
+    public func commit() throws {
+        if context.hasChanges { try context.save() }
+    }
+
     public func save(summary: TrophySummary, profile: PSNProfile?, syncedAt: Date?) throws {
         let record: ProfileRecord
         if let existing = try self.profile() {
@@ -125,7 +134,7 @@ public final class LibraryStore {
         }
         record.update(summary: summary, profile: profile)
         if let syncedAt { record.lastSyncedAt = syncedAt }
-        try context.save()
+        try commit()
     }
 
     public func markSynced(at date: Date) throws {
@@ -151,14 +160,15 @@ public final class LibraryStore {
             for group in game.groups { context.delete(group) }
             context.delete(game)
         }
-        try context.save()
+        try commit()
     }
 
     /// A game's trophies (and its groups, when fetched) as PSN has them now. Returns the trophies
     /// earned since the store last saw them: only trophies it already knew unearned, so a first
-    /// fill reports nothing.
+    /// fill reports nothing. `saving: false` leaves the save to a later `commit()`: a sync of many
+    /// games saves every few of them, as each save makes every screen on the store read again.
     @discardableResult
-    public func save(trophies: [Trophy], groups: [TrophyGroup]?, for title: TrophyTitle) throws -> [TrophyRecord] {
+    public func save(trophies: [Trophy], groups: [TrophyGroup]?, for title: TrophyTitle, saving: Bool = true) throws -> [TrophyRecord] {
         let game: GameRecord
         if let existing = try self.game(title.id) {
             game = existing
@@ -206,9 +216,9 @@ public final class LibraryStore {
             }
         }
 
-        game.detailsLastUpdated = title.lastUpdatedDateTime
-        game.detailsVersion = title.trophySetVersion
-        try context.save()
+        game.assign(\.detailsLastUpdated, title.lastUpdatedDateTime)
+        game.assign(\.detailsVersion, title.trophySetVersion)
+        if saving { try commit() }
         return newlyEarned
     }
 
@@ -220,23 +230,23 @@ public final class LibraryStore {
         for titleId in asked where !known.contains(titleId) {
             context.insert(TitleLinkRecord(titleId: titleId, listIds: answered[titleId] ?? [], checkedAt: date))
         }
-        try context.save()
+        try commit()
     }
 
     public func save(playTime: [String: PlayTime]) throws {
         for game in try games() {
             guard let time = playTime[game.id] else { continue }
-            game.playSeconds = time.seconds
-            game.firstPlayed = time.firstPlayed
-            game.lastPlayed = time.lastPlayed
-            game.playCount = time.playCount
-            game.coverURLString = time.imageURL?.absoluteString
-            game.artURLString = time.artURL?.absoluteString
-            game.logoURLString = time.logoURL?.absoluteString
-            game.backdropURLString = time.heroLayers?.backdrop.absoluteString
-            game.characterURLString = time.heroLayers?.character.absoluteString
+            game.assign(\.playSeconds, time.seconds)
+            game.assign(\.firstPlayed, time.firstPlayed)
+            game.assign(\.lastPlayed, time.lastPlayed)
+            game.assign(\.playCount, time.playCount)
+            game.assign(\.coverURLString, time.imageURL?.absoluteString)
+            game.assign(\.artURLString, time.artURL?.absoluteString)
+            game.assign(\.logoURLString, time.logoURL?.absoluteString)
+            game.assign(\.backdropURLString, time.heroLayers?.backdrop.absoluteString)
+            game.assign(\.characterURLString, time.heroLayers?.character.absoluteString)
         }
-        try context.save()
+        try commit()
     }
 
     /// Everything PSN gave: on sign-out, or when another account signs in. The person's own data
@@ -560,6 +570,16 @@ public final class LibraryStore {
     // MARK: Statistics
 
     /// Every earned trophy of the stored games.
+    /// The trophy earned last, read alone: the widgets show only that one.
+    public func latestEarnedTrophy() throws -> TrophyRecord? {
+        var descriptor = FetchDescriptor<TrophyRecord>(
+            predicate: #Predicate { $0.isEarned == true },
+            sortBy: [SortDescriptor(\.earnedAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
     public func earnedTrophies() throws -> [EarnedTrophy] {
         let descriptor = FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.isEarned == true })
         let names = Dictionary(try games().map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })

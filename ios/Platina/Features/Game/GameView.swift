@@ -82,8 +82,6 @@ struct GameView: View {
     @State private var isShowingChat = false
     @State private var isShowingShare = false
     @State private var section: GameSection = ScreenshotDemo.screen?.section ?? .trophies
-    /// The header shows the game's name; the bar's title stays empty until it scrolls away.
-    @State private var isHeroUnderBar = true
 
     /// The part under the header: on a phone, the chips first.
     private static let sectionsAnchor = "sections"
@@ -105,6 +103,9 @@ struct GameView: View {
     var body: some View {
         Group {
             if let game = games.first {
+                // Filtered, grouped and sorted once a pass: the main column and the chips' Trophies
+                // show the same list.
+                let trophySections = sections(of: game)
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: AppSpacing.xl) {
@@ -127,7 +128,7 @@ struct GameView: View {
                             // walkthrough and the sessions. Narrower (a phone, a panel open beside
                             // the screen): chips over one part at a time.
                             AdaptiveColumns {
-                                trophiesColumn(game)
+                                trophiesColumn(game, sections: trophySections)
                             } side: {
                                 GuideSection(game: game)
                                 WalkthroughSection(game: game)
@@ -140,7 +141,7 @@ struct GameView: View {
                                         selection: Binding<GameSection?>(get: { section }, set: { if let new = $0 { section = new } }),
                                         systemImage: { $0.systemImage }
                                     ) { $0.title }
-                                    sectionContent(game)
+                                    sectionContent(game, trophySections: trophySections)
                                 }
                             }
                             // Outside the columns' ViewThatFits, which hides ids from scrollTo.
@@ -150,7 +151,9 @@ struct GameView: View {
                             .padding(.bottom, AppSpacing.xxl)
                         }
                     }
-                    .heroScrollEdge(isHeroUnderBar: $isHeroUnderBar)
+                    // The bar's title follows the hero in a modifier of its own: its flip as the
+                    // header passes under the bar re-runs that, not this whole screen.
+                    .modifier(HeroTitle(title: game.name))
                     // DesignKit's mercury out of the island, on the scroll view itself: it reads
                     // the pull from its scroll geometry (8.21.0).
                     .dsRefreshable {
@@ -163,7 +166,6 @@ struct GameView: View {
                         proxy.scrollTo(Self.sectionsAnchor, anchor: .top)
                     }
                 }
-                .navigationTitle(Text(verbatim: isHeroUnderBar ? "" : game.name))
                 // A panel beside the game on an iPad or a Mac window, a sheet on a phone.
                 .inspector(isPresented: $isShowingChat) {
                     GameChatSheet(gameId: game.id, gameName: game.name) { isShowingChat = false }
@@ -213,9 +215,12 @@ struct GameView: View {
             TrophyView(trophyKey: key)
         }
         .task {
-            isLoadingTrophies = true
+            // The skeleton only for a game whose trophies are not here yet: each change of it
+            // runs this screen's body again.
+            let needsDetails = !(games.first?.hasCurrentDetails ?? false)
+            if needsDetails { isLoadingTrophies = true }
             await app.sync.refreshGame(gameId)
-            isLoadingTrophies = false
+            if needsDetails { isLoadingTrophies = false }
         }
         .task(id: gameId) {
             helpedTrophies = await app.gameHelp.helpedTrophyIds(gameId: gameId)
@@ -229,10 +234,10 @@ struct GameView: View {
 
     /// The part the chips picked.
     @ViewBuilder
-    private func sectionContent(_ game: GameRecord) -> some View {
+    private func sectionContent(_ game: GameRecord, trophySections: [TrophySection]) -> some View {
         switch section {
         case .trophies:
-            trophiesColumn(game)
+            trophiesColumn(game, sections: trophySections)
         case .guide:
             GuideSection(game: game)
         case .walkthrough:
@@ -246,14 +251,14 @@ struct GameView: View {
 
     /// The trophies with their filter: the main column, or the chips' Trophies.
     @ViewBuilder
-    private func trophiesColumn(_ game: GameRecord) -> some View {
+    private func trophiesColumn(_ game: GameRecord, sections: [TrophySection]) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.lg) {
             SegmentedPicker(
                 title: String(localized: "game.filter.title"),
                 selection: $filter,
                 options: TrophyFilter.allCases.map { (label: $0.title, value: $0) }
             )
-            trophies(of: game)
+            trophies(of: game, sections: sections)
         }
     }
 
@@ -282,7 +287,7 @@ struct GameView: View {
     }
 
     @ViewBuilder
-    private func trophies(of game: GameRecord) -> some View {
+    private func trophies(of game: GameRecord, sections: [TrophySection]) -> some View {
         if game.trophies.isEmpty {
             if isLoadingTrophies || game.detailsLastUpdated == nil {
                 CardListSkeleton(layout: .section, count: 6)
@@ -290,7 +295,6 @@ struct GameView: View {
                 EmptyState(icon: "trophy", title: String(localized: "game.empty.noneEarned"))
             }
         } else {
-            let sections = sections(of: game)
             if sections.isEmpty {
                 if filter == .notEarned {
                     EmptyState(icon: "checkmark.seal", title: String(localized: "game.empty.allEarned"))
@@ -355,6 +359,20 @@ extension TrophySort {
             case (nil, nil): return lhs.trophyId < rhs.trophyId
             }
         }
+    }
+}
+
+/// The bar's title on a game's screen: empty while the header with the game's name is under the
+/// bar, the name once it has scrolled away. Its own state, so the flip mid-scroll redraws the bar
+/// alone.
+private struct HeroTitle: ViewModifier {
+    let title: String
+    @State private var isHeroUnderBar = true
+
+    func body(content: Content) -> some View {
+        content
+            .heroScrollEdge(isHeroUnderBar: $isHeroUnderBar)
+            .navigationTitle(Text(verbatim: isHeroUnderBar ? "" : title))
     }
 }
 
@@ -559,7 +577,7 @@ struct TrophyRow: View {
             if isSpoilerHidden {
                 AchievementMedal(systemImage: "questionmark", color: trophy.type.color, isEarned: false, size: 64)
             } else {
-                RemotePhoto(key: "trophy-\(trophy.key)", url: trophy.iconURL)
+                RemotePhoto(key: "trophy-row-\(trophy.key)", url: trophy.iconURL)
                     .saturation(trophy.isEarned ? 1 : 0)
                     .opacity(trophy.isEarned ? 1 : 0.7)
             }
@@ -575,7 +593,8 @@ struct TrophyRow: View {
                 }
                 if let progress = trophy.progress, !trophy.isEarned {
                     HStack(spacing: AppSpacing.sm) {
-                        LinearProgressBar(value: progress.fraction, color: trophy.type.color, height: 6)
+                        // Still in a list: dozens of bars sweeping in at once as a game opens.
+                        LinearProgressBar(value: progress.fraction, color: trophy.type.color, height: 6, animatesOnAppear: false)
                         Text(verbatim: "\(progress.current)/\(progress.target)")
                             .monospacedDigit()
                     }
@@ -592,7 +611,7 @@ enum TrophyMeta {
     static func items(for trophy: TrophyRecord) -> [MetaItem] {
         // Text in a colour reads at 4.5:1 on the grey card (DesignKit 8.9.0): the solid metals were
         // 2.1–3.6:1 as text, the system green 2.2:1.
-        var items: [MetaItem] = [.label(trophy.type.title, systemImage: trophy.type.systemImage, tint: AppColors.readable(trophy.type.color))]
+        var items: [MetaItem] = [.label(trophy.type.title, systemImage: trophy.type.systemImage, tint: readableTint[trophy.type] ?? AppColors.Text.secondary)]
         if let rate = trophy.earnedRate {
             items.append(.text(rateText(rate)))
         }
@@ -601,6 +620,12 @@ enum TrophyMeta {
         }
         return items
     }
+
+    /// Each metal's colour as text, worked out once: `AppColors.readable` searches for the
+    /// contrast and makes a new colour on every call, and every trophy row asks for one.
+    private static let readableTint: [TrophyType: Color] = Dictionary(
+        uniqueKeysWithValues: TrophyType.allCases.map { ($0, AppColors.readable($0.color)) }
+    )
 
     /// The trophy has PlayStation's Game Help.
     static var gameHelp: MetaItem {

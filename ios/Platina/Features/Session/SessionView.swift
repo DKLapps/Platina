@@ -12,6 +12,8 @@ struct SessionView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var note = ""
+    /// The note as last saved: typing saves after a pause, not on every key.
+    @State private var savedNote = ""
     @State private var isConfirmingEnd = false
     @State private var banner: String?
 
@@ -64,6 +66,8 @@ struct SessionView: View {
             .animation(AppAnimation.gentleSpring, value: banner)
             .confirmationDialog(Text("session.end.confirm"), isPresented: $isConfirmingEnd, titleVisibility: .visible) {
                 Button(String(localized: "session.end")) {
+                    // What was typed just now goes into the journal too.
+                    saveNote()
                     Task { await app.endSession() }
                 }
             }
@@ -128,10 +132,24 @@ struct SessionView: View {
             .readableWidth()
             .padding(.vertical, AppSpacing.lg)
         }
-        .onAppear { note = session.note }
-        .onChange(of: note) { _, text in
-            app.sessions.setNote(text)
+        .onAppear {
+            note = session.note
+            savedNote = session.note
         }
+        // Saved after a pause in typing: each save writes the store and goes to iCloud, and the
+        // screens on it read again.
+        .task(id: note) {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            saveNote()
+        }
+        .onDisappear { saveNote() }
+    }
+
+    private func saveNote() {
+        guard note != savedNote else { return }
+        app.sessions.setNote(note)
+        savedNote = note
     }
 }
 

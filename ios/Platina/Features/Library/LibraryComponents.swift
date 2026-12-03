@@ -68,6 +68,8 @@ struct GameProgressRing: View {
             lineWidth: 4,
             overrideColor: isPlatinum ? TrophyType.platinum.color : nil,
             accessibilityLabel: String(localized: "game.progress \(progress)"),
+            // Rows of a list: each one that scrolls into sight would sweep from zero again.
+            animatesOnAppear: false,
             showsTrack: true
         )
         .overlay {
@@ -106,10 +108,27 @@ struct TrophyCountsLine: View {
 struct SyncStatusBanner: View {
     @Environment(AppModel.self) private var app
 
+    /// A sync shows its progress when it loads this many games or more (the first one, a long
+    /// absence). An everyday one loads a game or two in a few seconds: a banner for it would
+    /// push the page down and back up under the person's finger.
+    private static let progressShownFrom = 5
+
+    /// Which banner is up: what the animation follows, so the count changing in it does not.
+    private enum Kind: Equatable { case none, progress, failure, pending }
+
+    private var kind: Kind {
+        switch app.sync.status {
+        case .syncing(_, let total) where total >= Self.progressShownFrom: .progress
+        case .failed(let error) where error != .sessionExpired && error != .notSignedIn: .failure
+        case .idle where app.sync.pendingGames > 0: .pending
+        default: .none
+        }
+    }
+
     var body: some View {
         Group {
             switch app.sync.status {
-            case .syncing(let done, let total) where total > 0:
+            case .syncing(let done, let total) where total >= Self.progressShownFrom:
                 StatusBanner(String(localized: "sync.progress \(done) \(total)"), status: .info, systemImage: "arrow.triangle.2.circlepath")
             case .failed(let error) where error != .sessionExpired && error != .notSignedIn:
                 StatusBanner(error.userMessage, status: .warning) {
@@ -123,6 +142,6 @@ struct SyncStatusBanner: View {
                 EmptyView()
             }
         }
-        .animation(AppAnimation.gentleSpring, value: app.sync.status)
+        .animation(AppAnimation.gentleSpring, value: kind)
     }
 }

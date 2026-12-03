@@ -13,6 +13,22 @@ import PlatinaCore
 
 // MARK: - Cache
 
+/// Writes a property only when the value differs. A SwiftData model's setter notes a change on
+/// every assignment, equal or not: each screen that read the property draws again and the next
+/// save writes the record, so a sync that found nothing new redrew the whole library.
+protocol AssignsChanges: AnyObject {}
+
+extension AssignsChanges {
+    func assign<Value: Equatable>(_ keyPath: ReferenceWritableKeyPath<Self, Value>, _ value: Value) {
+        if self[keyPath: keyPath] != value { self[keyPath: keyPath] = value }
+    }
+}
+
+extension GameRecord: AssignsChanges {}
+extension TrophyRecord: AssignsChanges {}
+extension TrophyGroupRecord: AssignsChanges {}
+extension ProfileRecord: AssignsChanges {}
+
 /// A PS5 trophy list: a game.
 @Model
 public final class GameRecord {
@@ -83,22 +99,22 @@ public final class GameRecord {
     }
 
     func update(from title: TrophyTitle) {
-        name = title.trophyTitleName
-        iconURLString = title.trophyTitleIconUrl
-        platform = title.trophyTitlePlatform
-        serviceName = title.npServiceName
-        trophySetVersion = title.trophySetVersion
-        hasTrophyGroups = title.hasTrophyGroups
-        progress = title.progress
-        lastUpdated = title.lastUpdatedDateTime
-        definedBronze = title.definedTrophies.bronze
-        definedSilver = title.definedTrophies.silver
-        definedGold = title.definedTrophies.gold
-        definedPlatinum = title.definedTrophies.platinum
-        earnedBronze = title.earnedTrophies.bronze
-        earnedSilver = title.earnedTrophies.silver
-        earnedGold = title.earnedTrophies.gold
-        earnedPlatinum = title.earnedTrophies.platinum
+        assign(\.name, title.trophyTitleName)
+        assign(\.iconURLString, title.trophyTitleIconUrl)
+        assign(\.platform, title.trophyTitlePlatform)
+        assign(\.serviceName, title.npServiceName)
+        assign(\.trophySetVersion, title.trophySetVersion)
+        assign(\.hasTrophyGroups, title.hasTrophyGroups)
+        assign(\.progress, title.progress)
+        assign(\.lastUpdated, title.lastUpdatedDateTime)
+        assign(\.definedBronze, title.definedTrophies.bronze)
+        assign(\.definedSilver, title.definedTrophies.silver)
+        assign(\.definedGold, title.definedTrophies.gold)
+        assign(\.definedPlatinum, title.definedTrophies.platinum)
+        assign(\.earnedBronze, title.earnedTrophies.bronze)
+        assign(\.earnedSilver, title.earnedTrophies.silver)
+        assign(\.earnedGold, title.earnedTrophies.gold)
+        assign(\.earnedPlatinum, title.earnedTrophies.platinum)
     }
 
     public var defined: TrophyCounts {
@@ -149,6 +165,10 @@ public final class GameRecord {
 /// A trophy of a game, with the person's progress on it.
 @Model
 public final class TrophyRecord {
+    // A game's trophies, the earned ones and the latest earned are what the screens and the
+    // walkthrough ask for: without an index each of those reads the whole table.
+    #Index<TrophyRecord>([\.gameId], [\.isEarned, \.earnedAt])
+
     /// `NPWR28536_00#12`.
     @Attribute(.unique) public var key: String
     public var gameId: String
@@ -186,19 +206,19 @@ public final class TrophyRecord {
     }
 
     func update(from trophy: Trophy) {
-        groupId = trophy.groupId
-        typeRaw = trophy.type.rawValue
-        name = trophy.name
-        detail = trophy.detail
-        iconURLString = trophy.iconURL?.absoluteString
-        isHidden = trophy.isHidden
-        isEarned = trophy.isEarned
-        earnedAt = trophy.earnedAt
-        earnedRate = trophy.earnedRate
-        rarityRaw = trophy.rarity?.rawValue
-        progressCurrent = trophy.progress?.current
-        progressTarget = trophy.progress?.target
-        progressUpdatedAt = trophy.progress?.updatedAt
+        assign(\.groupId, trophy.groupId)
+        assign(\.typeRaw, trophy.type.rawValue)
+        assign(\.name, trophy.name)
+        assign(\.detail, trophy.detail)
+        assign(\.iconURLString, trophy.iconURL?.absoluteString)
+        assign(\.isHidden, trophy.isHidden)
+        assign(\.isEarned, trophy.isEarned)
+        assign(\.earnedAt, trophy.earnedAt)
+        assign(\.earnedRate, trophy.earnedRate)
+        assign(\.rarityRaw, trophy.rarity?.rawValue)
+        assign(\.progressCurrent, trophy.progress?.current)
+        assign(\.progressTarget, trophy.progress?.target)
+        assign(\.progressUpdatedAt, trophy.progress?.updatedAt)
     }
 
     public var type: TrophyType { TrophyType(rawValue: typeRaw) ?? .bronze }
@@ -234,10 +254,10 @@ public final class TrophyGroupRecord {
     }
 
     func update(from group: TrophyGroup) {
-        name = group.trophyGroupName
-        detail = group.trophyGroupDetail
-        iconURLString = group.trophyGroupIconUrl
-        definedTotal = group.definedTrophies.total
+        assign(\.name, group.trophyGroupName)
+        assign(\.detail, group.trophyGroupDetail)
+        assign(\.iconURLString, group.trophyGroupIconUrl)
+        assign(\.definedTotal, group.definedTrophies.total)
     }
 
     public var isBaseGame: Bool { groupId == "default" }
@@ -272,16 +292,16 @@ public final class ProfileRecord {
     }
 
     func update(summary: TrophySummary, profile: PSNProfile?) {
-        level = summary.level
-        levelProgress = summary.progress
-        tier = summary.tier
-        earnedBronze = summary.earnedTrophies.bronze
-        earnedSilver = summary.earnedTrophies.silver
-        earnedGold = summary.earnedTrophies.gold
-        earnedPlatinum = summary.earnedTrophies.platinum
+        assign(\.level, summary.level)
+        assign(\.levelProgress, summary.progress)
+        assign(\.tier, summary.tier)
+        assign(\.earnedBronze, summary.earnedTrophies.bronze)
+        assign(\.earnedSilver, summary.earnedTrophies.silver)
+        assign(\.earnedGold, summary.earnedTrophies.gold)
+        assign(\.earnedPlatinum, summary.earnedTrophies.platinum)
         if let profile {
-            onlineId = profile.onlineId
-            avatarURLString = profile.avatarURL?.absoluteString
+            assign(\.onlineId, profile.onlineId)
+            assign(\.avatarURLString, profile.avatarURL?.absoluteString)
         }
     }
 
@@ -333,6 +353,8 @@ public final class FriendRecord {
 /// One trophy list of a friend: progress only (the owner's decision, 2026-11-25).
 @Model
 public final class FriendTitleRecord {
+    #Index<FriendTitleRecord>([\.friendId], [\.gameId])
+
     /// `accountId#NPWR…`.
     @Attribute(.unique) public var key: String
     public var friendId: String

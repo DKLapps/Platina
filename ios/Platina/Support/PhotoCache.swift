@@ -15,6 +15,20 @@ final class PhotoCache {
     /// The longest side a picture is decoded at: a 13-inch iPad's width at 2×, so a 4K key art
     /// does not take 33 MB of memory for a phone's screen.
     nonisolated static let maxPixelSize = 2752
+
+    /// The longest side for a kind of picture, by its key: what its largest place on screen needs
+    /// at 3×. A trophy icon in a list is 64 pt: decoded at 512 px each took 1 MB, sixty of them a
+    /// game, and pushed the library's icons out of memory.
+    nonisolated static func pixelSize(for key: String) -> Int {
+        switch true {
+        case key.hasPrefix("game-character-"): 1320
+        case key.hasPrefix("game-logo-"): 1000
+        case key.hasPrefix("game-backdrop-"), key.hasPrefix("game-art-"), key.hasPrefix("game-cover-"): maxPixelSize
+        case key.hasPrefix("game-"), key.hasPrefix("trophy-row-"): 256
+        case key.hasPrefix("avatar-"): 300
+        default: maxPixelSize
+        }
+    }
     /// What the decoded pictures may take in memory before the oldest go.
     private static let memoryLimit = 160 * 1024 * 1024
     /// What the pictures may take on disk; the least recently used go first, at launch.
@@ -24,6 +38,9 @@ final class PhotoCache {
     /// One download per picture, however many views ask for it at once (the hero draws its art
     /// twice: sharp and blurred).
     private var loading: [String: Task<DecodedPhoto?, Never>] = [:]
+    /// Pictures that failed lately: not asked for again each time their row scrolls back.
+    private var failedAt: [String: Date] = [:]
+    private static let retryAfter: TimeInterval = 300
     nonisolated let directory: URL
 
     nonisolated private static let session: URLSession = {
@@ -54,33 +71,41 @@ final class PhotoCache {
     func image(key: String, url: URL) async -> UIImage? {
         if let image = cached(key) { return image }
         if let task = loading[key] { return await task.value?.image }
-        let file = Self.file(for: key, in: directory)
+        if let failed = failedAt[key], Date().timeIntervalSince(failed) < Self.retryAfter { return nil }
+        let directory = directory
+        let pixelSize = Self.pixelSize(for: key)
         let task = Task.detached(priority: .userInitiated) {
-            await Self.load(file: file, url: url)
+            await Self.load(file: Self.file(for: key, in: directory), url: url, pixelSize: pixelSize)
         }
         loading[key] = task
         let photo = await task.value
         loading[key] = nil
-        guard let photo else { return nil }
+        guard let photo else {
+            failedAt[key] = Date()
+            return nil
+        }
+        failedAt[key] = nil
         memory.setObject(photo.image, forKey: key as NSString, cost: photo.cost)
         return photo.image
     }
 
     // MARK: Off the main thread
 
-    nonisolated private static func load(file: URL, url: URL) async -> DecodedPhoto? {
-        if let data = try? Data(contentsOf: file), let photo = decode(data) {
+    nonisolated private static func load(file: URL, url: URL, pixelSize: Int) async -> DecodedPhoto? {
+        if let data = try? Data(contentsOf: file, options: .mappedIfSafe), let photo = decode(data, pixelSize: pixelSize) {
             // Recently used: the disk trim keeps it.
             try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
             return photo
         }
         do {
             let (data, response) = try await session.data(from: url)
-            guard (response as? HTTPURLResponse)?.statusCode == 200, let photo = decode(data) else {
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let photo = decode(data, pixelSize: pixelSize) else {
                 Logger.photos.error("Picture not loaded: \(url.host() ?? "", privacy: .public) \((response as? HTTPURLResponse)?.statusCode ?? 0)")
                 return nil
             }
-            try? data.write(to: file, options: .atomic)
+            // Kept at the size it is shown at: the 4K original decoded again on every miss of the
+            // memory cache took a few hundred milliseconds and 33 MB.
+            try? (encoded(photo.image) ?? data).write(to: file, options: .atomic)
             return photo
         } catch {
             Logger.photos.error("Picture not loaded: \(url.host() ?? "", privacy: .public) \((error as? URLError)?.code.rawValue ?? 0)")
@@ -89,20 +114,32 @@ final class PhotoCache {
     }
 
     /// Decodes and, if it is larger, downsamples the picture now, so drawing it costs nothing.
-    nonisolated private static func decode(_ data: Data) -> DecodedPhoto? {
+    nonisolated private static func decode(_ data: Data, pixelSize: Int) -> DecodedPhoto? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceThumbnailMaxPixelSize: pixelSize,
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return DecodedPhoto(image: UIImage(cgImage: image), cost: image.bytesPerRow * image.height)
     }
 
+    /// The picture at its shown size for the disk: PNG where it is see-through (a logo, a
+    /// character), else JPEG.
+    nonisolated private static func encoded(_ image: UIImage) -> Data? {
+        guard let cgImage = image.cgImage else { return nil }
+        switch cgImage.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast: return image.jpegData(compressionQuality: 0.9)
+        default: return image.pngData()
+        }
+    }
+
+    /// The picture's file: named by its key (v2: kept at its shown size; the originals of v1 go
+    /// with the disk trim).
     nonisolated private static func file(for key: String, in directory: URL) -> URL {
-        let digest = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+        let digest = SHA256.hash(data: Data("v2|\(key)".utf8)).map { String(format: "%02x", $0) }.joined()
         return directory.appendingPathComponent(digest)
     }
 

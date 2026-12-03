@@ -24,6 +24,8 @@ import time
 from pathlib import Path
 
 BUNDLE = "dakacom.Platina"
+# Long enough to see what an idle screen redraws, short enough for a busy app's sample to end.
+SAMPLE_SECONDS = 5
 PROCESS = "Platina"
 LOG_KEYWORDS = re.compile(
     r"multiple times per frame|cycle|AttributeGraph|navigationDestination|Modifying state|"
@@ -61,6 +63,28 @@ def main_thread(sample: str) -> list[tuple[int, int, str]]:
         if match:
             frames.append((len(match.group(1)), int(match.group(2)), match.group(3)))
     return frames
+
+
+def busy_frames(frames: list[tuple[int, int, str]], top: int = 25) -> list[tuple[int, str]]:
+    """Where the main thread spends its time besides waiting: samples per function, counted
+    where the function itself was running (its samples less its callees')."""
+    own = collections.Counter()
+    stack: list[list] = []  # [depth, count, frame, children's samples]
+    def close(entry: list) -> None:
+        name = re.sub(r"\s+\[0x[0-9a-f]+\].*$", "", entry[2]).split("  (in ")[0]
+        image = re.search(r"\(in ([^)]+)\)", entry[2])
+        label = f"{name}  ({image.group(1)})" if image else name
+        if not name.startswith("mach_msg2_trap") and entry[1] > entry[3]:
+            own[label] += entry[1] - entry[3]
+    for depth, count, frame in frames:
+        while stack and stack[-1][0] >= depth:
+            close(stack.pop())
+        if stack:
+            stack[-1][3] += count
+        stack.append([depth, count, frame, 0])
+    while stack:
+        close(stack.pop())
+    return [(count, label) for label, count in own.most_common(top)]
 
 
 def crash_report(since: float) -> None:
@@ -134,7 +158,7 @@ def probe(device: str, screen: str, out: Path, wait: float) -> bool:
         return alive
 
     sample_path = out / f"sample-{screen}.txt"
-    run("sudo", "-n", "sample", str(pid), "2", "-mayDie", "-file", str(sample_path))
+    run("sudo", "-n", "sample", str(pid), str(SAMPLE_SECONDS), "-mayDie", "-file", str(sample_path))
     stream.terminate()
     log_file.close()
 
@@ -150,6 +174,12 @@ def probe(device: str, screen: str, out: Path, wait: float) -> bool:
                   f" -> {'HUNG' if hung else 'answers'}")
             if hung:
                 print(f"::error title=Hang probe::{screen}: the main thread waits {share:.0%} of the time")
+            # At rest the main thread should only wait: what it does instead is drawn every frame.
+            busy = busy_frames(frames)
+            if busy:
+                print(f"Busy besides waiting ({total - idle} of {total} samples), by function:")
+                for count, label in busy:
+                    print(f"  {count:5d}  {label[:200]}")
             if hung:
                 heavy = [(depth, count, frame) for depth, count, frame in frames if count >= total * 0.3]
                 own = list(dict.fromkeys(frame.split("  (in ")[0] for _, _, frame in heavy

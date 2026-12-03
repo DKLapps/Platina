@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import ImageIO
 import DesignTokens
 import DesignSupport
 import DesignComponents
@@ -31,7 +32,9 @@ struct ChatView: View {
                             .id(message.id)
                     }
                     if thread.isResponding {
-                        responding
+                        // Its own view: the reply streams in many pieces a second, and only this
+                        // part reads it, not every message above.
+                        RespondingView(thread: thread, proxy: proxy)
                             .id("responding")
                     }
                 }
@@ -42,7 +45,6 @@ struct ChatView: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .onChange(of: thread.messages.count) { _, _ in scrollToEnd(proxy) }
-            .onChange(of: thread.streamingText) { _, _ in scrollToEnd(proxy) }
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
         .safeAreaBar(edge: .bottom) {
@@ -76,8 +78,10 @@ struct ChatView: View {
             let typed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
             draft = ""
             Task {
-                guard let data = try? await item.loadTransferable(type: Data.self),
-                      let photo = ChatPhoto.prepare(data) else { return }
+                guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+                // A 12–48 MP photo, made small away from the main thread.
+                let prepared = await Task.detached(priority: .userInitiated) { ChatPhoto.prepare(data) }.value
+                guard let photo = prepared else { return }
                 await thread.send(typed.isEmpty ? String(localized: "plati.photo.whereAmI") : typed, photo: photo)
             }
         }
@@ -90,7 +94,7 @@ struct ChatView: View {
         switch message.role {
         case .user:
             VStack(alignment: .trailing, spacing: AppSpacing.xs) {
-                if let data = message.photo, let image = UIImage(data: data) {
+                if let data = message.photo, let image = SentPhotos.image(id: message.id, data: data) {
                     PhotoTile(image: image)
                         .accessibilityLabel(Text("plati.photo.sent"))
                 }
@@ -130,30 +134,13 @@ struct ChatView: View {
         }
     }
 
-    @ViewBuilder
-    private var responding: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            if thread.streamingText.isEmpty {
-                HStack(spacing: AppSpacing.sm) {
-                    ParticleCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
-                        .frame(width: 32, height: 32)
-                        .accessibilityHidden(true)
-                    Text(stepText)
-                        .font(AppTypography.caption)
-                        .thinkingShimmer()
-                }
-                TypingIndicator()
-                    .transition(.popIn)
-            } else {
-                MessageBubble(markdown: thread.streamingText, role: .incoming)
-            }
-        }
-    }
-
     private var intro: some View {
         VStack(spacing: AppSpacing.lg) {
             ParticleCreature(mood: .happy, style: .hero, isInteractive: true)
                 .frame(width: 180, height: 180)
+                // Still while the person types: the keyboard's own animation and the field come
+                // first.
+                .designKitMotion(!isFocused)
                 .accessibilityHidden(true)
             Text("plati.intro")
                 .font(AppTypography.body)
@@ -173,21 +160,6 @@ struct ChatView: View {
     }
 
     // MARK: Texts
-
-    private var stepText: String {
-        switch thread.step {
-        case nil: String(localized: "plati.step.thinking")
-        case "web_search": String(localized: "plati.step.search")
-        case "get_guide": String(localized: "plati.step.guide")
-        case "list_trophies": String(localized: "plati.step.trophies")
-        case "get_game", "list_games": String(localized: "plati.step.games")
-        case "get_sessions", "get_current_session": String(localized: "plati.step.sessions")
-        case "set_session_goals": String(localized: "plati.step.goals")
-        case "get_walkthrough", "get_chapter": String(localized: "plati.step.walkthrough")
-        case "show_checklist", "show_step", "show_trophies", "show_warning", "suggest_replies": String(localized: "plati.step.cards")
-        default: String(localized: "plati.step.working")
-        }
-    }
 
     private var failureText: String {
         switch thread.failure {
@@ -223,25 +195,89 @@ struct ChatView: View {
     }
 }
 
+/// The reply while Plati works on it: the creature and the step, then the text as it streams.
+/// It alone reads the stream, so a piece of the reply redraws this, not the conversation.
+private struct RespondingView: View {
+    let thread: ChatThread
+    let proxy: ScrollViewProxy
+    /// When the chat last followed the reply down: at most a few times a second, without an
+    /// animation, where a spring per piece retargeted the last one and the scroll shook.
+    @State private var lastFollowed = Date.distantPast
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            if thread.streamingText.isEmpty {
+                HStack(spacing: AppSpacing.sm) {
+                    ParticleCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
+                        .frame(width: 32, height: 32)
+                        .accessibilityHidden(true)
+                    Text(stepText)
+                        .font(AppTypography.caption)
+                        .thinkingShimmer()
+                }
+                TypingIndicator()
+                    .transition(.popIn)
+            } else {
+                MessageBubble(markdown: thread.streamingText, role: .incoming)
+            }
+        }
+        .onChange(of: thread.streamingText) { _, _ in
+            let now = Date()
+            guard now.timeIntervalSince(lastFollowed) > 0.25 else { return }
+            lastFollowed = now
+            proxy.scrollTo("responding", anchor: .bottom)
+        }
+    }
+
+    private var stepText: String {
+        switch thread.step {
+        case nil: String(localized: "plati.step.thinking")
+        case "web_search": String(localized: "plati.step.search")
+        case "get_guide": String(localized: "plati.step.guide")
+        case "list_trophies": String(localized: "plati.step.trophies")
+        case "get_game", "list_games": String(localized: "plati.step.games")
+        case "get_sessions", "get_current_session": String(localized: "plati.step.sessions")
+        case "set_session_goals": String(localized: "plati.step.goals")
+        case "get_walkthrough", "get_chapter": String(localized: "plati.step.walkthrough")
+        case "show_checklist", "show_step", "show_trophies", "show_warning", "suggest_replies": String(localized: "plati.step.cards")
+        default: String(localized: "plati.step.working")
+        }
+    }
+}
+
+/// The photos the person sent, decoded once: a message's row is built again whenever the chat
+/// changes.
+@MainActor
+private enum SentPhotos {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(id: String, data: Data) -> UIImage? {
+        if let image = cache.object(forKey: id as NSString) { return image }
+        guard let image = UIImage(data: data) else { return nil }
+        cache.setObject(image, forKey: id as NSString)
+        return image
+    }
+}
+
 /// A photo for Plati: at most 1280 px on the long side as a JPEG (what Claude reads well, a few
-/// hundred kilobytes), and a small thumbnail the chat keeps.
+/// hundred kilobytes), and a small thumbnail the chat keeps. ImageIO reads the photo straight at
+/// those sizes, without decoding all of a 48 MP picture first; not on the main thread.
 enum ChatPhoto {
-    static func prepare(_ data: Data) -> (image: AssistantImage, thumbnail: Data)? {
-        guard let original = UIImage(data: data),
-              let full = resized(original, longSide: 1280).jpegData(compressionQuality: 0.6),
-              let thumbnail = resized(original, longSide: 360).jpegData(compressionQuality: 0.6) else { return nil }
+    nonisolated static func prepare(_ data: Data) -> (image: AssistantImage, thumbnail: Data)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let full = jpeg(source, longSide: 1280),
+              let thumbnail = jpeg(source, longSide: 360) else { return nil }
         return (AssistantImage(data: full, mediaType: "image/jpeg"), thumbnail)
     }
 
-    private static func resized(_ image: UIImage, longSide: CGFloat) -> UIImage {
-        let size = image.size
-        let scale = min(1, longSide / max(size.width, size.height, 1))
-        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: target))
-        }
+    private nonisolated static func jpeg(_ source: CGImageSource, longSide: Int) -> Data? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: longSide,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image).jpegData(compressionQuality: 0.6)
     }
 }
 
