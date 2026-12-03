@@ -41,6 +41,8 @@ public final class WalkthroughService {
     /// step of a chapter read the earned trophies and the marks again, step by step, and a ✓ took
     /// hundreds of fetches.
     @ObservationIgnored private var progressByGame: [String: GameProgress] = [:]
+    /// How many times a game's progress was read from the store: the tests' count.
+    @ObservationIgnored private(set) var progressReads = 0
 
     private struct GameProgress {
         let earned: Set<Int>
@@ -105,6 +107,7 @@ public final class WalkthroughService {
         let position = walkthrough(for: gameId).map { WalkthroughPosition(walkthrough: $0, earned: earned, marks: marks) }
         let fresh = GameProgress(earned: earned, marks: marks, position: position, revision: revision, saves: store.saves)
         progressByGame[gameId] = fresh
+        progressReads += 1
         return fresh
     }
 
