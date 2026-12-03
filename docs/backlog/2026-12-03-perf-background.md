@@ -1,11 +1,12 @@
 ---
-status: ready
+status: in-progress
 type: bug
 priority: 2
 size: l
 created: 2026-12-03
 updated: 2026-12-03
 plan: plans/2026-12-03-performance.md
+branch: claude/admiring-cori-hx6vu7
 ---
 # Производительность: запись в фоне, быстрые ✓
 
@@ -18,4 +19,7 @@ plan: plans/2026-12-03-performance.md
   каждый шаг; тест на число запросов;
 - разговор с Плати кодируется и сохраняется не на главном потоке.
 
-Заметки: план — [plans/2026-12-03-performance.md](../plans/2026-12-03-performance.md).
+Заметки: план — [plans/2026-12-03-performance.md](../plans/2026-12-03-performance.md). Снимок
+прохождения (`WalkthroughService.progress(of:)`, тест `progressReadOnce`) и разговор с Плати не
+на главном потоке (`trimIfNeededInBackground`, `persist`) — в PR #12. Осталась фоновая запись
+синхронизации: отдельным PR после сборки 35.
