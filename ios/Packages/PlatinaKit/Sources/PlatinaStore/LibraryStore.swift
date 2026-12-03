@@ -21,9 +21,19 @@ public final class LibraryStore {
 
     public let container: ModelContainer
     public var context: ModelContext { container.mainContext }
+    /// Bumped on every save of the main context: what a cache over the store's rows checks
+    /// (the walkthrough's progress of a game) before it reads them again.
+    public private(set) var saves = 0
+    private var saveObserver: (any NSObjectProtocol)?
 
     public init(container: ModelContainer) {
         self.container = container
+        saveObserver = NotificationCenter.default.addObserver(
+            forName: ModelContext.didSave, object: container.mainContext, queue: nil
+        ) { [weak self] _ in
+            // Posted by the main context's save, on the main thread, at once (no queue).
+            MainActor.assumeIsolated { self?.saves &+= 1 }
+        }
     }
 
     /// The container with its two stores. A cache a new version cannot open is started over:

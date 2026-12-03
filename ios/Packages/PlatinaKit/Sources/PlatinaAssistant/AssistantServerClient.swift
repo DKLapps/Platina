@@ -131,17 +131,19 @@ public final class AssistantServerClient: AssistantTransport, WalkthroughTranspo
         return try JSONDecoder().decode(Answer.self, from: data)
     }
 
-    private func stream<Body: Encodable, Event: Sendable>(
+    private func stream<Body: Encodable & Sendable, Event: Sendable>(
         path: String,
         body: Body,
         decode: @escaping @Sendable (SSEParser.Event) -> Event?
     ) -> AsyncThrowingStream<Event, Error> {
         let baseURL = baseURL, session = session, signer = signer
-        let encoded = Result { try JSONEncoder().encode(body) }
         return AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    let data = try encoded.get()
+                    // Encoded away from the caller's actor: a turn carries the whole conversation
+                    // (photos included), and Plati's loop asks from the main thread up to ten
+                    // times a turn.
+                    let data = try await Task.detached(priority: .userInitiated) { try JSONEncoder().encode(body) }.value
                     var bytes = try await Self.send(data, path: path, baseURL: baseURL, session: session, signer: signer)
                     if case .failure(let error) = bytes, error == .attestation(reason: "unknown_key"), let signer {
                         // The server lost the key (or never had it): register a new one, once.
