@@ -143,6 +143,30 @@ struct WalkthroughStoreTests {
         #expect(try store.walkthroughMarks(gameId: gameId).checkedSteps.isEmpty)
     }
 
+    @Test("A chapter's ticks read the game's progress once, and again after a mark or a save")
+    func progressReadOnce() async throws {
+        let (service, store) = try await makeService(ScriptedWalkthroughs())
+        let steps = try #require(await service.chapterBuildingIfNeeded(gameId: gameId, chapterId: "c2"))
+        let before = service.progressReads
+        for _ in 0..<3 {
+            for step in steps.steps { _ = service.isStepDone(step, gameId: gameId, chapterId: "c2") }
+            _ = service.position(gameId: gameId)
+            _ = service.collectibles(gameId: gameId)
+        }
+        #expect(service.progressReads == before + 1)
+
+        // A tick is seen at once, read once.
+        service.setStep("s1", done: true, gameId: gameId, chapterId: "c2")
+        for step in steps.steps { _ = service.isStepDone(step, gameId: gameId, chapterId: "c2") }
+        #expect(service.isStepDone(steps.steps[0], gameId: gameId, chapterId: "c2"))
+        #expect(service.progressReads == before + 2)
+
+        // Any save of the store (a sync, a note) is read again.
+        try store.setNote("Запомнить", gameId: gameId, trophyId: nil)
+        _ = service.position(gameId: gameId)
+        #expect(service.progressReads == before + 3)
+    }
+
     @Test("A plan the server lost is built again before the chapter")
     func lostPlan() async throws {
         let server = ScriptedWalkthroughs()

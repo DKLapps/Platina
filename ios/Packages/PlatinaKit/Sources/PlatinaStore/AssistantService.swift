@@ -199,7 +199,7 @@ public final class ChatThread {
             step = nil
             streamingText = ""
         }
-        if conversation.trimIfNeeded() { lastContext = nil }
+        if await conversation.trimIfNeededInBackground() { lastContext = nil }
         threadToolkit.cards = []
         let current = context()
         let contextBlock = current == lastContext ? nil : current
@@ -230,7 +230,7 @@ public final class ChatThread {
             failure = "offline"
             markFailed(text)
         }
-        persist(conversation)
+        await persist(conversation)
     }
 
     private func markFailed(_ text: String) {
@@ -239,9 +239,17 @@ public final class ChatThread {
         }
     }
 
-    private func persist(_ conversation: AssistantConversation) {
-        record.messagesData = (try? JSONEncoder().encode(conversation.messages)) ?? Data()
-        record.displayData = (try? JSONEncoder().encode(messages)) ?? Data()
+    /// Keeps the thread after a turn. The JSON is made off the main thread: a long thread with
+    /// photos of the screen in it is a few megabytes, and encoding it held the chat's scroll.
+    /// The thread stays responding until it is kept, so nothing changes it meanwhile.
+    private func persist(_ conversation: AssistantConversation) async {
+        let wire = conversation.messages
+        let shown = messages
+        let encoded = await Task.detached(priority: .utility) {
+            (wire: (try? JSONEncoder().encode(wire)) ?? Data(), shown: (try? JSONEncoder().encode(shown)) ?? Data())
+        }.value
+        record.messagesData = encoded.wire
+        record.displayData = encoded.shown
         record.updatedAt = now()
         try? store.context.save()
     }

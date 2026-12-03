@@ -25,6 +25,9 @@ public final class GuideService {
     private let language: String
     private let now: () -> Date
     @ObservationIgnored private var memory: [String: Guide] = [:]
+    /// Games with no stored guide, and the revision that found none: a game's screen and Plati's
+    /// `list_games` ask again and again, and a fetch each time found nothing again.
+    @ObservationIgnored private var missing: [String: Int] = [:]
 
     public init(store: LibraryStore, transport: (any AssistantTransport)?, language: String, now: @escaping () -> Date = { Date() }) {
         self.store = store
@@ -41,11 +44,15 @@ public final class GuideService {
     public func guide(for gameId: String) -> Guide? {
         _ = revision
         if let cached = memory[gameId] { return cached }
+        if missing[gameId] == revision { return nil }
         let key = "\(gameId):\(language)"
         var descriptor = FetchDescriptor<GuideRecord>(predicate: #Predicate { $0.key == key })
         descriptor.fetchLimit = 1
         guard let record = try? store.context.fetch(descriptor).first,
-              let guide = try? JSONDecoder().decode(Guide.self, from: record.json) else { return nil }
+              let guide = try? JSONDecoder().decode(Guide.self, from: record.json) else {
+            missing[gameId] = revision
+            return nil
+        }
         memory[gameId] = guide
         return guide
     }

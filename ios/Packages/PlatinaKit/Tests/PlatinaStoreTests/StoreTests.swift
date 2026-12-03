@@ -220,6 +220,26 @@ struct StoreTests {
         #expect(try store.game("NPWR28536_00")?.playSeconds == 137_525)
     }
 
+    @Test("A sync that finds nothing new saves only the time it ran")
+    func quietSyncSavesOnce() async throws {
+        let (sync, store, _) = try makeSync()
+        await sync.sync()
+
+        // Every save makes every screen on the store read again: rewriting what did not change
+        // redrew the whole library after each sync.
+        final class Counter: @unchecked Sendable { var saves = 0 }
+        let counter = Counter()
+        let observer = NotificationCenter.default.addObserver(
+            forName: ModelContext.didSave, object: store.context, queue: nil
+        ) { _ in counter.saves += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        await sync.sync(force: true)
+        #expect(sync.status == .idle)
+        #expect(counter.saves == 1)
+        #expect(store.context.hasChanges == false)
+    }
+
     @Test("A sync with nothing changed fetches no trophies and asks no title twice")
     func quietSync() async throws {
         let (sync, _, psn) = try makeSync()

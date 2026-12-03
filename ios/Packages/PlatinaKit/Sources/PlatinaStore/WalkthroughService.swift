@@ -34,6 +34,23 @@ public final class WalkthroughService {
     @ObservationIgnored public var onChange: (() -> Void)?
     @ObservationIgnored private var plans: [String: Walkthrough] = [:]
     @ObservationIgnored private var chapters: [String: ChapterSteps] = [:]
+    /// Games with no stored plan, and the revision that found none: a game's screen asks on every
+    /// pass, and a fetch each time found nothing again.
+    @ObservationIgnored private var missingPlans: [String: Int] = [:]
+    /// Each game's progress, read once per change (a mark, a save of the store): asking for every
+    /// step of a chapter read the earned trophies and the marks again, step by step, and a ✓ took
+    /// hundreds of fetches.
+    @ObservationIgnored private var progressByGame: [String: GameProgress] = [:]
+    /// How many times a game's progress was read from the store: the tests' count.
+    @ObservationIgnored private(set) var progressReads = 0
+
+    private struct GameProgress {
+        let earned: Set<Int>
+        let marks: WalkthroughMarks
+        let position: WalkthroughPosition?
+        let revision: Int
+        let saves: Int
+    }
 
     public init(store: LibraryStore, transport: (any WalkthroughTransport)?, language: String, now: @escaping () -> Date = { Date() }) {
         self.store = store
@@ -53,11 +70,15 @@ public final class WalkthroughService {
     public func walkthrough(for gameId: String) -> Walkthrough? {
         _ = revision
         if let plan = plans[gameId] { return plan }
+        if missingPlans[gameId] == revision { return nil }
         let key = "\(gameId):\(language)"
         var descriptor = FetchDescriptor<WalkthroughRecord>(predicate: #Predicate { $0.key == key })
         descriptor.fetchLimit = 1
         guard let record = try? store.context.fetch(descriptor).first,
-              let plan = try? JSONDecoder().decode(Walkthrough.self, from: record.json) else { return nil }
+              let plan = try? JSONDecoder().decode(Walkthrough.self, from: record.json) else {
+            missingPlans[gameId] = revision
+            return nil
+        }
         plans[gameId] = plan
         return plan
     }
@@ -78,24 +99,36 @@ public final class WalkthroughService {
         return steps
     }
 
+    /// A game's earned trophies, marks and position, as of the last mark and the last save.
+    private func progress(of gameId: String) -> GameProgress {
+        if let cached = progressByGame[gameId], cached.revision == revision, cached.saves == store.saves { return cached }
+        let earned = (try? store.earnedTrophyIds(gameId: gameId)) ?? []
+        let marks = (try? store.walkthroughMarks(gameId: gameId)) ?? WalkthroughMarks()
+        let position = walkthrough(for: gameId).map { WalkthroughPosition(walkthrough: $0, earned: earned, marks: marks) }
+        let fresh = GameProgress(earned: earned, marks: marks, position: position, revision: revision, saves: store.saves)
+        progressByGame[gameId] = fresh
+        progressReads += 1
+        return fresh
+    }
+
     /// The person's marks in a game's walkthrough.
     public func marks(gameId: String) -> WalkthroughMarks {
         _ = revision
-        return (try? store.walkthroughMarks(gameId: gameId)) ?? WalkthroughMarks()
+        return progress(of: gameId).marks
     }
 
     /// Where the player is: from the plan, their earned trophies and their marks.
     public func position(gameId: String) -> WalkthroughPosition? {
-        guard let plan = walkthrough(for: gameId) else { return nil }
-        let earned = (try? store.earnedTrophyIds(gameId: gameId)) ?? []
-        return WalkthroughPosition(walkthrough: plan, earned: earned, marks: marks(gameId: gameId))
+        progress(of: gameId).position
     }
 
     /// Whether a step counts as done now.
     public func isStepDone(_ step: ChapterSteps.Step, gameId: String, chapterId: String) -> Bool {
-        let earned = (try? store.earnedTrophyIds(gameId: gameId)) ?? []
-        let state = position(gameId: gameId)?.state(of: chapterId) ?? .ahead
-        return WalkthroughPosition.isStepDone(step, chapterId: chapterId, earned: earned, marks: marks(gameId: gameId), chapterState: state)
+        let current = progress(of: gameId)
+        let state = current.position?.state(of: chapterId) ?? .ahead
+        return WalkthroughPosition.isStepDone(
+            step, chapterId: chapterId, earned: current.earned, marks: current.marks, chapterState: state
+        )
     }
 
     /// The step to do now in a game: its current chapter's first step not done, if the steps are
@@ -119,8 +152,8 @@ public final class WalkthroughService {
             playthroughs: plan.playthroughs, chapters: chapters, cleanup: plan.cleanup, sources: plan.sources
         )
         let built = chapters.compactMap { chapter(gameId: gameId, chapterId: $0.id) }
-        let earned = (try? store.earnedTrophyIds(gameId: gameId)) ?? []
-        return CollectibleTally.tally(plan: scope, chapters: built, earned: earned, marks: marks(gameId: gameId))
+        let current = progress(of: gameId)
+        return CollectibleTally.tally(plan: scope, chapters: built, earned: current.earned, marks: current.marks)
     }
 
     // MARK: Fetching and building

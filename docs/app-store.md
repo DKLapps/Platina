@@ -194,7 +194,8 @@ API — удаление в течение 30 дней, без обучения;
 - [ ] App Privacy заполнен (раздел 2).
 - [ ] Отдельный аккаунт PSN для ревью, заметки (раздел 4).
 - [ ] Письма отправлены (раздел 5); ответы — в `IMAGE_SOURCES`.
-- [ ] Схема CloudKit выкачена в продакшен (docs/testflight.md).
+- [x] Схема CloudKit выкачена в продакшен (docs/testflight.md): 2026-12-03, Production совпадает
+      с Development и `ios/CloudKit/schema.ckdb`.
 - [ ] Скриншоты (раздел 8): iPhone 6.9" (App Store уменьшает их для меньших iPhone), iPad 13"
       (приложение для iPad включено); Mac — если оставляем «Designed for iPad» на Mac.
 - [ ] Название, подзаголовок, описание, ключевые слова, категория (Utilities / Games

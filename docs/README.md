@@ -17,7 +17,7 @@
 | [testflight.md](testflight.md) | Сборка, TestFlight, схема CloudKit |
 | [app-store.md](app-store.md) | App Store: политика, App Privacy, заметки для ревью, письма, чек-лист |
 | [backlog/](backlog/) | Открытые задачи |
-| [plans/](plans/) | Дизайн-документы и планы в работе (1.1) |
+| [plans/](plans/) | Дизайн-документы и планы в работе (1.1, производительность) |
 | [decisions/](decisions/) | Действующие решения владельца |
 | [archive/plans/2026-11-20-stages.md](archive/plans/2026-11-20-stages.md) | Как шли этапы 0–11 |
 

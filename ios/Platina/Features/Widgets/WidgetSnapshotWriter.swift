@@ -9,6 +9,10 @@ import PlatinaStore
 /// session, and asks WidgetKit to redraw them.
 @MainActor
 enum WidgetSnapshotWriter {
+    /// What was written last: a sync that changed nothing the widgets show writes nothing, and
+    /// WidgetKit's daily budget of reloads is kept.
+    private static var lastWritten: WidgetSnapshot?
+
     static func write(store: LibraryStore) {
         guard let games = try? store.games(), let plans = try? store.plans() else { return }
         let chasing = games
@@ -27,12 +31,19 @@ enum WidgetSnapshotWriter {
                 detail: String(localized: "path.left \(game.defined.total - game.earned.total)")
             )
         }
-        let latest = (try? store.earnedTrophies())?.max { $0.earnedAt < $1.earnedAt }
+        let latest = try? store.latestEarnedTrophy()
         let snapshot = WidgetSnapshot(
             updatedAt: Date(),
             games: shown,
-            latestTrophy: latest.map {
-                WidgetSnapshot.Trophy(name: $0.name, gameName: $0.gameName, type: $0.type.rawValue, earnedAt: $0.earnedAt)
+            latestTrophy: latest.flatMap { trophy in
+                trophy.earnedAt.map { earnedAt in
+                    WidgetSnapshot.Trophy(
+                        name: trophy.name,
+                        gameName: games.first { $0.id == trophy.gameId }?.name ?? "",
+                        type: trophy.type.rawValue,
+                        earnedAt: earnedAt
+                    )
+                }
             },
             level: (try? store.profile())?.level,
             platinums: games.filter(\.isPlatinumEarned).count,
@@ -44,7 +55,14 @@ enum WidgetSnapshotWriter {
                 "platinums": String(localized: "profile.stat.platinums"),
             ]
         )
+        if let last = lastWritten, last == WidgetSnapshot(
+            updatedAt: last.updatedAt, games: snapshot.games, latestTrophy: snapshot.latestTrophy,
+            level: snapshot.level, platinums: snapshot.platinums, titles: snapshot.titles
+        ) {
+            return
+        }
         WidgetSnapshotStore.write(snapshot)
+        lastWritten = snapshot
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

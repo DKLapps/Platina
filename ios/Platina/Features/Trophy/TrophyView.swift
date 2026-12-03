@@ -12,6 +12,8 @@ struct TrophyView: View {
     @Environment(AppModel.self) private var app
     @Query private var trophies: [TrophyRecord]
     @State private var note = ""
+    /// The note as last saved: typing saves after a pause, not on every key.
+    @State private var savedNote = ""
 
     init(trophyKey: String) {
         let key = trophyKey
@@ -61,10 +63,16 @@ struct TrophyView: View {
                         }
                         .onAppear {
                             note = (try? app.store.note(gameId: trophy.gameId, trophyId: trophy.trophyId))?.text ?? ""
+                            savedNote = note
                         }
-                        .onChange(of: note) { _, text in
-                            try? app.store.setNote(text, gameId: trophy.gameId, trophyId: trophy.trophyId)
+                        // Saved after a pause in typing: each save writes the store and goes to
+                        // iCloud, and the game's screen under this one reads again.
+                        .task(id: note) {
+                            try? await Task.sleep(for: .milliseconds(700))
+                            guard !Task.isCancelled else { return }
+                            saveNote(for: trophy)
                         }
+                        .onDisappear { saveNote(for: trophy) }
 
                         if let earnedAt = trophy.earnedAt {
                             StatusBanner(
@@ -85,6 +93,12 @@ struct TrophyView: View {
         }
         .background(AppColors.Background.page)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func saveNote(for trophy: TrophyRecord) {
+        guard note != savedNote else { return }
+        try? app.store.setNote(note, gameId: trophy.gameId, trophyId: trophy.trophyId)
+        savedNote = note
     }
 
     private func facts(of trophy: TrophyRecord) -> [StatsStrip.Item] {

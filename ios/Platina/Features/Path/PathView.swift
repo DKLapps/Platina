@@ -15,6 +15,9 @@ struct PathView: View {
     @Query private var plans: [GamePlanRecord]
     @Query(PathQueries.recentTrophies) private var recentTrophies: [TrophyRecord]
     @Query(PathQueries.recentSessions) private var recentSessions: [PlaySessionRecord]
+    /// The unearned trophies with a counter: a few dozen, where walking every game's trophies
+    /// read the whole library on each pass of this screen.
+    @Query(PathQueries.countedTrophies) private var countedTrophies: [TrophyRecord]
     @State private var runningGameId: String?
     @State private var openedGame: String?
 
@@ -23,7 +26,8 @@ struct PathView: View {
         return games.filter { ids.contains($0.id) && !$0.isCompleted }
     }
 
-    private var closeToPlatinum: [GameRecord] {
+    /// Close to the platinum and not chased yet: `chasing` worked out by the caller, once.
+    private func closeToPlatinum(besides chasing: [GameRecord]) -> [GameRecord] {
         let shelved = Set(plans.filter { $0.status.isShelved }.map(\.gameId))
         let chasingIds = Set(chasing.map(\.id))
         return games
@@ -36,9 +40,8 @@ struct PathView: View {
 
     /// Unearned trophies with a counter at least half full, the fullest first.
     private var almostEarned: [TrophyRecord] {
-        games
-            .flatMap(\.trophies)
-            .filter { !$0.isEarned && ($0.progress?.fraction ?? 0) >= 0.5 }
+        countedTrophies
+            .filter { ($0.progress?.fraction ?? 0) >= 0.5 }
             .sorted { ($0.progress?.fraction ?? 0) > ($1.progress?.fraction ?? 0) }
             .prefix(5)
             .map { $0 }
@@ -136,10 +139,12 @@ struct PathView: View {
 
     @ViewBuilder
     private var chasingSection: some View {
+        let chasing = self.chasing
+        let close = closeToPlatinum(besides: chasing)
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             SectionHeader(String(localized: "path.chasing.header"), systemImage: "scope")
             if chasing.isEmpty {
-                if closeToPlatinum.isEmpty {
+                if close.isEmpty {
                     EmptyState(
                         icon: "scope",
                         title: String(localized: "path.chasing.empty.title"),
@@ -152,9 +157,9 @@ struct PathView: View {
                     ChasingGameCard(game: game)
                 }
             }
-            if !closeToPlatinum.isEmpty {
+            if !close.isEmpty {
                 SectionHeader(String(localized: "path.close.header"), systemImage: "flag.checkered")
-                CardList(closeToPlatinum, layout: .grid, onOpen: { openedGame = $0.id }) { (game: GameRecord) in
+                CardList(close, layout: .grid, onOpen: { openedGame = $0.id }) { (game: GameRecord) in
                     ChasingGameCard(game: game)
                 }
             }
@@ -289,6 +294,10 @@ private enum PathQueries {
         )
         descriptor.fetchLimit = 8
         return descriptor
+    }
+
+    static var countedTrophies: FetchDescriptor<TrophyRecord> {
+        FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.isEarned == false && $0.progressTarget != nil })
     }
 
     static var recentSessions: FetchDescriptor<PlaySessionRecord> {

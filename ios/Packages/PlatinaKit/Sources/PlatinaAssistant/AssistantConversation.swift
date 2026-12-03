@@ -89,18 +89,18 @@ public final class AssistantConversation {
     }
 
     /// The server takes at most 80 messages and 256 KB; one turn adds up to 1 + 2 × maxSteps.
-    public static let maxKeptMessages = 50
-    public static let maxKeptBytes = 128 * 1024
+    public nonisolated static let maxKeptMessages = 50
+    public nonisolated static let maxKeptBytes = 128 * 1024
     /// Photos kept in the history; with the one being sent, the server's limit of three.
-    public static let maxKeptImages = 2
+    public nonisolated static let maxKeptImages = 2
 
-    private static func imageBlocks(_ message: AssistantWireMessage) -> [JSONValue] {
+    private nonisolated static func imageBlocks(_ message: AssistantWireMessage) -> [JSONValue] {
         message.content.filter { $0["type"]?.stringValue == "image" }
     }
 
-    private static func imageCount(_ message: AssistantWireMessage) -> Int { imageBlocks(message).count }
+    private nonisolated static func imageCount(_ message: AssistantWireMessage) -> Int { imageBlocks(message).count }
 
-    private static func imageChars(_ message: AssistantWireMessage) -> Int {
+    private nonisolated static func imageChars(_ message: AssistantWireMessage) -> Int {
         imageBlocks(message).reduce(0) { $0 + ($1.value(atPath: "source.data")?.stringValue?.count ?? 0) }
     }
 
@@ -108,22 +108,42 @@ public final class AssistantConversation {
     /// Returns whether anything went (the `<app_context>` went with it, so it is sent again).
     @discardableResult
     public func trimIfNeeded() -> Bool {
+        trim(from: Self.trimStart(of: messages))
+    }
+
+    /// `trimIfNeeded()`, measuring the history off the main thread: each message is encoded to
+    /// count its bytes, a few hundred kilobytes before every question of a long thread.
+    @discardableResult
+    public func trimIfNeededInBackground() async -> Bool {
+        let measured = messages
+        let start = await Task.detached(priority: .userInitiated) { Self.trimStart(of: measured) }.value
+        // A turn that ran meanwhile changed the history: measured again next time.
+        guard messages.count == measured.count else { return false }
+        return trim(from: start)
+    }
+
+    /// Where a history over the limits starts again, at a question; `nil` when it is within them.
+    private nonisolated static func trimStart(of messages: [AssistantWireMessage]) -> Int? {
         let encoder = JSONEncoder()
         // Photos count by number, not bytes: at most maxKeptImages stay.
-        let sizes = messages.map { max(0, ((try? encoder.encode($0).count) ?? 0) - Self.imageChars($0)) }
-        let images = messages.map(Self.imageCount)
-        var earliest = max(0, messages.count - Self.maxKeptMessages)
+        let sizes = messages.map { max(0, ((try? encoder.encode($0).count) ?? 0) - imageChars($0)) }
+        let images = messages.map(imageCount)
+        var earliest = max(0, messages.count - maxKeptMessages)
         var keptBytes = sizes[earliest...].reduce(0, +)
         var keptImages = images[earliest...].reduce(0, +)
-        while (keptBytes > Self.maxKeptBytes || keptImages > Self.maxKeptImages), earliest < messages.count - 1 {
+        while (keptBytes > maxKeptBytes || keptImages > maxKeptImages), earliest < messages.count - 1 {
             keptBytes -= sizes[earliest]
             keptImages -= images[earliest]
             earliest += 1
         }
-        guard earliest > 0 else { return false }
-        guard let start = messages.indices.dropFirst(earliest).first(where: { index in
+        guard earliest > 0 else { return nil }
+        return messages.indices.dropFirst(earliest).first { index in
             messages[index].role == .user && messages[index].content.contains { $0["type"]?.stringValue == "text" }
-        }) else { return false }
+        }
+    }
+
+    private func trim(from start: Int?) -> Bool {
+        guard let start, start < messages.count else { return false }
         var kept = Array(messages[start...])
         kept[0] = AssistantWireMessage(role: .user, content: kept[0].content.filter { $0["type"]?.stringValue != "tool_result" })
         messages = kept

@@ -15,20 +15,31 @@ struct ProfileView: View {
     @Query private var profiles: [ProfileRecord]
     @Query private var games: [GameRecord]
     @Query private var plans: [GamePlanRecord]
-    @Query(filter: #Predicate<TrophyRecord> { $0.isEarned == true }) private var earnedRecords: [TrophyRecord]
     @State private var openedGame: String?
+    /// The numbers, worked out when what they count changes, not on every pass of the screen:
+    /// they read every earned trophy.
+    @State private var stats: LibraryStats?
 
-    private var computedStats: LibraryStats {
-        let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
-        let names = Dictionary(games.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        let earned = earnedRecords.compactMap { record -> EarnedTrophy? in
-            guard let earnedAt = record.earnedAt else { return nil }
-            return EarnedTrophy(
-                gameId: record.gameId, gameName: names[record.gameId] ?? "", trophyId: record.trophyId,
-                name: record.name, type: record.type, earnedAt: earnedAt, earnedRate: record.earnedRate,
-                iconURL: record.iconURL
-            )
+    /// What the numbers depend on: each game's earned trophies, progress and time, and the plans.
+    /// A sync that changes none of them leaves the numbers as they are.
+    private var statsKey: Int {
+        var hasher = Hasher()
+        for game in games {
+            hasher.combine(game.id)
+            hasher.combine(game.earned.total)
+            hasher.combine(game.progress)
+            hasher.combine(game.playSeconds)
         }
+        for plan in plans {
+            hasher.combine(plan.gameId)
+            hasher.combine(plan.statusRaw)
+        }
+        return hasher.finalize()
+    }
+
+    private func computeStats() -> LibraryStats? {
+        guard let earned = try? app.store.earnedTrophies() else { return nil }
+        let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
         return StatsCalculator.compute(
             games: games.map { $0.summary(status: statuses[$0.id] ?? .none) },
             trophies: earned
@@ -40,8 +51,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.xl) {
                     SyncStatusBanner()
-                    if let profile = profiles.first {
-                        let stats = computedStats
+                    if let profile = profiles.first, let stats {
                         ProfileHeader(profile: profile)
                         StatsStrip(items: [
                             .init(value: stats.platinumCount.formatted(), title: String(localized: "profile.stat.platinums")),
@@ -80,6 +90,7 @@ struct ProfileView: View {
             .background(AppColors.Background.page)
             .navigationTitle(Text("profile.title"))
             .dsRefreshable { await app.sync.sync(force: true) }
+            .task(id: statsKey) { stats = computeStats() }
             .navigationDestination(item: $openedGame) { gameId in
                 GameView(gameId: gameId)
             }
@@ -208,7 +219,7 @@ private struct EarnedTrophyRow: View {
 
     var body: some View {
         ThumbnailRow(title: title) {
-            RemotePhoto(key: "trophy-\(trophy.id)", url: trophy.iconURL)
+            RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)
         } details: {
             Text(verbatim: detail)
                 .lineLimit(2)
