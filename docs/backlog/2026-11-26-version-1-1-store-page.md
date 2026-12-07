@@ -1,10 +1,11 @@
 ---
-status: ready
+status: in-progress
 type: chore
 priority: 2
 size: s
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-07
+branch: claude/admiring-cori-hx6vu7
 ---
 # 1.1: страница в App Store Connect
 

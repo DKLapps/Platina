@@ -123,6 +123,12 @@ def main():
     for v in versions:
         print(f"Version {v['attributes']['versionString']}: {v['attributes'].get('appStoreState')} / {v['attributes'].get('appVersionState')}")
     version = next((v for v in versions if v["attributes"].get("appStoreState") in EDITABLE), None)
+    if version and version["attributes"]["versionString"] != meta["versionString"]:
+        # A version not sent yet takes the number of the builds: a build of 1.1 cannot go with 1.0.
+        asc.write("PATCH", f"/v1/appStoreVersions/{version['id']}", {"data": {
+            "type": "appStoreVersions", "id": version["id"],
+            "attributes": {"versionString": meta["versionString"]},
+        }}, f"version {version['attributes']['versionString']} → {meta['versionString']}")
     if version is None:
         version = asc.write("POST", "/v1/appStoreVersions", {"data": {
             "type": "appStoreVersions",
