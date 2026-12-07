@@ -5,8 +5,7 @@ priority: 2
 size: l
 created: 2026-12-03
 updated: 2026-12-07
-plan: plans/2026-12-03-performance.md
-branch: claude/admiring-cori-hx6vu7
+plan: archive/plans/2026-12-03-performance.md
 pr: 13
 ---
 # Производительность: запись в фоне, быстрые ✓
@@ -21,7 +20,7 @@ pr: 13
   каждый шаг; тест на число запросов;
 - разговор с Плати кодируется и сохраняется не на главном потоке.
 
-Заметки: план — [plans/2026-12-03-performance.md](../../plans/2026-12-03-performance.md). Снимок
+Заметки: план — [plans/2026-12-03-performance.md](../plans/2026-12-03-performance.md). Снимок
 прохождения (`WalkthroughService.progress(of:)`, тест `progressReadOnce`) и разговор с Плати не
 на главном потоке (`trimIfNeededInBackground`, `persist`) — в PR #12. Друзья на месте — в
 PR #13. Фоновый `@ModelActor` не делаем, пока на сборке видно, что он нужен.
