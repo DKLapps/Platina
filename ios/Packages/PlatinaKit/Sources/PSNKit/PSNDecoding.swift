@@ -81,4 +81,22 @@ public enum PSNImageURL {
         }
         return components.url
     }
+
+    /// PSN's picture servers that resize by `w`: each answers with its next size up, never larger
+    /// than the original (image.api: 296, 370, 764, 1440, 1920, 3840 px; psnobj, trophy icons:
+    /// 94, 180, 230, 440, the 512 px original). A PS5 trophy's icon in a list is 90 KB at 230 px
+    /// in place of its 400 KB original.
+    static let resizingHosts: Set<String> = ["image.api.playstation.com", "psnobj.prod.dl.playstation.net"]
+
+    /// The address of the picture's copy for `pixels` on its longest side, where PSN's server
+    /// makes one; any other address as it is.
+    public static func sized(_ url: URL, pixels: Int) -> URL {
+        guard let host = url.host?.lowercased(), resizingHosts.contains(host),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return url }
+        var items = (components.queryItems ?? []).filter { $0.name != "w" }
+        items.append(URLQueryItem(name: "w", value: String(pixels)))
+        components.queryItems = items
+        return components.url ?? url
+    }
 }

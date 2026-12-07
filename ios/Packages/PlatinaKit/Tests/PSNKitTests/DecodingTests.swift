@@ -186,6 +186,20 @@ struct ModelTests {
         #expect(PSNImageURL.from("") == nil)
     }
 
+    @Test("PSN's picture servers are asked for a copy at the shown size, other sites are not")
+    func sizedImageURLs() throws {
+        let icon = try #require(URL(string: "https://psnobj.prod.dl.playstation.net/psnobj/NPWR20188_00/a.png"))
+        #expect(PSNImageURL.sized(icon, pixels: 230).absoluteString
+            == "https://psnobj.prod.dl.playstation.net/psnobj/NPWR20188_00/a.png?w=230")
+        let art = try #require(URL(string: "https://image.api.playstation.com/vulcan/ap/rnd/a.png?w=440&thumb=false"))
+        #expect(PSNImageURL.sized(art, pixels: 2752).absoluteString
+            == "https://image.api.playstation.com/vulcan/ap/rnd/a.png?thumb=false&w=2752")
+        let avatar = try #require(URL(string: "https://psn-rsc.prod.dl.playstation.net/psn-rsc/avatar/a_xl.png"))
+        #expect(PSNImageURL.sized(avatar, pixels: 300) == avatar)
+        let guide = try #require(URL(string: "https://www.powerpyx.com/wp-content/uploads/map.jpg"))
+        #expect(PSNImageURL.sized(guide, pixels: 2752) == guide)
+    }
+
     @Test("Trophy types sort platinum first")
     func typeOrder() {
         #expect([TrophyType.bronze, .platinum, .silver, .gold].sorted() == [.platinum, .gold, .silver, .bronze])
