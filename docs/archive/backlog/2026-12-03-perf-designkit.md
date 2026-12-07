@@ -1,13 +1,12 @@
 ---
-status: blocked
+status: done
 type: bug
 priority: 1
 size: m
 created: 2026-12-03
-updated: 2026-12-03
-plan: plans/2026-12-03-performance.md
+updated: 2026-12-07
+plan: archive/plans/2026-12-03-performance.md
 pr: 12
-needs-owner: "проверить на сборке 1.1 (35): прокрутка экрана игры и открытие игры плавные"
 ---
 # Производительность: PR в DesignKit
 
@@ -18,5 +17,5 @@ needs-owner: "проверить на сборке 1.1 (35): прокрутка 
 - на сборке Platina с этим релизом прокрутка экрана игры и открытие игры плавные.
 
 Заметки: план — [plans/2026-12-03-performance.md](../plans/2026-12-03-performance.md). PR
-DesignKit #133 смержен, вышел релиз 8.23.0, Platina поднята на него workflow DesignKit update;
-осталась проверка владельцем на сборке 35.
+DesignKit #133 смержен, вышел релиз 8.23.0, Platina поднята на него workflow DesignKit update.
+Сборка 1.1 (36), 2026-12-07: владелец, «плавность лучше».
