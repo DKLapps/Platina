@@ -1,11 +1,12 @@
 ---
-status: in-progress
+status: blocked
 type: bug
 priority: 1
 size: s
 created: 2026-12-07
 updated: 2026-12-07
-branch: claude/admiring-cori-hx6vu7
+pr: 14
+needs-owner: "на сборке 1.1 (36) открыть игру, перезапустить приложение и открыть её снова: иконки сразу"
 ---
 # Картинки качаются заново и тратят трафик
 
