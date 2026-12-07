@@ -2,12 +2,17 @@ import CryptoKit
 import Foundation
 import ImageIO
 import OSLog
+import PSNKit
 import UIKit
+import UniformTypeIdentifiers
 
 /// The app's pictures (game art, logos, trophy icons, avatars), each loaded once: in memory while
 /// the app runs, on disk between launches (Caches, which iOS may empty when it needs the room).
 /// DesignKit's `RemotePhoto` loads through it (`DesignKitPhotoLoader`, wired in `PlatinaApp`), so
-/// a picture seen before shows at once, with no skeleton and no download.
+/// a picture seen before shows at once, with no skeleton and no download. PSN's servers send a
+/// copy at the size it is shown at (`PSNImageURL.sized`), and the disk keeps it as HEIC: a
+/// game's trophy icons took 20 MB to download and 6 MB of disk, and the disk's 300 MB ran out
+/// after a few dozen games, so older pictures were downloaded again.
 @MainActor
 final class PhotoCache {
     static let shared = PhotoCache()
@@ -17,14 +22,16 @@ final class PhotoCache {
     nonisolated static let maxPixelSize = 2752
 
     /// The longest side for a kind of picture, by its key: what its largest place on screen needs
-    /// at 3×. A trophy icon in a list is 64 pt: decoded at 512 px each took 1 MB, sixty of them a
-    /// game, and pushed the library's icons out of memory.
+    /// at 3×. A game's or a trophy's icon in a list is at most 72 pt (216 px; PSN's copy is
+    /// 230): decoded at 512 px each took 1 MB, sixty of them a game, and pushed the library's
+    /// icons out of memory. A trophy's own screen shows its icon at 180 pt.
     nonisolated static func pixelSize(for key: String) -> Int {
         switch true {
         case key.hasPrefix("game-character-"): 1320
         case key.hasPrefix("game-logo-"): 1000
         case key.hasPrefix("game-backdrop-"), key.hasPrefix("game-art-"), key.hasPrefix("game-cover-"): maxPixelSize
-        case key.hasPrefix("game-"), key.hasPrefix("trophy-row-"): 256
+        case key.hasPrefix("game-"), key.hasPrefix("trophy-row-"): 230
+        case key.hasPrefix("trophy-"): 540
         case key.hasPrefix("avatar-"): 300
         default: maxPixelSize
         }
@@ -74,6 +81,7 @@ final class PhotoCache {
         if let failed = failedAt[key], Date().timeIntervalSince(failed) < Self.retryAfter { return nil }
         let directory = directory
         let pixelSize = Self.pixelSize(for: key)
+        let url = PSNImageURL.sized(url, pixels: pixelSize)
         let task = Task.detached(priority: .userInitiated) {
             await Self.load(file: Self.file(for: key, in: directory), url: url, pixelSize: pixelSize)
         }
@@ -126,18 +134,37 @@ final class PhotoCache {
         return DecodedPhoto(image: UIImage(cgImage: image), cost: image.bytesPerRow * image.height)
     }
 
-    /// The picture at its shown size for the disk: PNG where it is see-through (a logo, a
-    /// character), else JPEG.
+    /// The picture at its shown size for the disk: HEIC, half of JPEG and a fifth of PNG, see-through
+    /// where the picture is (a trophy's icon, a logo, a character). PNG or JPEG where HEIC cannot
+    /// be written or loses the see-through part.
     nonisolated private static func encoded(_ image: UIImage) -> Data? {
         guard let cgImage = image.cgImage else { return nil }
-        switch cgImage.alphaInfo {
-        case .none, .noneSkipFirst, .noneSkipLast: return image.jpegData(compressionQuality: 0.9)
-        default: return image.pngData()
+        let opaque = switch cgImage.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast: true
+        default: false
         }
+        if let heic = heic(cgImage), opaque || hasAlpha(heic) { return heic }
+        return opaque ? image.jpegData(compressionQuality: 0.9) : image.pngData()
     }
 
-    /// The picture's file: named by its key (v2: kept at its shown size; the originals of v1 go
-    /// with the disk trim).
+    nonisolated private static func heic(_ image: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.heic.identifier as CFString, 1, nil)
+        else { return nil }
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return data as Data
+    }
+
+    nonisolated private static func hasAlpha(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        else { return false }
+        return properties[kCGImagePropertyHasAlpha] as? Bool == true
+    }
+
+    /// The picture's file: named by its key (v2: kept at its shown size, in any format the decoder
+    /// reads; the originals of v1 go with the disk trim).
     nonisolated private static func file(for key: String, in directory: URL) -> URL {
         let digest = SHA256.hash(data: Data("v2|\(key)".utf8)).map { String(format: "%02x", $0) }.joined()
         return directory.appendingPathComponent(digest)
