@@ -23,7 +23,10 @@
 Осторожный вариант (данные уходят с устройства на сервер и в Anthropic, хоть и не хранятся у нас):
 
 - **Data Used to Track You**: нет.
-- **Data Linked to You**: нет.
+- **Data Linked to You**:
+  - *Identifiers → User ID* — номер аккаунта PSN, который сервер хранит для уведомлений о
+    трофеях, только у тех, кто их включил; цель: App Functionality; не для трекинга. Политика на
+    Pages это описывает (раздел 4).
 - **Data Not Linked to You**:
   - *User Content → Photos or Videos* — фото экрана для «Где я?»; цель: App Functionality.
   - *User Content → Other User Content* — сообщения Плати; цель: App Functionality.
@@ -33,13 +36,6 @@
     (если ревью спросит — пояснить, что это ключ подписи запросов).
 - PSN-данные (трофеи, профиль) берутся у Sony с телефона и на наш сервер уходят только кусками,
   которые Плати попросил для ответа, — это входит в «Other User Content».
-
-### С 1.1 (уведомления о трофеях)
-
-Когда выйдет 1.1, владелец меняет App Privacy: **Data Linked to You → Identifiers → User ID**
-(номер аккаунта PSN, который сервер хранит для уведомлений о трофеях; только у тех, кто их
-включил); цель — App Functionality; не для трекинга. Остальное — как выше. Политика на Pages уже
-описывает это (раздел 4).
 
 ## 3. Политика конфиденциальности и поддержка
 
@@ -106,29 +102,14 @@ API — удаление в течение 30 дней, без обучения;
 
 ## 4. Заметки для ревью (App Review Information → Notes)
 
-> Platina is an unofficial companion for PlayStation trophy hunters. Sign-in: the reviewer signs
-> in with a PlayStation Network account on Sony's own PlayStation Store page inside the app (we
-> provide a test account below); the app never sees the password and keeps Sony's tokens only in
-> the device keychain. Trophy data comes from PSN's web API, the same one the PlayStation App and
-> playstation.com use. Plati, the in-app assistant, runs on our server with Anthropic's Claude; it
-> retells guides in its own words with links to the sources and shows guide pictures from the
-> sources' sites with their credit. App Attest protects the server, so the assistant needs a real
-> device (not the simulator).
->
-> Test account: <PSN email> / <password> (a separate PSN account with a few PS5 games).
+Текст заметок — в [`appstore/metadata.json`](../appstore/metadata.json) (`review.notes`), его пишет
+воркфлоу **App Store** (раздел 9): вход на странице Sony, данные из веб-API PSN, Плати на нашем
+сервере с Claude, App Attest, уведомления о трофеях (по желанию, свой код авторизации у сервера,
+всё стирается при выключении) и друзья (их открытые списки читаются с телефона).
 
-Владельцу: завести отдельный аккаунт PSN для ревью (с парой игр PS5 и трофеями), без двухфакторки
-или с ней, но тогда объяснить в заметках.
-
-С 1.1 — добавить в заметки:
-
-> Version 1.1 adds optional trophy notifications (Settings → Trophy notifications, off by
-> default). To notify about trophies while the app is closed, our server needs access of its own:
-> when the person turns it on and signs in to PSN once more, the app asks Sony for a one-time
-> authorization code and sends only that code to our server, which exchanges it for its own
-> tokens (stored encrypted) and checks PSN while the person plays. The app's own tokens stay in
-> the keychain. Turning it off or signing out deletes everything on the server. Friends
-> comparison reads the friends' public trophy lists from Sony on the device.
+Владельцу: завести отдельный аккаунт PSN для ревью (пара игр PS5 и PS4 с трофеями, лучше с
+другом) и вписать его в поля входа App Review Information. Двухфакторку выключить или объяснить в
+заметках.
 
 ## 5. Письма источникам гайдов (черновики)
 
@@ -251,7 +232,9 @@ Inter (из DesignKit той версии, с которой собираетс�
 ссылки версии, скриншоты (кадры из артефактов `store-frames` прогонов Screenshots: их номера во
 входе `frames_runs`, поздние поверх ранних), ответы анкеты возраста и заметки для ревью. Без
 `apply` он только читает App Store Connect и показывает, что бы изменил. Скриншоты набора
-заменяются целиком.
+заменяются целиком. Номер версии — `versionString`: версию, которую ещё не отправляли, воркфлоу
+переводит на него, потому что сборку 1.1 нельзя выбрать для версии 1.0. Первая версия в магазине —
+1.1.
 
 API не умеет (остаётся в App Store Connect руками): App Privacy, контакт и тестовый аккаунт для
 ревью, ответ о правах на чужой контент, цена и доступность, выбор сборки и отправка на ревью.
