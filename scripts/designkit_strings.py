@@ -25,6 +25,12 @@ COMMENT = "DesignKit"
 
 # Keys neither Dalada nor Tenra translate yet.
 RU_OVERRIDES = {
+    "actionLog.failedCount": "Не удалось: %lld",
+    "actionLog.status.done": "Готово",
+    "actionLog.status.failed": "Не удалось",
+    "actionLog.status.running": "Выполняется",
+    "actionLog.status.skipped": "Пропущено",
+    "actionLog.title": "Шаги",
     "avatar.status.away": "Нет на месте",
     "avatar.status.busy": "Не беспокоить",
     "avatar.status.offline": "Не в сети",
