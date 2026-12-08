@@ -40,6 +40,8 @@ RU_OVERRIDES = {
     "picker.create": "Создать «%@»",
     "picker.noResults": "Ничего не найдено",
     "picker.search": "Поиск",
+    "section.collapsed": "Свёрнуто",
+    "section.expanded": "Развёрнуто",
     "thumbnail.saved": "Сохранено",
     "thumbnail.verified": "Проверено",
 }
