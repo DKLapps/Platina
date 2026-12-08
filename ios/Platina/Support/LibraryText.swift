@@ -58,4 +58,22 @@ enum PlayTimeText {
     static func hours(_ seconds: TimeInterval) -> String {
         Int((seconds / 3600).rounded(.down)).formatted()
     }
+
+    /// A game's time on its counter: "53 h" from ten hours, "3 h 20 min" under them.
+    static func counter(_ seconds: TimeInterval) -> String {
+        guard let hours = GameCounters.wholeHours(seconds) else { return duration(seconds) }
+        return String(localized: "game.stat.hours \(hours)")
+    }
+}
+
+enum LastPlayedText {
+    /// When a game was last played, on its counter: "Today", "Yesterday", "27 June", "2024".
+    static func counter(_ date: Date) -> String {
+        switch GameCounters.lastPlayed(date) {
+        case .today: String(localized: "game.lastPlayed.today")
+        case .yesterday: String(localized: "game.lastPlayed.yesterday")
+        case .thisYear: date.formatted(.dateTime.day().month(.wide))
+        case .year(let year): String(year)
+        }
+    }
 }

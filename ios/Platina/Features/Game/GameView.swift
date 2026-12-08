@@ -167,10 +167,7 @@ struct GameView: View {
                     }
                 }
                 // A panel beside the game on an iPad or a Mac window, a sheet on a phone.
-                .inspector(isPresented: $isShowingChat) {
-                    GameChatSheet(gameId: game.id, gameName: game.name) { isShowingChat = false }
-                        .inspectorColumnWidth(min: AppLayout.cardMinWidth, ideal: AppLayout.sideColumnWidth)
-                }
+                .gameChat(isPresented: $isShowingChat, gameId: game.id, gameName: game.name)
                 .sheet(isPresented: $isShowingShare) {
                     GameShareSheet(game: game)
                 }
@@ -415,8 +412,9 @@ private extension View {
 
 /// The top of a game's screen, as a film's page in the TV app (`.heroBackground(picture:)`):
 /// the game's art from the top of the screen with its title logo (the name where it has none) at
-/// the foot of the art's room, then centred on the art's own darkened colours: the trophy counts,
-/// the session button and the plan, the progress, and the numbers in a strip of tiles.
+/// the foot of the art's room, then centred on the art's own darkened colours: the session button
+/// with the plan beside it, and one card off the art with the progress, the trophy counts and the
+/// numbers.
 private struct GameHeader: View {
     let game: GameRecord
     let status: GamePlanStatus
@@ -434,37 +432,29 @@ private struct GameHeader: View {
             GameTitleLogo(game: game)
                 .frame(maxWidth: .infinity, minHeight: Self.room - AppSpacing.lg, alignment: .bottom)
 
-            // White and bold on the art: the first thing read under the title.
-            TrophyCountsLine(earned: game.earned, defined: game.defined)
-                .font(AppTypography.bodyEmphasis)
-                .foregroundStyle(AppColors.Text.primary)
-
-            VStack(spacing: AppSpacing.md) {
-                DSButton(
-                    isSessionRunning ? String(localized: "game.session.open") : String(localized: "game.session.start"),
-                    systemImage: isSessionRunning ? "record.circle" : "play.fill",
-                    fullWidth: true,
-                    action: onSession
-                )
-                UniversalFilterButton(
-                    title: status.title,
-                    isSelected: status != .none,
-                    icon: { Icon(status.systemImage, size: AppIconSize.sm) },
-                    menuContent: {
-                        ForEach(GamePlanStatus.allCases, id: \.self) { option in
-                            Button {
-                                onPlan(option)
-                            } label: {
-                                Label(option.title, systemImage: option.systemImage)
-                            }
-                        }
-                    }
-                )
+            // The session and the plan side by side, one height; the plan keeps only its symbol
+            // where its name does not fit beside the button.
+            ViewThatFits(in: .horizontal) {
+                actions(showsPlanTitle: true)
+                actions(showsPlanTitle: false)
             }
 
-            VStack(spacing: AppSpacing.md) {
-                LinearProgressBar(value: Double(game.progress) / 100, color: progressColor)
-                StatsStrip(items: stats)
+            // On a card, not on the art, where the counts and the bar were lost.
+            StatsStrip(items: stats) {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.md) {
+                            completion
+                            Spacer(minLength: 0)
+                            counts
+                        }
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                            completion
+                            counts
+                        }
+                    }
+                    LinearProgressBar(value: Double(game.progress) / 100, color: progressColor)
+                }
             }
         }
         .screenPadding()
@@ -472,17 +462,68 @@ private struct GameHeader: View {
         .padding(.bottom, AppSpacing.xl)
     }
 
-    /// 64% completed · 42 h played · yesterday last played · 37 launches: what PSN knows, in tiles.
+    private func actions(showsPlanTitle: Bool) -> some View {
+        HStack(spacing: AppSpacing.sm) {
+            DSButton(
+                isSessionRunning ? String(localized: "game.session.open") : String(localized: "game.session.start"),
+                systemImage: isSessionRunning ? "record.circle" : "play.fill",
+                fullWidth: true,
+                action: onSession
+            )
+            Menu {
+                ForEach(GamePlanStatus.allCases, id: \.self) { option in
+                    Button {
+                        onPlan(option)
+                    } label: {
+                        Label(option.title, systemImage: option.systemImage)
+                    }
+                }
+            } label: {
+                if showsPlanTitle {
+                    Label {
+                        Text(verbatim: status.title)
+                    } icon: {
+                        Icon(status.systemImage, size: AppIconSize.md)
+                    }
+                } else {
+                    Icon(status.systemImage, size: AppIconSize.md)
+                }
+            }
+            .dsButton(.secondary, role: .neutral)
+            .fixedSize()
+            .accessibilityLabel(Text(verbatim: status.title))
+        }
+    }
+
+    /// "64% completed".
+    private var completion: some View {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
+            Text(verbatim: (Double(game.progress) / 100).formatted(.percent.precision(.fractionLength(0))))
+                .font(AppTypography.h4)
+                .monospacedDigit()
+                .foregroundStyle(AppColors.Text.primary)
+            Text("game.stat.progress")
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var counts: some View {
+        TrophyCountsLine(earned: game.earned, defined: game.defined)
+            .font(AppTypography.bodyEmphasis)
+            .foregroundStyle(AppColors.Text.primary)
+    }
+
+    /// 42 h played · yesterday last played · 37 launches: what PSN knows, short enough that every
+    /// number keeps its size.
     private var stats: [StatsStrip.Item] {
-        var items = [StatsStrip.Item(
-            value: (Double(game.progress) / 100).formatted(.percent.precision(.fractionLength(0))),
-            title: String(localized: "game.stat.progress")
-        )]
+        var items: [StatsStrip.Item] = []
         if let seconds = game.playSeconds, seconds > 0 {
-            items.append(.init(value: PlayTimeText.duration(seconds), title: String(localized: "game.stat.played")))
+            items.append(.init(value: PlayTimeText.counter(seconds), title: String(localized: "game.stat.played")))
         }
         if let lastPlayed = game.lastPlayed {
-            items.append(.init(value: Formatting.relativeTime(lastPlayed), title: String(localized: "game.stat.lastPlayed")))
+            items.append(.init(value: LastPlayedText.counter(lastPlayed), title: String(localized: "game.stat.lastPlayed")))
         }
         if let count = game.playCount, count > 0 {
             items.append(.init(value: count.formatted(), title: String(localized: "game.stat.launches")))

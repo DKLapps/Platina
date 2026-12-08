@@ -68,10 +68,7 @@ struct ChapterView: View {
         }
         .modifier(WalkthroughBanner(message: $banner))
         // Plati beside the chapter's steps on an iPad or a Mac window, a sheet on a phone.
-        .inspector(isPresented: $isShowingChat) {
-            GameChatSheet(gameId: gameId, gameName: games.first?.name ?? "") { isShowingChat = false }
-                .inspectorColumnWidth(min: AppLayout.cardMinWidth, ideal: AppLayout.sideColumnWidth)
-        }
+        .gameChat(isPresented: $isShowingChat, gameId: gameId, gameName: games.first?.name ?? "")
         .sheet(item: $playingVideo) { video in
             YouTubeVideoSheet(video: video)
         }
