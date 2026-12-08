@@ -25,6 +25,16 @@ COMMENT = "DesignKit"
 
 # Keys neither Dalada nor Tenra translate yet.
 RU_OVERRIDES = {
+    "actionLog.failedCount": "Не удалось: %lld",
+    "actionLog.status.done": "Готово",
+    "actionLog.status.failed": "Не удалось",
+    "actionLog.status.running": "Выполняется",
+    "actionLog.status.skipped": "Пропущено",
+    "actionLog.title": "Шаги",
+    "avatar.status.away": "Нет на месте",
+    "avatar.status.busy": "Не беспокоить",
+    "avatar.status.offline": "Не в сети",
+    "avatar.status.online": "В сети",
     "checklist.complete": "Готово",
     "checklist.progress %lld %lld": "%1$lld из %2$lld",
     "common.hide": "Скрыть",
@@ -40,6 +50,8 @@ RU_OVERRIDES = {
     "picker.create": "Создать «%@»",
     "picker.noResults": "Ничего не найдено",
     "picker.search": "Поиск",
+    "section.collapsed": "Свёрнуто",
+    "section.expanded": "Развёрнуто",
     "thumbnail.saved": "Сохранено",
     "thumbnail.verified": "Проверено",
 }
