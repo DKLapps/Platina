@@ -12,18 +12,26 @@ private func date(_ string: String) -> Date {
     ISO8601DateFormatter().date(from: string)!
 }
 
+private let hour: TimeInterval = 3600
+private let minute: TimeInterval = 60
+
+// Typed out of the @Test macro: mixed literals inside it take Linux's type checker too long.
+private let wholeHourCases: [(TimeInterval, Int)] = [
+    (10 * hour, 10),
+    (53 * hour + 50 * minute, 53),
+    (1_284 * hour + 59 * minute, 1_284),
+]
+
+private let minuteCases: [TimeInterval] = [0, 59 * minute, 3 * hour + 20 * minute, 10 * hour - 1]
+
 @Suite("Game counters")
 struct GameCountersTests {
-    @Test("Whole hours from ten hours, rounded down", arguments: [
-        (10 * 3600.0, 10),
-        (53 * 3600.0 + 50 * 60, 53),
-        (1_284 * 3600.0 + 59 * 60, 1_284),
-    ])
+    @Test("Whole hours from ten hours, rounded down", arguments: wholeHourCases)
     func wholeHours(seconds: TimeInterval, hours: Int) {
         #expect(GameCounters.wholeHours(seconds) == hours)
     }
 
-    @Test("Under ten hours the time keeps its minutes", arguments: [0, 59 * 60.0, 3 * 3600.0 + 20 * 60, 10 * 3600.0 - 1])
+    @Test("Under ten hours the time keeps its minutes", arguments: minuteCases)
     func keepsMinutes(seconds: TimeInterval) {
         #expect(GameCounters.wholeHours(seconds) == nil)
     }
