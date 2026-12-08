@@ -25,6 +25,10 @@ COMMENT = "DesignKit"
 
 # Keys neither Dalada nor Tenra translate yet.
 RU_OVERRIDES = {
+    "avatar.status.away": "Нет на месте",
+    "avatar.status.busy": "Не беспокоить",
+    "avatar.status.offline": "Не в сети",
+    "avatar.status.online": "В сети",
     "checklist.complete": "Готово",
     "checklist.progress %lld %lld": "%1$lld из %2$lld",
     "common.hide": "Скрыть",
