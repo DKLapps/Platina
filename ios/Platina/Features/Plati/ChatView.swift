@@ -330,12 +330,14 @@ struct PlatiView: View {
     }
 }
 
-/// A game's conversation with Plati, from the game's screen: a sheet, or a panel beside the game
-/// on a wide screen (`.inspector`), which closes through `onDone`.
+/// A game's conversation with Plati, from the game's screen: a sheet with Done on a phone, or a
+/// panel beside the game on a wide screen (`.inspector`), which its screen's chat button opens and
+/// closes.
 struct GameChatSheet: View {
     let gameId: String
     let gameName: String
-    var onDone: (() -> Void)?
+    /// Done in the bar: a sheet's way out; a panel has none.
+    var showsDone = true
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
 
@@ -349,12 +351,53 @@ struct GameChatSheet: View {
             .navigationTitle(Text(verbatim: gameName))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "session.summary.done")) {
-                        if let onDone { onDone() } else { dismiss() }
+                if showsDone {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(String(localized: "session.summary.done")) { dismiss() }
                     }
                 }
             }
         }
+    }
+}
+
+/// A game's chat with Plati over a screen: a panel beside it where the screen is wide (an iPad, a
+/// Mac window), a sheet with Done on a phone.
+///
+/// A panel's bar buttons join the screen's own bar in the Games tab's split view, even while the
+/// panel is closed: its Done stood on the game's screen. So the panel shows nothing on a phone,
+/// and the chat there is a sheet of its own.
+struct GameChatPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    let gameId: String
+    let gameName: String
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var isWide: Bool { horizontalSizeClass == .regular }
+
+    func body(content: Content) -> some View {
+        content
+            .inspector(isPresented: Binding(
+                get: { isPresented && isWide },
+                set: { isPresented = $0 }
+            )) {
+                if isWide {
+                    GameChatSheet(gameId: gameId, gameName: gameName, showsDone: false)
+                        .inspectorColumnWidth(min: AppLayout.cardMinWidth, ideal: AppLayout.sideColumnWidth)
+                }
+            }
+            .sheet(isPresented: Binding(
+                get: { isPresented && !isWide },
+                set: { isPresented = $0 }
+            )) {
+                GameChatSheet(gameId: gameId, gameName: gameName)
+            }
+    }
+}
+
+extension View {
+    /// The game's chat with Plati: a panel beside the screen where it is wide, a sheet on a phone.
+    func gameChat(isPresented: Binding<Bool>, gameId: String, gameName: String) -> some View {
+        modifier(GameChatPresentation(isPresented: isPresented, gameId: gameId, gameName: gameName))
     }
 }
