@@ -459,7 +459,8 @@ private struct GameHeader: View {
         }
         .screenPadding()
         .readableWidth()
-        .padding(.bottom, AppSpacing.xl)
+        // No padding at the foot: the hero keeps its own room there, where the art fades into
+        // the page (DesignKit 8.24.0).
     }
 
     private func actions(showsPlanTitle: Bool) -> some View {
