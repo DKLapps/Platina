@@ -5,6 +5,7 @@ priority: 2
 size: s
 created: 2026-12-09
 updated: 2026-12-09
+pr: 21
 branch: claude/project-thread-0p0a5c
 ---
 # Иконки Phosphor вместо символов Apple
