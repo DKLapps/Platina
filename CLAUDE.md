@@ -245,7 +245,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   чата, Live Activity, Siri), и Плати видит это в `<app_context>`.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.24.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 8.28.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -289,7 +289,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    system's `.refreshable`.
 6. An outcome that comes and goes is spoken: `MessageBanner` and the failure states of
    DesignKit's components do it; an app's own outcome calls `AccessibilityAnnouncer.announce(_:)`.
-7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); everything stops
+7. Motion through DesignKit (`AppMotion` springs, `.popIn`, `.riseIn`, effects); what leaves goes
+   quicker on `AppAnimation.exit` (`.transition(.quickExit(.riseIn))`), a tooltip or a menu at once; everything stops
    under Reduce Motion and `.designKitMotion(false)`.
 8. On an iPad or a Mac a scrolling screen keeps to a column: `.readableWidth()` after
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
@@ -311,13 +312,14 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 | Explain a number | `InfoTip` / `.infoTip(_:title:)` |
 | A value over what was tapped, a coachmark | `Tooltip`, `.spotlight` |
 | A state that lasts | `StatusBanner` |
-| An outcome that comes and goes | `MessageBanner` |
+| An outcome that comes and goes | `.messageBanner($message, type:)`: a `MessageBanner` over the whole app, an open sheet included (8.27.0) |
 | Nothing here, or loading failed | `EmptyState` (`.error` with Retry) |
 | Loading | the component's `<Name>Skeleton`, `.skeletonReveal` when it gives way |
-| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips` |
-| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md) |
+| A chat | `MessageBubble` (`markdown:`, `time:`, `status:`), `ConversationDivider`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`; what the assistant did, `ActionLog` |
+| Charts | `LineChart`, `BarChart`, `ChartSwitcher`, `Sparkline`, `OrbChart`, `CalendarHeatmap` (docs/charts.md); several series in `AppColors.Data.categorical(index)`, never colours of your own |
 | Progress | `ProgressRing`, `LinearProgressBar`, `LimitProgressCard`, `StepTracker` |
-| People | `Avatar`, `AvatarGroup`, `PersonRow`, `CommentRow` |
+| People | `Avatar` (`status:` a dot for online, 8.27.0), `AvatarGroup`, `PersonRow`, `CommentRow` |
+| Tags or chips that should not take the screen | `ChipFlow` (rows up to `maxRows`, the rest "+N", 8.27.0) |
 | Photos | `RemotePhoto`, `PhotoTile`, `PhotoGrid`, `PhotoCarousel`, `PhotoViewer` |
 | Edit sheet | `EditSheetContainer`, `EditableHero`, `AmountEntrySheet` |
 | The top of a detail screen | `HeroSection`; on colour `.heroBackground(color)`, on a picture `.heroBackground(clearHeight:picture:)` (8.14.0), with `.heroScrollEdge()` on the scroll view |
