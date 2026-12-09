@@ -1,4 +1,5 @@
 import UIKit
+import DesignSupport
 
 /// The demo library's pictures (`PSNDemo`'s `demo://` addresses), drawn here: each invented game
 /// gets a scene of its own (a sky, a light, layers of land, specks in the air), its title as a
@@ -196,7 +197,7 @@ enum DemoArt {
             context.strokeEllipse(in: ring)
             let name = id == 0 ? "crown.fill" : theme.symbols[id % theme.symbols.count]
             let config = UIImage.SymbolConfiguration(pointSize: 104, weight: .semibold)
-            if let symbol = UIImage(systemName: name, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+            if let symbol = UIImage.symbol(name, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
                 let fit = min(120 / symbol.size.width, 120 / symbol.size.height)
                 let drawn = CGSize(width: symbol.size.width * fit, height: symbol.size.height * fit)
                 context.setShadow(offset: CGSize(width: 0, height: 4), blur: 10, color: UIColor.black.withAlphaComponent(0.35).cgColor)
@@ -210,7 +211,7 @@ enum DemoArt {
             let gradient = CGGradient(colorsSpace: nil, colors: [rgb(0xD6006F).cgColor, rgb(0x6B2FD6).cgColor] as CFArray, locations: [0, 1])!
             context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
             let config = UIImage.SymbolConfiguration(pointSize: 260, weight: .bold)
-            if let symbol = UIImage(systemName: "gamecontroller.fill", withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+            if let symbol = UIImage.symbol("gamecontroller.fill", withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
                 symbol.draw(at: CGPoint(x: (size.width - symbol.size.width) / 2, y: (size.height - symbol.size.height) / 2))
             }
         }
@@ -228,7 +229,7 @@ enum DemoArt {
             let gradient = CGGradient(colorsSpace: nil, colors: [rgb(look.0).cgColor, rgb(look.1).cgColor] as CFArray, locations: [0, 1])!
             context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
             let config = UIImage.SymbolConfiguration(pointSize: 240, weight: .bold)
-            if let symbol = UIImage(systemName: look.2, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+            if let symbol = UIImage.symbol(look.2, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
                 symbol.draw(at: CGPoint(x: (size.width - symbol.size.width) / 2, y: (size.height - symbol.size.height) / 2))
             }
         }

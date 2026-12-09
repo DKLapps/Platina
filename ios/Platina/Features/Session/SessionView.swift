@@ -45,7 +45,7 @@ struct SessionView: View {
                         } label: {
                             Label(
                                 session.isPaused ? String(localized: "session.resume") : String(localized: "session.pause"),
-                                systemImage: session.isPaused ? "play.fill" : "pause.fill"
+                                symbol: session.isPaused ? "play.fill" : "pause.fill"
                             )
                         }
                     }

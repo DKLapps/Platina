@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import DesignTokens
+import DesignSupport
 import PlatinaShared
 
 /// Reads the snapshot the app writes after each sync; the app asks for a redraw itself.
@@ -49,7 +50,7 @@ private struct PlatinumProgressView: View {
             switch family {
             case .accessoryCircular:
                 Gauge(value: Double(first.progress), in: 0...100) {
-                    Image(systemName: "trophy.fill")
+                    Image(symbol: "trophy.fill")
                 } currentValueLabel: {
                     Text(verbatim: "\(first.progress)")
                 }
@@ -96,7 +97,7 @@ private struct Header: View {
         Label {
             Text(verbatim: title).lineLimit(1)
         } icon: {
-            Image(systemName: "trophy.fill").foregroundStyle(AppColors.accent)
+            Image(symbol: "trophy.fill").foregroundStyle(AppColors.accent)
         }
         .font(AppTypography.caption)
         .foregroundStyle(AppColors.Text.secondary)
@@ -148,7 +149,7 @@ private struct EmptySnapshotView: View {
 
     var body: some View {
         VStack(spacing: AppSpacing.xs) {
-            Image(systemName: "trophy")
+            Image(symbol: "trophy")
                 .font(AppTypography.h3)
                 .foregroundStyle(AppColors.accent)
             Text(verbatim: text ?? "Platina")
@@ -180,7 +181,7 @@ private struct LatestTrophyView: View {
         if let snapshot = entry.snapshot, let trophy = snapshot.latestTrophy {
             if family == .accessoryRectangular {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                    Label(trophy.name, systemImage: "trophy.fill").font(AppTypography.bodyEmphasis).lineLimit(1)
+                    Label(trophy.name, symbol: "trophy.fill").font(AppTypography.bodyEmphasis).lineLimit(1)
                     Text(verbatim: trophy.gameName).font(AppTypography.caption).lineLimit(1)
                     Text(trophy.earnedAt, style: .relative).font(AppTypography.caption2)
                 }
@@ -188,7 +189,7 @@ private struct LatestTrophyView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Header(title: snapshot.title("latest"))
                     Spacer(minLength: 0)
-                    Image(systemName: "trophy.fill")
+                    Image(symbol: "trophy.fill")
                         .font(AppTypography.h2)
                         .foregroundStyle(PlatinaPalette.metal(trophy.type))
                     Text(verbatim: trophy.name)

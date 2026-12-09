@@ -99,14 +99,14 @@ struct ProfileView: View {
                     NavigationLink {
                         FriendsView()
                     } label: {
-                        Label(String(localized: "friends.title"), systemImage: "person.2")
+                        Label(String(localized: "friends.title"), symbol: "person.2")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
                         SettingsView()
                     } label: {
-                        Label(String(localized: "settings.title"), systemImage: "gearshape")
+                        Label(String(localized: "settings.title"), symbol: "gearshape")
                     }
                 }
             }

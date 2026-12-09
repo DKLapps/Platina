@@ -62,7 +62,7 @@ struct ChapterView: View {
                 Button {
                     isShowingChat = true
                 } label: {
-                    Label(String(localized: "game.askPlati"), systemImage: "bubble.left.and.text.bubble.right")
+                    Label(String(localized: "game.askPlati"), symbol: "bubble.left.and.text.bubble.right")
                 }
             }
         }

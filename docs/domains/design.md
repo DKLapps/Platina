@@ -36,3 +36,11 @@ Tenra, зелёный Dalada, малиновый Platina — три прилож
 Поверхности — серая заливка вместо Liquid Glass (`DesignKitTheme.surface = .fill`, DesignKit
 8.12.0, 2026-11-23): карточки и секции серые на белой странице, стекло остаётся у кнопок,
 таб-бара и плавающих элементов.
+
+Иконки — Phosphor (`DesignKitTheme.symbols = .phosphor`, DesignKit 8.29.0, план
+`docs/plans/2026-12-09-phosphor-rollout.md` DesignKit): ставится в `PlatinaApp.init()` и в
+`PlatinaWidgets` (расширение — свой процесс, там же Live Activity). В коде символ называют
+по имени Apple, а рисуют через `Image(symbol:)`, `Label(_:symbol:)`, `Tab(_:symbol:value:)`,
+`UIImage.symbol(_:)`; DesignKit подставляет пару Phosphor, имя без пары остаётся символом
+Apple. `Image(systemName:)` и `systemImage:` у системных вью линт DesignKit отмечает
+(`system-symbol`). Иконки App Shortcuts (`systemImageName:`) остаются символами Apple.

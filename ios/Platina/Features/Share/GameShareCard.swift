@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import DesignTokens
+import DesignSupport
 import DesignComponents
 import PSNKit
 import PlatinaStore
@@ -83,7 +84,7 @@ private struct GameShareCard: View {
                         Label {
                             Text(verbatim: "\(model.earned[type])/\(model.defined[type])")
                         } icon: {
-                            Image(systemName: type.systemImage).foregroundStyle(type.color)
+                            Image(symbol: type.systemImage).foregroundStyle(type.color)
                         }
                     }
                 }
