@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { handleAlerts } from "./alerts";
 import { AttestError, checkAssertion, isValidKeyId, issueChallenge, registerKey } from "./appattest";
+import { CatalogError, lookupCatalogGame, parseCatalogQuery } from "./catalog";
 import { buildParams, donePayload, errorPayload, normalizeForEcho, TurnEventMapper } from "./claude";
 import { readConfig, type Config, type Env } from "./config";
 import { equalBytes } from "./der";
@@ -44,6 +45,8 @@ import {
 //   POST /v1/walkthrough/chapter       one chapter's steps: cached, or built now (SSE)
 //   GET  /v1/walkthrough/{id}?language=ru                 a cached plan, or 404
 //   GET  /v1/walkthrough/{id}/chapter/{cid}?language=ru   a chapter's cached steps, or 404
+//   GET  /v1/catalog/stratege?name=…&platform=PS5   a store game's trophy list id and platinum
+//                                      numbers from Stratege.ru (catalog.ts), no model
 //   POST /v1/alerts, PUT /v1/alerts/token, DELETE /v1/alerts   trophy notifications (alerts.ts,
 //                                      watcher.ts): on, a new device token, off
 //
@@ -89,7 +92,8 @@ export default {
     const guidePath = /^\/v1\/guide\/([^/]+)$/.exec(url.pathname);
     const walkthroughPath = /^\/v1\/walkthrough\/([^/]+)(?:\/chapter\/([^/]+))?$/.exec(url.pathname);
     const builds = ["/v1/turn", "/v1/guide", "/v1/walkthrough", "/v1/walkthrough/chapter"];
-    if (!builds.includes(url.pathname) && !guidePath && !walkthroughPath) return fail(404, "not_found");
+    const catalog = url.pathname === "/v1/catalog/stratege";
+    if (!builds.includes(url.pathname) && !guidePath && !walkthroughPath && !catalog) return fail(404, "not_found");
 
     if (!config.enabled) return fail(503, "disabled");
     // request.cf is set on every request; the cf-ipcountry header only with IP Geolocation on
@@ -97,6 +101,10 @@ export default {
     const country = ((request.cf?.country as string | undefined) ?? request.headers.get("cf-ipcountry") ?? undefined)?.toUpperCase();
     if (country && config.blockedCountries.has(country)) return fail(451, "region_unavailable");
 
+    if (catalog) {
+      if (request.method !== "GET") return fail(405, "method");
+      return catalogLookup(env, url.searchParams);
+    }
     if (guidePath) {
       if (request.method !== "GET") return fail(405, "method");
       let gameId: string;
@@ -318,6 +326,21 @@ async function cachedGuide(env: Env, gameId: string, languageParam: string | nul
   if (!language) return fail(400, "invalid", { reason: "language" });
   const found = await readGuide(env.GUIDES, gameId, language);
   return found ? json(found) : fail(404, "not_found");
+}
+
+// MARK: - GET /v1/catalog/stratege
+
+// Like a cached guide, no App Attest: it calls no model, and what it fetches is kept in KV, so
+// the Mac and the simulator see a store game's numbers too.
+async function catalogLookup(env: Env, params: URLSearchParams): Promise<Response> {
+  let query: ReturnType<typeof parseCatalogQuery>;
+  try {
+    query = parseCatalogQuery(params);
+  } catch (error) {
+    if (error instanceof CatalogError) return fail(400, "invalid", { reason: error.reason });
+    throw error;
+  }
+  return json(await lookupCatalogGame(query, { kv: env.GUIDES, fetch: (input, init) => fetch(input, init) }));
 }
 
 // MARK: - Walkthroughs

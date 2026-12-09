@@ -15,11 +15,11 @@ import type { GuideGame, GuideTrophy } from "./validate";
 export const GUIDE_PROMPT_VERSION = "2026-11-20.1";
 
 export const GUIDE_TTL = 30 * 24 * 3600;
-const STRATEGE_TTL = 14 * 24 * 3600;
-const STRATEGE_MISS_TTL = 3 * 24 * 3600;
+export const STRATEGE_TTL = 14 * 24 * 3600;
+export const STRATEGE_MISS_TTL = 3 * 24 * 3600;
 
 export const guideKey = (gameId: string, language: Language) => `${gameId}:${language}`;
-const strategeKey = (gameId: string) => `stratege:${gameId}`;
+export const strategeKey = (gameId: string) => `stratege:${gameId}`;
 
 // MARK: - The guide
 

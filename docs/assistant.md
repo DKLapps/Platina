@@ -403,3 +403,30 @@ docs/plans/2026-11-25-platina-1.1-design.md). Включает сам челов
 **Секреты** загружает `deploy`: `APNS_KEY_P8`, `APNS_KEY_ID` — из секретов репозитория;
 `TOKEN_KEY` создаётся один раз, если его нет, и никогда не показывается (новый ключ сделал бы все
 сохранённые доступы нечитаемыми).
+
+## 10. Игра из каталога: `GET /v1/catalog/stratege`
+
+Поиск во вкладке «Игры» находит игры каталога PlayStation (PSNKit, §PSN в
+[domains/psn.md](domains/psn.md)). Связь «игра магазина → список трофеев» (`NPWR`) Sony даёт только
+аккаунту, который играл, поэтому для чужой игры телефон спрашивает сервер:
+
+```
+GET /v1/catalog/stratege?name=Cult%20of%20the%20Lamb&platform=PS5
+→ {"found": true, "game": {"npCommunicationId": "NPWR28536_00", "npServiceName": "trophy2",
+   "platform": "PS5", "title": "Cult of the Lamb", "url": "https://stratege.ru/…",
+   "owners": 6846, "platinumPercent": 31.2, "averagePlatinumHours": 14,
+   "summary": {"difficulty": 4, "hoursMin": 10, "hoursMax": 15, "playthroughs": 1,
+               "onlineTrophies": 0, "missableTrophies": 1, "glitchedTrophies": 0,
+               "difficultyAffects": false},
+   "rarity": [{"id": 0, "rate": 9.8}, …]}}
+→ {"found": false}
+```
+
+- Без модели и без App Attest (как `GET /v1/guide/{id}`): сервер ищет страницу Stratege по
+  названию (`findStrategeGameByName`: два написания названия и название без издания, PS5 и PS4,
+  до шести страниц), id списка — тот, что на большинстве картинок трофеев страницы.
+- `summary` — сводка из подсказки к платине (как у гайда, без строк), `rarity` — редкость PSN
+  каждого трофея по `trophyId` (Sony отдаёт её только игравшему).
+- Ответ и промах лежат в `GUIDES` (`catalog:<платформа>:<название>`, 14 и 3 дня); разобранная
+  страница — ещё и под ключом гайда (`stratege:<NPWR>`), поэтому гайд по кнопке её не качает.
+- Полный гайд чужой игры — обычный `POST /v1/guide` с трофеями, которые телефон взял у PSN.
