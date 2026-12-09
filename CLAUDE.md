@@ -245,7 +245,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   чата, Live Activity, Siri), и Плати видит это в `<app_context>`.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.28.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 8.29.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -278,7 +278,11 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    shape out (round an avatar, a chart's point) is `.surfaceBackground`, never the page's colour.
    Money colours (income, a transfer) are the app's own, passed to the components.
 2. Every symbol is an `Icon`: a glyph under 44 pt, a tile on its plate from 44 pt. iOS's own bars,
-   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`.
+   menus, tabs and segments, and a symbol inside a line of text, stay `Image` / `Label`. A symbol
+   is named as Apple names it and drawn through DesignKit, so `DesignKitTheme.symbols` (Apple's or
+   Phosphor's icons) reaches it: `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` on `Label`,
+   `Button`, `Menu`, `Toggle`, `Tab`; never `systemName:` / `systemImage:`. Siri and App
+   Shortcuts (`systemImageName:`) keep Apple's.
 3. A form or settings list is `FormSection` cards of `UniversalRow(_:icon:accessory:)`; the
    section draws the dividers. No system `Form`. The cards are Liquid Glass, or a grey fill when
    the app sets `DesignKitTheme.surface = .fill` (8.12.0); no glass or grey of your own.
@@ -335,7 +339,9 @@ python3 <DesignKit>/scripts/designkit_lint.py all --source <the app's Swift fold
 
 `tokens` finds raw design values, swipe actions and the system `Form` (against the app's
 `scripts/design-lint-baseline.json`); `section-rows` finds section rows without their own padding
-or divider inset. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
+or divider inset; the warning `system-symbol` lists the symbols drawn past DesignKit
+(`Image(systemName:)`, `systemImage:`), and `scripts/migrate.py --rules symbols --source … --apply`
+rewrites them. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
 rewrites what it can and leaves `TODO(DesignKit X.0)` where `docs/migration-X.0.md` needs a person.
 
 <!-- designkit:agents:end -->
