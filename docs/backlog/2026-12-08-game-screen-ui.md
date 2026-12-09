@@ -1,11 +1,13 @@
 ---
-status: in-progress
+status: blocked
 type: bug
 priority: 1
 size: m
 created: 2026-12-08
 updated: 2026-12-09
 branch: claude/admiring-cori-hx6vu7
+needs-owner: "проверить экран игры на сборке 1.1 (38)"
+pr: 20
 ---
 # Экран игры: шапка, цифры и строки трофеев (замечания владельца)
 
@@ -33,5 +35,6 @@ branch: claude/admiring-cori-hx6vu7
 - CI зелёный, сборка в TestFlight, владелец проверил на телефоне.
 
 Заметки: DesignKit PR #135 (8.24.0), затем подъём версии в Platina; Platina PR #19, сборка
-1.1 (37). Карточка на стыке: DesignKit PR #140. Логика коротких значений —
+1.1 (37). Карточка на стыке: DesignKit PR #140 (8.28.0), Platina PR #20, сборка 1.1 (38),
+2026-12-09: всё из «Готово, когда» в ней, ждёт проверки владельцем. Логика коротких значений —
 `GameCounters` в PlatinaCore (тесты на Linux).
