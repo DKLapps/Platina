@@ -245,7 +245,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   чата, Live Activity, Siri), и Плати видит это в `<app_context>`.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.29.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 8.30.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -282,7 +282,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    is named as Apple names it and drawn through DesignKit, so `DesignKitTheme.symbols` (Apple's or
    Phosphor's icons) reaches it: `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` on `Label`,
    `Button`, `Menu`, `Toggle`, `Tab`; never `systemName:` / `systemImage:`. Siri and App
-   Shortcuts (`systemImageName:`) keep Apple's.
+   Shortcuts (`systemImageName:`) keep Apple's. A target that sets `.phosphor` (the app, each
+   extension) links the `DesignKitPhosphor` product, or its symbols stay Apple's.
 3. A form or settings list is `FormSection` cards of `UniversalRow(_:icon:accessory:)`; the
    section draws the dividers. No system `Form`. The cards are Liquid Glass, or a grey fill when
    the app sets `DesignKitTheme.surface = .fill` (8.12.0); no glass or grey of your own.
