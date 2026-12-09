@@ -7,6 +7,7 @@ created: 2026-12-09
 updated: 2026-12-09
 plan: plans/2026-12-09-catalog-search.md
 branch: claude/project-thread-1ct3q2
+pr: 24
 ---
 # Поиск любой игры PS5 и PS4 во вкладке «Игры»
 
