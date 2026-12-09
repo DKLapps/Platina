@@ -413,8 +413,8 @@ private extension View {
 /// The top of a game's screen, as a film's page in the TV app (`.heroBackground(picture:)`):
 /// the game's art from the top of the screen with its title logo (the name where it has none) at
 /// the foot of the art's room, then centred on the art's own darkened colours: the session button
-/// with the plan beside it, and one card off the art with the progress, the trophy counts and the
-/// numbers.
+/// with the plan beside it, and one frosted card with the progress, the trophy counts and the
+/// numbers, across the hero's foot, where the art fades into the page behind it.
 private struct GameHeader: View {
     let game: GameRecord
     let status: GamePlanStatus
@@ -422,8 +422,9 @@ private struct GameHeader: View {
     let onPlan: (GamePlanStatus) -> Void
     let onSession: () -> Void
 
-    /// The art's own room below the bars, sharp with nothing over it but the logo at its foot.
-    static let room = AppSpacing.xxxl * 8
+    /// The art's own room below the bars, sharp with nothing over it but the logo at its foot:
+    /// tall, so the logo, the buttons and the card stand low and the card meets the page.
+    static let room = AppSpacing.xxxl * 11
 
     private var progressColor: Color { game.isPlatinumEarned ? TrophyType.platinum.color : AppColors.accent }
 
@@ -439,7 +440,8 @@ private struct GameHeader: View {
                 actions(showsPlanTitle: false)
             }
 
-            // On a card, not on the art, where the counts and the bar were lost.
+            // On a card, not on the art, where the counts and the bar were lost: across the hero's
+            // foot, half on the art and half on the page, frosted (DesignKit `.heroFoot()`).
             StatsStrip(items: stats) {
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     ViewThatFits(in: .horizontal) {
@@ -456,11 +458,12 @@ private struct GameHeader: View {
                     LinearProgressBar(value: Double(game.progress) / 100, color: progressColor)
                 }
             }
+            .heroFoot()
         }
         .screenPadding()
         .readableWidth()
-        // No padding at the foot: the hero keeps its own room there, where the art fades into
-        // the page (DesignKit 8.24.0).
+        // No padding at the foot: the art fades into the page behind the card, which ends the
+        // hero.
     }
 
     private func actions(showsPlanTitle: Bool) -> some View {
