@@ -25,6 +25,7 @@ describe("a store game's name", () => {
     expect(baseGameName("Cult of the Lamb: Cultist Edition")).toBe("Cult of the Lamb");
     expect(baseGameName("Ghost of Tsushima DIRECTOR'S CUT")).toBe("Ghost of Tsushima");
     expect(baseGameName("ELDEN RING Deluxe Edition")).toBe("ELDEN RING");
+    expect(baseGameName("Grand Theft Auto V (PlayStation®5)")).toBe("Grand Theft Auto V");
     expect(baseGameName("Marvel's Spider-Man 2")).toBeUndefined();
     expect(baseGameName("Horizon Forbidden West: Burning Shores")).toBeUndefined();
   });

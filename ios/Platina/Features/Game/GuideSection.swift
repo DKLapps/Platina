@@ -11,24 +11,50 @@ import PlatinaStore
 /// and the web; the person starts the build (it costs a model call), or Plati does when it needs
 /// the guide.
 struct GuideSection: View {
-    let game: GameRecord
+    /// The game's trophy list id: the guide's key.
+    let gameId: String
+    let trophies: [GuideTrophy]
+    /// A store game the person has not played (the catalog): what a build sends, its trophies
+    /// from PSN. nil: the person's own game, which the build reads from the store.
+    let storeGame: GuideRequest.Game?
     @Environment(AppModel.self) private var app
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @Environment(\.openURL) private var openURL
+
+    init(game: GameRecord) {
+        gameId = game.id
+        trophies = game.trophies.map(GuideTrophy.init(record:))
+        storeGame = nil
+    }
+
+    init(gameId: String, trophies: [GuideTrophy], storeGame: GuideRequest.Game) {
+        self.gameId = gameId
+        self.trophies = trophies
+        self.storeGame = storeGame
+    }
+
+    private func build(refresh: Bool = false) async {
+        let guides = app.assistant.guides
+        if let storeGame {
+            await guides.build(game: storeGame, refresh: refresh)
+        } else {
+            await guides.build(gameId: gameId, refresh: refresh)
+        }
+    }
 
     var body: some View {
         let guides = app.assistant.guides
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             SectionHeader(String(localized: "guide.header"), systemImage: "map")
-            if let guide = guides.guide(for: game.id) {
+            if let guide = guides.guide(for: gameId) {
                 content(guide)
             } else {
-                switch guides.state(for: game.id) {
+                switch guides.state(for: gameId) {
                 case .building(let step):
                     building(step)
                 case .failed:
                     StatusBanner(String(localized: "guide.failed"), status: .warning) {
-                        Task { await guides.build(gameId: game.id) }
+                        Task { await build() }
                     }
                 case .idle:
                     if guides.isAvailable, PlatiAvailability.current.canWrite {
@@ -37,7 +63,7 @@ struct GuideSection: View {
                                 .font(AppTypography.bodySmall)
                                 .foregroundStyle(AppColors.Text.secondary)
                             DSButton(String(localized: "guide.build"), systemImage: "sparkles", appearance: .secondary, fullWidth: true) {
-                                Task { await guides.build(gameId: game.id) }
+                                Task { await build() }
                             }
                         }
                         .padding(AppSpacing.lg)
@@ -48,7 +74,7 @@ struct GuideSection: View {
                 }
             }
         }
-        .task { await guides.fetchCached(gameId: game.id) }
+        .task { await guides.fetchCached(gameId: gameId) }
     }
 
     private func building(_ step: String) -> some View {
@@ -82,7 +108,7 @@ struct GuideSection: View {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 StatusBanner(String(localized: "guide.missable.banner \(guide.missable.count)"), status: .warning, systemImage: "exclamationmark.triangle.fill")
                 ForEach(guide.missable, id: \.trophyId) { missable in
-                    let trophy = game.trophies.first { $0.trophyId == missable.trophyId }
+                    let trophy = trophies.first { $0.id == missable.trophyId }
                     ChecklistRow(
                         trophy.map { $0.isHidden && !$0.isEarned && !showsHiddenTrophies ? String(localized: "trophy.hidden.title") : $0.name } ?? "#\(missable.trophyId)",
                         isChecked: trophy?.isEarned ?? false,
@@ -104,7 +130,7 @@ struct GuideSection: View {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "guide.roadmap"), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
-                    RoadmapStepCard(step: step, number: index + 1, game: game)
+                    RoadmapStepCard(step: step, number: index + 1, gameTrophies: trophies)
                 }
             }
         }
@@ -120,7 +146,7 @@ struct GuideSection: View {
         }
 
         DSButton(String(localized: "guide.refresh"), systemImage: "arrow.clockwise", appearance: .flat, size: .small) {
-            Task { await app.assistant.guides.build(gameId: game.id, refresh: true) }
+            Task { await build(refresh: true) }
         }
     }
 
@@ -193,10 +219,10 @@ struct GuideSection: View {
 private struct RoadmapStepCard: View {
     let step: Guide.Step
     let number: Int
-    let game: GameRecord
+    let gameTrophies: [GuideTrophy]
 
     var body: some View {
-        let trophies = game.trophies.filter { step.trophyIds.contains($0.trophyId) }
+        let trophies = gameTrophies.filter { step.trophyIds.contains($0.id) }
         let earned = trophies.filter(\.isEarned).count
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             ChecklistSummaryRow(
@@ -211,6 +237,28 @@ private struct RoadmapStepCard: View {
         .padding(AppSpacing.lg)
         .cardStyle()
         .completionMoment(isComplete: !trophies.isEmpty && earned == trophies.count, in: RoundedRectangle(cornerRadius: AppRadius.xl))
+    }
+}
+
+/// A trophy as the guide shows it: the person's own (a record) or a store game's (from PSN,
+/// never earned).
+struct GuideTrophy {
+    let id: Int
+    let name: String
+    let type: TrophyType
+    let isHidden: Bool
+    let isEarned: Bool
+
+    init(id: Int, name: String, type: TrophyType, isHidden: Bool, isEarned: Bool) {
+        self.id = id
+        self.name = name
+        self.type = type
+        self.isHidden = isHidden
+        self.isEarned = isEarned
+    }
+
+    init(record: TrophyRecord) {
+        self.init(id: record.trophyId, name: record.name, type: record.type, isHidden: record.isHidden, isEarned: record.isEarned)
     }
 }
 

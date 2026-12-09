@@ -68,10 +68,18 @@ public final class GuideService {
     /// Builds (or rebuilds) a game's guide on the server and stores it.
     @discardableResult
     public func build(gameId: String, refresh: Bool = false) async -> Guide? {
-        guard let transport else { return nil }
-        if case .building = state(for: gameId) { return nil }
         guard let game = try? store.game(gameId) else { return nil }
-        let request = GuideRequest(language: language, refresh: refresh, game: GuideRequest.Game(record: game))
+        return await build(game: GuideRequest.Game(record: game), refresh: refresh)
+    }
+
+    /// Builds the guide of a game given with its trophies: a store game the person has not
+    /// played (the catalog), which has no record. Stored like any guide, by its list's id.
+    @discardableResult
+    public func build(game: GuideRequest.Game, refresh: Bool = false) async -> Guide? {
+        guard let transport else { return nil }
+        let gameId = game.npCommunicationId
+        if case .building = state(for: gameId) { return nil }
+        let request = GuideRequest(language: language, refresh: refresh, game: game)
         states[gameId] = .building(step: "start")
         do {
             for try await event in transport.guide(request) {

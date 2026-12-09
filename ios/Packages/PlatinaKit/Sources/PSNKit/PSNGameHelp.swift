@@ -85,7 +85,7 @@ extension PSNClient {
         }
     }
 
-    private func graphQL<Variables: Encodable, Answer: Decodable>(
+    func graphQL<Variables: Encodable, Answer: Decodable>(
         _ operation: String,
         variables: Variables,
         hash: String
@@ -123,7 +123,7 @@ struct GraphQLResponse<Answer: Decodable>: Decodable {
     let errors: [Failure]?
 }
 
-private struct Extensions: Encodable {
+struct Extensions: Encodable {
     struct PersistedQuery: Encodable {
         var version = 1
         let sha256Hash: String

@@ -231,9 +231,19 @@ export function primaryGameId(html: string): string | undefined {
   return best;
 }
 
-/** What a store's name adds to the game's: "Cult of the Lamb: Cultist Edition" → "Cult of the
+/** What a store's name adds to the game's: "Grand Theft Auto V (PlayStation®5)" → "Grand Theft
+ * Auto V", "Cult of the Lamb: Cultist Edition" → "Cult of the
  * Lamb", "Ghost of Tsushima DIRECTOR'S CUT" → "Ghost of Tsushima". Undefined when nothing goes. */
-export function baseGameName(name: string): string | undefined {
+export function baseGameName(raw: string): string | undefined {
+  // "Grand Theft Auto V (PlayStation®5)": the console in brackets goes first.
+  const withoutConsole = raw.replace(/\s*\((?:playstation|ps)\s*®?\s*[45][^)]*\)\s*/gi, " ").trim();
+  const name = withoutConsole;
+  const stripped = baseOfName(name);
+  if (stripped) return stripped;
+  return withoutConsole !== raw.trim() && withoutConsole.length > 0 ? withoutConsole : undefined;
+}
+
+function baseOfName(name: string): string | undefined {
   const edition = /\b(edition|издание|bundle|deluxe|ultimate|complete|definitive|remastered|director'?s cut|game of the year|goty|ps4 (?:&|and) ps5)\b/i;
   const parts = name.split(/\s*(?::|\s[-–—]\s)\s*/);
   if (parts.length > 1 && edition.test(parts.slice(1).join(" "))) return parts[0]!.trim() || undefined;

@@ -143,13 +143,7 @@ public actor PSNClient {
 
     /// Every trophy of a list, base game and DLC, with the person's progress on each.
     public func trophies(for title: TrophyTitle) async throws -> [Trophy] {
-        async let definitions = allPages(TrophyDefinitionsPage.self, limit: 500) { limit, offset in
-            ("trophy/v1/npCommunicationIds/\(title.npCommunicationId)/trophyGroups/all/trophies", [
-                URLQueryItem(name: "npServiceName", value: title.npServiceName),
-                URLQueryItem(name: "limit", value: String(limit)),
-                URLQueryItem(name: "offset", value: String(offset)),
-            ])
-        }
+        async let definitions = allTrophyDefinitions(npCommunicationId: title.npCommunicationId, npServiceName: title.npServiceName)
         async let earnings = allPages(TrophyEarningsPage.self, limit: 500) { limit, offset in
             ("trophy/v1/users/me/npCommunicationIds/\(title.npCommunicationId)/trophyGroups/all/trophies", [
                 URLQueryItem(name: "npServiceName", value: title.npServiceName),
@@ -158,6 +152,17 @@ public actor PSNClient {
             ])
         }
         return Self.merge(definitions: try await definitions, earnings: try await earnings)
+    }
+
+    /// Every trophy of a list as the game defines it, the same for everyone: no player needed.
+    func allTrophyDefinitions(npCommunicationId: String, npServiceName: String) async throws -> [TrophyDefinition] {
+        try await allPages(TrophyDefinitionsPage.self, limit: 500) { limit, offset in
+            ("trophy/v1/npCommunicationIds/\(npCommunicationId)/trophyGroups/all/trophies", [
+                URLQueryItem(name: "npServiceName", value: npServiceName),
+                URLQueryItem(name: "limit", value: String(limit)),
+                URLQueryItem(name: "offset", value: String(offset)),
+            ])
+        }
     }
 
     /// The person's progress in one game, without its trophies: whether anything changed.

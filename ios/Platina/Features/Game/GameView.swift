@@ -656,7 +656,7 @@ enum TrophyMeta {
     static func items(for trophy: TrophyRecord) -> [MetaItem] {
         // Text in a colour reads at 4.5:1 on the grey card (DesignKit 8.9.0): the solid metals were
         // 2.1–3.6:1 as text, the system green 2.2:1.
-        var items: [MetaItem] = [.label(trophy.type.title, systemImage: trophy.type.systemImage, tint: readableTint[trophy.type] ?? AppColors.Text.secondary)]
+        var items: [MetaItem] = [typeItem(trophy.type)]
         if let rate = trophy.earnedRate {
             items.append(.text(rateText(rate)))
         }
@@ -664,6 +664,11 @@ enum TrophyMeta {
             items.append(.label(earnedAt.formatted(date: .abbreviated, time: .omitted), systemImage: "checkmark.circle.fill", tint: AppColors.Status.positiveText))
         }
         return items
+    }
+
+    /// The trophy's metal, in its colour.
+    static func typeItem(_ type: TrophyType) -> MetaItem {
+        .label(type.title, systemImage: type.systemImage, tint: readableTint[type] ?? AppColors.Text.secondary)
     }
 
     /// Each metal's colour as text, worked out once: `AppColors.readable` searches for the
