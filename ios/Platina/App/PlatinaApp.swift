@@ -16,8 +16,9 @@ struct PlatinaApp: App {
         // 8.12.0, the owner's choice: less glass). Buttons and the tab bar stay glass.
         DesignKitTheme.surface = .fill
         // Every symbol DesignKit draws, and every Image(symbol:) / Label(_:symbol:) here, is a
-        // Phosphor icon (DesignKit 8.29.0); a name with no Phosphor pair stays Apple's. Siri's
-        // App Shortcuts keep Apple symbols. The widget extension sets the same in PlatinaWidgets.
+        // Phosphor icon from the DesignKitPhosphor product (DesignKit 8.30.0, project.yml); a name
+        // with no Phosphor pair stays Apple's. Siri's App Shortcuts keep Apple symbols. The widget
+        // extension sets the same in PlatinaWidgets.
         DesignKitTheme.symbols = .phosphor
         DesignKitFonts.registerIfNeeded()
         // Every RemotePhoto loads through the app's cache: a picture seen before shows at once,

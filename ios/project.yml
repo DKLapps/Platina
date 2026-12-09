@@ -45,6 +45,9 @@ targets:
     dependencies:
       - package: DesignKit
         product: DesignKit
+      # The Phosphor icons (DesignKit 8.30.0): DesignKitTheme.symbols = .phosphor finds them here.
+      - package: DesignKit
+        product: DesignKitPhosphor
       - package: PlatinaKit
         product: PSNKit
       - package: PlatinaKit
@@ -99,6 +102,9 @@ targets:
     dependencies:
       - package: DesignKit
         product: DesignKit
+      # The Phosphor icons (DesignKit 8.30.0): DesignKitTheme.symbols = .phosphor finds them here.
+      - package: DesignKit
+        product: DesignKitPhosphor
       - package: PlatinaKit
         product: PlatinaShared
     # Built before the app: a stale project fails here first.

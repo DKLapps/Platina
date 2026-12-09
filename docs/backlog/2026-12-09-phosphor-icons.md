@@ -15,7 +15,7 @@ branch: claude/project-thread-0p0a5c
 `docs/plans/2026-12-09-phosphor-rollout.md`, задачи 7–9, Platina первая).
 
 Готово, когда:
-- Platina собирается с DesignKit 8.29.0 или новее.
+- Platina собирается с DesignKit 8.30.0 или новее, обе цели подключают `DesignKitPhosphor`.
 - `designkit_lint.py tokens` не находит `system-symbol` в `ios/`.
 - `DesignKitTheme.symbols = .phosphor` стоит в `PlatinaApp.init()` и в `PlatinaWidgets`.
 - `docs/domains/design.md` говорит, как рисовать символ.

@@ -39,7 +39,9 @@ Tenra, зелёный Dalada, малиновый Platina — три прилож
 
 Иконки — Phosphor (`DesignKitTheme.symbols = .phosphor`, DesignKit 8.29.0, план
 `docs/plans/2026-12-09-phosphor-rollout.md` DesignKit): ставится в `PlatinaApp.init()` и в
-`PlatinaWidgets` (расширение — свой процесс, там же Live Activity). В коде символ называют
+`PlatinaWidgets` (расширение — свой процесс, там же Live Activity); обе цели в `ios/project.yml`
+подключают продукт `DesignKitPhosphor` (DesignKit 8.30.0, каталог иконок): без него
+`.phosphor` рисует символы Apple. В коде символ называют
 по имени Apple, а рисуют через `Image(symbol:)`, `Label(_:symbol:)`, `Tab(_:symbol:value:)`,
 `UIImage.symbol(_:)`; DesignKit подставляет пару Phosphor, имя без пары остаётся символом
 Apple. `Image(systemName:)` и `systemImage:` у системных вью линт DesignKit отмечает
