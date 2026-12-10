@@ -4,15 +4,16 @@
 Through the App Store Connect API with the repository's key (Actions → App Store): the name,
 subtitle and privacy policy of each language, the categories, the version's description, keywords,
 promotional text and links, the screenshots (scripts/store_frames.py's frames), the age rating
-answers and the notes for App Review. Without --apply it only reads App Store Connect and prints
-what it would change.
+answers, the notes for App Review, the copyright, the content rights answer, the price and the
+countries. Without --apply it only reads App Store Connect and prints what it would change.
 
-What the API cannot do stays in App Store Connect's web pages: App Privacy, the review contact and
-the test account, the content rights answer, the price and the build to submit.
+What the API cannot do stays in App Store Connect's web pages: App Privacy. The review contact and
+the test account are typed there by the owner (the repository is public), and the build to submit
+and the submission itself are the owner's.
 
 Usage:
     ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=AuthKey.p8 \\
-      python3 scripts/asc_metadata.py [--apply] [--parts info,texts,screenshots,age,review] \\
+      python3 scripts/asc_metadata.py [--apply] [--parts info,texts,…,rights,price,availability] \\
       [--frames screenshots/store]
 """
 
@@ -29,7 +30,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.appstoreconnect.apple.com"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
-ALL_PARTS = ["info", "texts", "screenshots", "age", "review"]
+ALL_PARTS = ["info", "texts", "screenshots", "age", "review", "rights", "price", "availability"]
 
 
 class ASC:
@@ -307,8 +308,109 @@ def main():
                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}},
             }}, "review notes")
 
+
+    # MARK: Copyright, content rights
+
+    def rights_part():
+        wanted = meta["contentRights"]
+        current = app["attributes"].get("contentRightsDeclaration")
+        print(f"  content rights: {current} → {wanted}")
+        if current != wanted:
+            asc.write("PATCH", f"/v1/apps/{app['id']}", {"data": {
+                "type": "apps", "id": app["id"], "attributes": {"contentRightsDeclaration": wanted}}}, "content rights")
+        copyright = meta.get("copyright")
+        if not version or not copyright:
+            print("  copyright: " + ("no version to edit" if not version else "not set in metadata.json"))
+            return
+        current = version["attributes"].get("copyright")
+        print(f"  copyright: {show(current, 40)} → {show(copyright, 40)}")
+        if current != copyright:
+            asc.write("PATCH", f"/v1/appStoreVersions/{version['id']}", {"data": {
+                "type": "appStoreVersions", "id": version["id"], "attributes": {"copyright": copyright}}}, "copyright")
+
+    # MARK: Price
+
+    def price_part():
+        territory, wanted = meta["price"]["baseTerritory"], meta["price"]["customerPrice"]
+        try:
+            schedule = asc.get(f"/v1/apps/{app['id']}/appPriceSchedule").get("data")
+        except RuntimeError as error:
+            if "404" not in str(error):
+                raise
+            schedule = None
+        if schedule:
+            prices = asc.get(f"/v1/appPriceSchedules/{schedule['id']}/manualPrices",
+                             include="appPricePoint", **{"filter[territory]": territory})
+            points = [i["attributes"].get("customerPrice") for i in prices.get("included", []) if i["type"] == "appPricePoints"]
+            print(f"  {territory} price: {', '.join(points) or 'none'} → {wanted}")
+            if points and all(float(p) == float(wanted) for p in points):
+                return
+        else:
+            print(f"  no price yet → {wanted} in {territory}")
+        point, url = None, f"/v1/apps/{app['id']}/appPricePoints"
+        params = {"filter[territory]": territory, "limit": 200}
+        while url and not point:
+            page = asc.request("GET", url, params=params)
+            point = next((p for p in page["data"] if float(p["attributes"]["customerPrice"]) == float(wanted)), None)
+            url, params = page.get("links", {}).get("next"), None
+        if not point:
+            raise RuntimeError(f"no price point {wanted} in {territory}")
+        asc.write("POST", "/v1/appPriceSchedules", {
+            "data": {"type": "appPriceSchedules", "relationships": {
+                "app": {"data": {"type": "apps", "id": app["id"]}},
+                "baseTerritory": {"data": {"type": "territories", "id": territory}},
+                "manualPrices": {"data": [{"type": "appPrices", "id": "${price}"}]},
+            }},
+            "included": [{"type": "appPrices", "id": "${price}", "attributes": {"startDate": None},
+                          "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": point["id"]}}}}],
+        }, f"price {wanted} ({territory} base)")
+
+    # MARK: Countries
+
+    def availability_part():
+        excluded = set(meta["availability"]["excludedTerritories"])
+        try:
+            current = asc.get(f"/v1/apps/{app['id']}/appAvailabilityV2").get("data")
+        except RuntimeError as error:
+            if "404" not in str(error):
+                raise
+            current = None
+        if current:
+            found, url, params = [], f"/v2/appAvailabilities/{current['id']}/territoryAvailabilities", {"include": "territory", "limit": 200}
+            while url:
+                page = asc.request("GET", url, params=params)
+                found += [(t["relationships"]["territory"]["data"]["id"], t) for t in page["data"]]
+                url, params = page.get("links", {}).get("next"), None
+            on = [code for code, t in found if t["attributes"].get("available")]
+            print(f"  available in {len(on)} of {len(found)} countries, new ones: {current['attributes'].get('availableInNewTerritories')}")
+            for code, t in found:
+                want = code not in excluded
+                if t["attributes"].get("available") != want:
+                    asc.write("PATCH", f"/v1/territoryAvailabilities/{t['id']}", {"data": {
+                        "type": "territoryAvailabilities", "id": t["id"], "attributes": {"available": want}}},
+                        f"{code} {'on' if want else 'off'}")
+            return
+        territories, url, params = [], "/v1/territories", {"limit": 200}
+        while url:
+            page = asc.request("GET", url, params=params)
+            territories += [t["id"] for t in page["data"]]
+            url, params = page.get("links", {}).get("next"), None
+        chosen = [t for t in territories if t not in excluded]
+        print(f"  no countries yet → {len(chosen)} of {len(territories)} (not {', '.join(sorted(excluded)) or 'none'})")
+        asc.write("POST", "/v2/appAvailabilities", {
+            "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": meta["availability"]["availableInNewTerritories"]},
+                     "relationships": {
+                         "app": {"data": {"type": "apps", "id": app["id"]}},
+                         "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in chosen]},
+                     }},
+            "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
+                          "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in chosen],
+        }, f"countries: {len(chosen)}")
+
     steps = {"info": ("Names, privacy policy, categories", info_part), "texts": ("Description, keywords, links", texts_part),
-             "screenshots": ("Screenshots", screenshots_part), "age": ("Age rating", age_part), "review": ("App Review", review_part)}
+             "screenshots": ("Screenshots", screenshots_part), "age": ("Age rating", age_part), "review": ("App Review", review_part),
+             "rights": ("Copyright, content rights", rights_part), "price": ("Price", price_part),
+             "availability": ("Countries", availability_part)}
     for part in parts:
         asc.step(*steps[part])
 
