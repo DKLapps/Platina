@@ -90,7 +90,22 @@ describe("GET /v1/catalog/stratege", () => {
     const kv = new MemoryKV();
     const answer = await lookupCatalogGame({ name: "Nothing", platform: "PS5" }, { kv, fetch: site({}).fetcher });
     expect(answer).toEqual({ found: false });
-    expect(kv.ttls.get("catalog:PS5:nothing")).toBe(3 * 24 * 3600);
+    expect(kv.ttls.get("catalog2:PS5:nothing")).toBe(3 * 24 * 3600);
+  });
+
+  it("keeps nothing when Stratege does not answer", async () => {
+    const kv = new MemoryKV();
+    let asked = 0;
+    const down = (async () => {
+      asked += 1;
+      throw new Error("timeout");
+    }) as unknown as typeof fetch;
+    await expect(lookupCatalogGame({ name: "Cult of the Lamb", platform: "PS5" }, { kv, fetch: down })).rejects.toThrow("source_unavailable");
+    expect(asked).toBe(1);
+    expect(kv.store.size).toBe(0);
+    const blocked = (async () => new Response("no", { status: 503 })) as typeof fetch;
+    await expect(lookupCatalogGame({ name: "Cult of the Lamb", platform: "PS5" }, { kv, fetch: blocked })).rejects.toThrow("source_unavailable");
+    expect(kv.store.size).toBe(0);
   });
 
   it("is served without App Attest", async () => {

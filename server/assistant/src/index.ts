@@ -340,7 +340,13 @@ async function catalogLookup(env: Env, params: URLSearchParams): Promise<Respons
     if (error instanceof CatalogError) return fail(400, "invalid", { reason: error.reason });
     throw error;
   }
-  return json(await lookupCatalogGame(query, { kv: env.GUIDES, fetch: (input, init) => fetch(input, init) }));
+  try {
+    return json(await lookupCatalogGame(query, { kv: env.GUIDES, fetch: (input, init) => fetch(input, init) }));
+  } catch (error) {
+    // Stratege did not answer: nothing is kept, the app offers to try again.
+    if (error instanceof CatalogError) return fail(502, "source_unavailable");
+    throw error;
+  }
 }
 
 // MARK: - Walkthroughs
