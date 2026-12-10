@@ -31,7 +31,7 @@ jobs:
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"DesignKit:\s*\n\s*url:.*\n\s*exactVersion:\s*\"([^\"]+)\"", open("ios/project.yml").read()).group(1))')
           echo "DesignKit $VERSION"
-          git clone --depth 1 --branch "$VERSION" https://github.com/dkicekeeper/DesignKit "$RUNNER_TEMP/DesignKit"
+          git clone --depth 1 --branch "$VERSION" https://github.com/DKLapps/DesignKit "$RUNNER_TEMP/DesignKit"
           python3 "$RUNNER_TEMP/DesignKit/scripts/designkit_lint.py" all --source ios/Platina --source ios/PlatinaWidgets
       - name: Copy lint (short strings, no long dashes; CLAUDE.md, «Тексты»)
         run: python3 scripts/copy_lint.py

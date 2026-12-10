@@ -70,7 +70,7 @@ jobs:
       - name: Store frames
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"DesignKit:\s*\n\s*url:.*\n\s*exactVersion:\s*\"([^\"]+)\"", open("ios/project.yml").read()).group(1))')
-          git clone --depth 1 --branch "$VERSION" https://github.com/dkicekeeper/DesignKit "$RUNNER_TEMP/DesignKit"
+          git clone --depth 1 --branch "$VERSION" https://github.com/DKLapps/DesignKit "$RUNNER_TEMP/DesignKit"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
           "$RUNNER_TEMP/venv/bin/python" scripts/store_frames.py \

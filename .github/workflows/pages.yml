@@ -1,6 +1,6 @@
 name: Pages
 
-# The App Store's pages on GitHub Pages (https://dkicekeeper.github.io/Platina/…): the privacy
+# The App Store's pages on GitHub Pages (https://dklapps.github.io/Platina/…): the privacy
 # policy, support and a short index. Only docs/public is published, not the internal docs.
 # Once: Settings → Pages → Build and deployment → Source: GitHub Actions.
 on:

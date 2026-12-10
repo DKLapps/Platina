@@ -180,7 +180,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
 
 ## DesignKit
 
-Весь интерфейс — на DesignKit (`https://github.com/dkicekeeper/DesignKit`, точная версия в
+Весь интерфейс — на DesignKit (`https://github.com/DKLapps/DesignKit`, точная версия в
 `ios/project.yml`). Правила — ниже, в блоке DesignKit, и в `docs/components.md` DesignKit.
 Чего не хватает — добавляется в DesignKit отдельным PR, а не рисуется в приложении.
 

@@ -5,7 +5,7 @@ kind: ios-app
 platforms: [ios, ipados]
 standard: 1
 links:
-  site: https://dkicekeeper.github.io/Platina/
+  site: https://dklapps.github.io/Platina/
   testflight: true
 ---
 # Platina

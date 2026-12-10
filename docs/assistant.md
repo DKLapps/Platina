@@ -1,7 +1,7 @@
 # Плати: ассистент и его сервер
 
 Контракт между приложением (`ios/`) и сервером (`server/assistant/`). Основан на протоколе
-ассистента Тен в Tenra (`dkicekeeper/Tenra`, `docs/domains/assistant.md` §8), упрощён: ответы —
+ассистента Тен в Tenra (`DKLapps/Tenra`, `docs/domains/assistant.md` §8), упрощён: ответы —
 Markdown-текст, а не блоки `render_reply`.
 
 ## 1. Что где
