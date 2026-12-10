@@ -79,21 +79,24 @@ struct GuideSection: View {
         .cardStyle()
 
         if !guide.missable.isEmpty {
-            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            // Air between the trophies (2026-12-10): each with its note is one block.
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 StatusBanner(String(localized: "guide.missable.banner \(guide.missable.count)"), status: .warning, systemImage: "exclamationmark.triangle.fill")
                 ForEach(guide.missable, id: \.trophyId) { missable in
                     let trophy = game.trophies.first { $0.trophyId == missable.trophyId }
-                    ChecklistRow(
-                        trophy.map { $0.isHidden && !$0.isEarned && !showsHiddenTrophies ? String(localized: "trophy.hidden.title") : $0.name } ?? "#\(missable.trophyId)",
-                        isChecked: trophy?.isEarned ?? false,
-                        tint: trophy?.type.color ?? AppColors.Status.warning,
-                        verticalPadding: AppSpacing.xs
-                    ) {}
-                    .disabled(true)
-                    Text(verbatim: missable.note)
-                        .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.Text.secondary)
-                        .padding(.leading, AppSpacing.xxl + AppSpacing.sm)
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                        ChecklistRow(
+                            trophy.map { $0.isHidden && !$0.isEarned && !showsHiddenTrophies ? String(localized: "trophy.hidden.title") : $0.name } ?? "#\(missable.trophyId)",
+                            isChecked: trophy?.isEarned ?? false,
+                            tint: trophy?.type.color ?? AppColors.Status.warning,
+                            verticalPadding: AppSpacing.xs
+                        ) {}
+                        .disabled(true)
+                        Text(verbatim: missable.note)
+                            .font(AppTypography.caption)
+                            .foregroundStyle(AppColors.Text.secondary)
+                            .padding(.leading, AppSpacing.xxl + AppSpacing.sm)
+                    }
                 }
             }
             .padding(AppSpacing.lg)
