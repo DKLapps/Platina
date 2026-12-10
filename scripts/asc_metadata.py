@@ -338,9 +338,15 @@ def main():
             if "404" not in str(error):
                 raise
             schedule = None
+        prices = None
         if schedule:
-            prices = asc.get(f"/v1/appPriceSchedules/{schedule['id']}/manualPrices",
-                             include="appPricePoint", **{"filter[territory]": territory})
+            try:
+                prices = asc.get(f"/v1/appPriceSchedules/{schedule['id']}/manualPrices",
+                                 include="appPricePoint", **{"filter[territory]": territory})
+            except RuntimeError as error:  # an app with no price yet still answers the schedule
+                if "404" not in str(error):
+                    raise
+        if prices:
             points = [i["attributes"].get("customerPrice") for i in prices.get("included", []) if i["type"] == "appPricePoints"]
             print(f"  {territory} price: {', '.join(points) or 'none'} → {wanted}")
             if points and all(float(p) == float(wanted) for p in points):
