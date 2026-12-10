@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       parts:
-        description: "info, texts, screenshots, age, review (comma-separated)"
+        description: "info, texts, screenshots, age, review, rights, price, availability (comma-separated)"
         required: false
         default: "info,texts,screenshots,age,review"
       frames_runs:

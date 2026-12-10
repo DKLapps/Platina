@@ -65,5 +65,18 @@
     "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD",
     "violenceRealistic": "INFREQUENT_OR_MILD",
     "violenceRealisticProlongedGraphicOrSadistic": "NONE"
-  }
+  },
+  "contentRights": "USES_THIRD_PARTY_CONTENT",
+  "price": {
+    "baseTerritory": "USA",
+    "customerPrice": "0"
+  },
+  "availability": {
+    "_why": "Every country but mainland China: an app there needs an ICP filing, and generative AI a licence of its own.",
+    "availableInNewTerritories": true,
+    "excludedTerritories": [
+      "CHN"
+    ]
+  },
+  "copyright": "2026 Daulet Kydrali"
 }
