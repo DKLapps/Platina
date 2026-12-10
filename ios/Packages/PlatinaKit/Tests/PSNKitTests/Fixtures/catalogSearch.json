@@ -1,0 +1,488 @@
+{
+ "data": {
+  "universalContextSearch": {
+   "__typename": "UniversalContextSearchResponse",
+   "queryFrequency": null,
+   "results": [
+    {
+     "__typename": "UniversalDomainSearchResponse",
+     "domain": "MobileGames",
+     "domainTitle": "Full Games",
+     "next": "",
+     "searchResults": [
+      {
+       "__typename": "SearchResultItem",
+       "highlight": {
+        "__typename": "ItemHighlight",
+        "name": [
+         "",
+         "Grand",
+         " ",
+         "Theft",
+         " ",
+         "Auto",
+         " VI"
+        ]
+       },
+       "id": "10000730",
+       "result": {
+        "__typename": "Concept",
+        "defaultProduct": {
+         "__typename": "Product",
+         "id": "EP1004-PPSA01547_00-GTAVIULTIMATE001",
+         "invariantName": "Grand Theft Auto VI: Ultimate Edition",
+         "itemType": "CONCEPTPRODUCT",
+         "localizedStoreDisplayClassification": "Game Bundle",
+         "media": [
+          {
+           "__typename": "Media",
+           "role": "BACKGROUND",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/5511e52cce0349915fad7fc29f37a1eca7f9f1de0d566d87.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "GAMEHUB_COVER_ART",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/1c8e3e304f0bad2d99ffed828ad460ebe5949608cb82a5dd.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "LOGO",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/2315/939d117f7c92cfdd07f93a1474b0eb0c196b32514007a4d6.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "PORTRAIT_BANNER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1820/b056a59db7816f2fcedb68f2e65b90275faf5a04893b09e4.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "MASTER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1819/f73cd287d6bbf6a95aa5a93f5a294a2614288a00af4dcdba.png"
+          }
+         ],
+         "name": "Grand Theft Auto VI: Ultimate Edition",
+         "platforms": [
+          "PS5"
+         ],
+         "storeDisplayClassification": "GAME_BUNDLE",
+         "type": "GAME"
+        },
+        "id": "10000730",
+        "invariantName": "Grand Theft Auto VI",
+        "itemType": "CONCEPT",
+        "localizedStoreDisplayClassification": null,
+        "media": [
+         {
+          "__typename": "Media",
+          "role": "BACKGROUND_LAYER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/2410/c33cce26e124ba5512575a74da65b46a86facdff4dbf78f5.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "GAMEHUB_COVER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/1c8e3e304f0bad2d99ffed828ad460ebe5949608cb82a5dd.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "LOGO",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/2315/939d117f7c92cfdd07f93a1474b0eb0c196b32514007a4d6.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "PORTRAIT_BANNER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/2ebe6fa868c682fcd3d7c5bc866bc95697c02aa4c8f16dc2.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "MASTER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1818/9f51f0ccdb65bd29c36a0907a738c2902a712f03e2fd6470.png"
+         }
+        ],
+        "name": "Grand Theft Auto VI",
+        "platforms": [
+         "PS5"
+        ],
+        "storeDisplayClassification": null
+       }
+      },
+      {
+       "__typename": "SearchResultItem",
+       "highlight": {
+        "__typename": "ItemHighlight",
+        "name": [
+         "",
+         "Grand",
+         " ",
+         "Theft",
+         " ",
+         "Auto",
+         " V (PlayStation®5)"
+        ]
+       },
+       "id": "201930",
+       "result": {
+        "__typename": "Concept",
+        "defaultProduct": {
+         "__typename": "Product",
+         "id": "UP1004-PPSA03420_00-GTAOSTANDALONE01",
+         "invariantName": "Grand Theft Auto Online (PlayStation®5)",
+         "itemType": "CONCEPTPRODUCT",
+         "localizedStoreDisplayClassification": "Game Bundle",
+         "media": [
+          {
+           "__typename": "Media",
+           "role": "GAMEHUB_COVER_ART",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202203/0302/tsPK3f1LykIBkCUxAEdPMfeZ.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "LOGO",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202203/0820/4OL8c6zeV95pA70XFmwQYvCj.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "PORTRAIT_BANNER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202202/2816/YHqWG89UegirLGRyNIn8tmnv.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "MASTER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202202/2816/mYn2ETBKFct26V9mJnZi4aSS.png"
+          }
+         ],
+         "name": "Grand Theft Auto Online (PlayStation®5)",
+         "platforms": [
+          "PS5"
+         ],
+         "storeDisplayClassification": "GAME_BUNDLE",
+         "type": "GAME"
+        },
+        "id": "201930",
+        "invariantName": "Grand Theft Auto V (PlayStation®5)",
+        "itemType": "CONCEPT",
+        "localizedStoreDisplayClassification": null,
+        "media": [
+         {
+          "__typename": "Media",
+          "role": "GAMEHUB_COVER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202203/0302/bZ1JTRXzoyl3hkcsloKcCgdB.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "LOGO",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/img/rnd/202011/2419/XFDZtpMiMpFaJLuo9azJK6Gl.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "MASTER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202202/2816/K6mmm89oNII1iI1aqaClO0wh.png"
+         }
+        ],
+        "name": "Grand Theft Auto V (PlayStation®5)",
+        "platforms": [
+         "PS5"
+        ],
+        "storeDisplayClassification": null
+       }
+      },
+      {
+       "__typename": "SearchResultItem",
+       "highlight": {
+        "__typename": "ItemHighlight",
+        "name": [
+         "",
+         "Grand",
+         " ",
+         "Theft",
+         " ",
+         "Auto",
+         ": The Trilogy – The Definitive Edition"
+        ]
+       },
+       "id": "10003543",
+       "result": {
+        "__typename": "Concept",
+        "defaultProduct": {
+         "__typename": "Product",
+         "id": "UP1004-PPSA05804_00-GTATRILOGYBUNDLE",
+         "invariantName": "Grand Theft Auto: The Trilogy – The Definitive Edition (PS5 & PS4)",
+         "itemType": "CONCEPTPRODUCT",
+         "localizedStoreDisplayClassification": "Game Bundle",
+         "media": [
+          {
+           "__typename": "Media",
+           "role": "BACKGROUND",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/1516/wrdKtJdru9eE2g6zbP9pnqJS.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "GAMEHUB_COVER_ART",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/1908/66WgIpQaNGoL2sXlsjiVB370.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "LOGO",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/img/rnd/202111/1110/Dr2U3bpUIl3Svxu2vPz03KCq.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "PORTRAIT_BANNER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/0106/ziqcwLldoANt4ZfPRSXGGQuo.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "MASTER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/0106/9EfOgkd9XN01Hzre1v61y27z.png"
+          }
+         ],
+         "name": "Grand Theft Auto: The Trilogy – The Definitive Edition (PS5 & PS4)",
+         "platforms": [
+          "PS4",
+          "PS5"
+         ],
+         "storeDisplayClassification": "GAME_BUNDLE",
+         "type": "GAME"
+        },
+        "id": "10003543",
+        "invariantName": "Grand Theft Auto: The Trilogy – The Definitive Edition",
+        "itemType": "CONCEPT",
+        "localizedStoreDisplayClassification": null,
+        "media": [
+         {
+          "__typename": "Media",
+          "role": "GAMEHUB_COVER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/1908/66WgIpQaNGoL2sXlsjiVB370.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "LOGO",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/img/rnd/202111/1110/Dr2U3bpUIl3Svxu2vPz03KCq.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "PORTRAIT_BANNER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/0106/ziqcwLldoANt4ZfPRSXGGQuo.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "MASTER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202110/0106/9EfOgkd9XN01Hzre1v61y27z.png"
+         }
+        ],
+        "name": "Grand Theft Auto: The Trilogy – The Definitive Edition",
+        "platforms": [
+         "PS4",
+         "PS5"
+        ],
+        "storeDisplayClassification": null
+       }
+      },
+      {
+       "__typename": "SearchResultItem",
+       "highlight": {
+        "__typename": "ItemHighlight",
+        "name": null
+       },
+       "id": "209441",
+       "result": {
+        "__typename": "Concept",
+        "defaultProduct": {
+         "__typename": "Product",
+         "id": "UP1004-CUSA03041_00-REDEMPTIONFULL02",
+         "invariantName": "Red Dead Redemption 2",
+         "itemType": "CONCEPTPRODUCT",
+         "localizedStoreDisplayClassification": "Full Game",
+         "media": [
+          {
+           "__typename": "Media",
+           "role": "BACKGROUND",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/img/rnd/202011/1215/WyHa1BM3ISDVqYSEUMB9VZJs.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "LOGO",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/img/rnd/202011/0203/7SafJMKgVT0Ppsn2ZmHoqzFH.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "MASTER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/cdn/UP1004/CUSA03041_00/Hpl5MtwQgOVF9vJqlfui6SDB5Jl4oBSq.png"
+          }
+         ],
+         "name": "Red Dead Redemption 2",
+         "platforms": [
+          "PS4"
+         ],
+         "storeDisplayClassification": "FULL_GAME",
+         "type": "GAME"
+        },
+        "id": "209441",
+        "invariantName": "Red Dead Redemption 2",
+        "itemType": "CONCEPT",
+        "localizedStoreDisplayClassification": null,
+        "media": [
+         {
+          "__typename": "Media",
+          "role": "GAMEHUB_COVER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA08519_00/12/i_3da1cf7c41dc7652f9b639e1680d96436773658668c7dc3930c441291095713b/i/pic0.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "LOGO",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/img/rnd/202011/0203/7SafJMKgVT0Ppsn2ZmHoqzFH.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "MASTER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA08519_00/12/i_3da1cf7c41dc7652f9b639e1680d96436773658668c7dc3930c441291095713b/i/icon0.png"
+         }
+        ],
+        "name": "Red Dead Redemption 2",
+        "platforms": [
+         "PS4"
+        ],
+        "storeDisplayClassification": null
+       }
+      },
+      {
+       "__typename": "SearchResultItem",
+       "highlight": {
+        "__typename": "ItemHighlight",
+        "name": null
+       },
+       "id": "10006164",
+       "result": {
+        "__typename": "Concept",
+        "defaultProduct": {
+         "__typename": "Product",
+         "id": "UP1004-PPSA30528_00-REDEMPTION000001",
+         "invariantName": "Red Dead Redemption (PS4 & PS5)",
+         "itemType": "CONCEPTPRODUCT",
+         "localizedStoreDisplayClassification": "Full Game",
+         "media": [
+          {
+           "__typename": "Media",
+           "role": "BACKGROUND",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202511/1414/5f0993d9a0f9575ace3e92382208ee885c6d9a36966e8846.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "GAMEHUB_COVER_ART",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202511/1414/28668a5e2f1f34295ccb9732e83d512615b05bf567ba7fd5.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "LOGO",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202511/1910/93b1cba490709302605a5f6cc87ffa4bb60ba4cd4f55756e.png"
+          },
+          {
+           "__typename": "Media",
+           "role": "PORTRAIT_BANNER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202511/1714/ce031a4da5df07cb110c04203f901cb18bfa66605829d7ef.jpg"
+          },
+          {
+           "__typename": "Media",
+           "role": "MASTER",
+           "type": "IMAGE",
+           "url": "https://image.api.playstation.com/vulcan/ap/rnd/202511/1714/51f72f7876824968728fa5b711f48632ec453706fa46e07a.png"
+          }
+         ],
+         "name": "Red Dead Redemption (PS4 & PS5)",
+         "platforms": [
+          "PS4",
+          "PS5"
+         ],
+         "storeDisplayClassification": "FULL_GAME",
+         "type": "GAME"
+        },
+        "id": "10006164",
+        "invariantName": "Red Dead Redemption",
+        "itemType": "CONCEPT",
+        "localizedStoreDisplayClassification": null,
+        "media": [
+         {
+          "__typename": "Media",
+          "role": "GAMEHUB_COVER_ART",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202308/0215/f6fc45c7b766dafa297a8e9bb57da05357ccfe3f5a6c8f2a.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "LOGO",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202309/2614/818450b883ec30c7e67f921cb1952bafafc0233227c90ef2.png"
+         },
+         {
+          "__typename": "Media",
+          "role": "PORTRAIT_BANNER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202308/0215/5d3791f0977136cb12752c21058ac27f6d78ac63c9ec55c5.jpg"
+         },
+         {
+          "__typename": "Media",
+          "role": "MASTER",
+          "type": "IMAGE",
+          "url": "https://image.api.playstation.com/vulcan/ap/rnd/202307/3122/00bd08cf240ede27e4354d3fc7a5b867190df853940366ec.png"
+         }
+        ],
+        "name": "Red Dead Redemption",
+        "platforms": [
+         "PS4",
+         "PS5"
+        ],
+        "storeDisplayClassification": null
+       }
+      }
+     ],
+     "totalResultCount": 30,
+     "zeroState": false
+    },
+    {
+     "__typename": "UniversalDomainSearchResponse",
+     "domain": "MobileAddOns",
+     "domainTitle": "Add-ons",
+     "next": "",
+     "searchResults": [],
+     "totalResultCount": 0,
+     "zeroState": false
+    }
+   ]
+  }
+ }
+}

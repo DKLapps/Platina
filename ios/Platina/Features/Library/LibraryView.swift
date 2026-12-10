@@ -20,6 +20,8 @@ struct LibraryView: View {
     @State private var sort: GameSort = .recent
     @State private var query = ""
     @State private var openedGame: String? = ScreenshotDemo.screen?.opensGame == true ? ScreenshotDemo.gameId : nil
+    /// A store game from the search that the person does not have.
+    @State private var openedStoreGame: CatalogGame?
     /// What a collapsed split view (a phone) shows: the list, or the open game over it.
     @State private var compactColumn: NavigationSplitViewColumn =
         ScreenshotDemo.screen.map { $0.opensGame && $0.showsGameOnPhone } == true ? .detail : .sidebar
@@ -53,6 +55,9 @@ struct LibraryView: View {
                     // A game of its own each time: its sections, filters and loading start over.
                     GameView(gameId: openedGame)
                         .id(openedGame)
+                } else if let openedStoreGame {
+                    CatalogGameView(game: openedStoreGame)
+                        .id(openedStoreGame.id)
                 } else {
                     EmptyState(
                         icon: "square.stack",
@@ -72,6 +77,7 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 SyncStatusBanner()
                 content
+                CatalogSearchSection(query: query, onOpen: open(storeGame:))
             }
             .screenPadding()
             .readableWidth()
@@ -81,6 +87,12 @@ struct LibraryView: View {
         .navigationTitle(Text("library.title"))
         .searchable(text: $query, prompt: Text("library.search"))
         .dsRefreshable { await app.sync.sync(force: true) }
+        // The store's games for the same words, once the typing stops.
+        .task(id: query) {
+            try? await Task.sleep(for: Self.searchPause)
+            guard !Task.isCancelled else { return }
+            await app.catalog.search(query)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -98,8 +110,23 @@ struct LibraryView: View {
         }
     }
 
+    /// The pause in typing before the PlayStation Store is searched.
+    private static let searchPause: Duration = .milliseconds(450)
+
     private func open(_ gameId: String) {
+        openedStoreGame = nil
         openedGame = gameId
+        compactColumn = .detail
+    }
+
+    /// A store game: the person's own screen of it when they have it, else its store card.
+    private func open(storeGame: CatalogGame) {
+        if let owned = app.catalog.ownedGameId(for: storeGame) {
+            open(owned)
+            return
+        }
+        openedGame = nil
+        openedStoreGame = storeGame
         compactColumn = .detail
     }
 
@@ -120,11 +147,14 @@ struct LibraryView: View {
 
             let visible = all.filtered(shelf: shelf ?? .all, query: query, sort: sort)
             if visible.isEmpty {
-                EmptyState(
-                    icon: "line.3.horizontal.decrease.circle",
-                    title: String(localized: "library.noMatches.title"),
-                    description: String(localized: "library.noMatches.message")
-                )
+                // With a search, the store's games below answer it.
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).count < CatalogService.minimumTerm {
+                        EmptyState(
+                        icon: "line.3.horizontal.decrease.circle",
+                        title: String(localized: "library.noMatches.title"),
+                        description: String(localized: "library.noMatches.message")
+                    )
+                }
             } else {
                 let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                 CardList(visible, layout: .cards, onOpen: { open($0.id) }) { (summary: GameSummary) in

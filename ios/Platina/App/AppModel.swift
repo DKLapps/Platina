@@ -28,6 +28,8 @@ final class AppModel {
     let gameHelp: GameHelpService
     /// The person's PSN friends and their progress in shared games.
     let friends: FriendsSync
+    /// Any game of the PlayStation Store: the Games tab's search and a store game's card.
+    let catalog: CatalogService
     /// Trophy notifications from Plati's server, the app closed or not (docs/assistant.md §9).
     let alerts = TrophyAlerts.shared
 
@@ -65,6 +67,11 @@ final class AppModel {
         }
         self.gameHelp = gameHelp
         friends = FriendsSync(client: client, store: store)
+        catalog = CatalogService(
+            client: client,
+            store: store,
+            lookupClient: ScreenshotDemo.isOn ? nil : AssistantConfig.serverURL.map { CatalogLookupClient(baseURL: $0) }
+        )
         assistant = AssistantService(
             store: store,
             sessions: sessions,
@@ -76,6 +83,9 @@ final class AppModel {
             self?.handle(error)
         }
         friends.onError = { [weak self] error in
+            self?.handle(error)
+        }
+        catalog.onError = { [weak self] error in
             self?.handle(error)
         }
         sync.onNewTrophies = { [weak self] trophies in

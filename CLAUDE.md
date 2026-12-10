@@ -43,7 +43,8 @@ ios/
 │   ├── App/                    точка входа, AppModel (сессия PSN, синхронизация, сессии, Плати),
 │   │                           RootView и вкладки, фоновое обновление, Siri (StepShortcuts,
 │   │                           фразы — AppShortcuts.xcstrings)
-│   ├── Features/<Экран>/       Path, Library, Game (+ гайд), Walkthrough (прохождение по главам),
+│   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
+│   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
 │   │                           Trophy, Session, Plati, Profile, Settings (шестерёнка в профиле:
 │   │                           аккаунт, спойлеры), Onboarding, Share, Widgets
 │   ├── Support/                цвета приложения, тексты, кэш картинок (`PhotoCache`)

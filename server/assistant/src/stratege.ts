@@ -213,6 +213,80 @@ export async function findStrategeGame(
   return { fetches, searched };
 }
 
+/** The trophy list a page is about: the npCommunicationId most of its trophy images carry (a
+ * page can show another list's images too, in a tip or a related game). */
+export function primaryGameId(html: string): string | undefined {
+  const counts = new Map<string, number>();
+  for (const match of html.matchAll(/static\.stratege\.ru\/trophies\/(NPWR\d{5}_\d{2})\/TROP/g)) {
+    counts.set(match[1]!, (counts.get(match[1]!) ?? 0) + 1);
+  }
+  let best: string | undefined;
+  let bestCount = 0;
+  for (const [id, count] of counts) {
+    if (count > bestCount) {
+      best = id;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/** What a store's name adds to the game's: "Grand Theft Auto V (PlayStation®5)" → "Grand Theft
+ * Auto V", "Cult of the Lamb: Cultist Edition" → "Cult of the
+ * Lamb", "Ghost of Tsushima DIRECTOR'S CUT" → "Ghost of Tsushima". Undefined when nothing goes. */
+export function baseGameName(raw: string): string | undefined {
+  // "Grand Theft Auto V (PlayStation®5)": the console in brackets goes first.
+  const withoutConsole = raw.replace(/\s*\((?:playstation|ps)\s*®?\s*[45][^)]*\)\s*/gi, " ").trim();
+  const name = withoutConsole;
+  const stripped = baseOfName(name);
+  if (stripped) return stripped;
+  return withoutConsole !== raw.trim() && withoutConsole.length > 0 ? withoutConsole : undefined;
+}
+
+function baseOfName(name: string): string | undefined {
+  const edition = /\b(edition|издание|bundle|deluxe|ultimate|complete|definitive|remastered|director'?s cut|game of the year|goty|ps4 (?:&|and) ps5)\b/i;
+  const parts = name.split(/\s*(?::|\s[-–—]\s)\s*/);
+  if (parts.length > 1 && edition.test(parts.slice(1).join(" "))) return parts[0]!.trim() || undefined;
+  const tail = /\s+(?:(?:(?:deluxe|ultimate|complete|definitive|gold|standard|digital|special|premium|launch|collector'?s|goty|game of the year)\s+)?edition|director'?s cut|remastered)$/i.exec(name);
+  if (tail && tail.index > 0) return name.slice(0, tail.index).trim() || undefined;
+  return undefined;
+}
+
+export interface NameFindResult {
+  /** The page, read for its own trophy list, and the platform it is listed under. */
+  game?: StrategeGame;
+  platform?: StrategePlatform;
+  fetches: number;
+}
+
+/** A store game with no trophy list id yet (catalog search, docs/assistant.md §10): finds its
+ * Stratege page by the slugs its name gives, without a model. The page's own trophy list (the
+ * id in most of its trophy images) is the game's. At most `maxFetches` pages (6). */
+export async function findStrategeGameByName(
+  game: { name: string; platform: string },
+  options: Omit<FindOptions, "search">,
+): Promise<NameFindResult> {
+  const maxFetches = options.maxFetches ?? 6;
+  const names = [game.name, baseGameName(game.name)].filter((n): n is string => Boolean(n));
+  const slugs = [...new Set(names.flatMap((name) => slugCandidates(name)))];
+  const guesses = platformOrder(game.platform).flatMap((platform) => slugs.map((slug) => ({ platform, url: listUrl(platform, slug) })));
+  let fetches = 0;
+  for (const guess of guesses) {
+    if (fetches >= maxFetches) break;
+    fetches += 1;
+    let html: string | undefined;
+    try {
+      html = await fetchPage(guess.url, options);
+    } catch {
+      continue;
+    }
+    const id = html ? primaryGameId(html) : undefined;
+    if (!html || !id) continue;
+    return { game: parseStrategePage(html, guess.url, id), platform: guess.platform, fetches };
+  }
+  return { fetches };
+}
+
 // MARK: - HTML
 
 const ENTITIES: Record<string, string> = {
