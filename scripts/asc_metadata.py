@@ -407,10 +407,11 @@ def main():
             "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": meta["availability"]["availableInNewTerritories"]},
                      "relationships": {
                          "app": {"data": {"type": "apps", "id": app["id"]}},
-                         "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in chosen]},
+                         "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in territories]},
                      }},
-            "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
-                          "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in chosen],
+            # Every country goes in, the excluded ones as not available: the API wants them all.
+            "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": t in chosen},
+                          "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in territories],
         }, f"countries: {len(chosen)}")
 
     steps = {"info": ("Names, privacy policy, categories", info_part), "texts": ("Description, keywords, links", texts_part),
