@@ -342,7 +342,7 @@ PlayStationTrophies), читает одну-две страницы `web_fetch` 
 `invalid`, `no_result`, `truncated`, `upstream_busy`, `upstream_unavailable` — можно повторить;
 `bad_request`, `internal`. Сборка, которую модель не начала, квоту не тратит.
 
-### Дальше (этапы 6–9)
+### Инструменты прохождения, показа и фото
 
 - **Инструменты на телефоне** (§5): `get_walkthrough`, `get_chapter`, `set_walkthrough_progress`.
   Прогресс — свои данные человека (`WalkthroughProgressRecord`: отмеченные шаги `c2/s5`, главы,

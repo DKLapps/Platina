@@ -1,8 +1,8 @@
 # Platina — руководство для Claude
 
 iOS-приложение: трекер трофеев PlayStation (PS5 и PS4) с ИИ-ассистентом Плати, который
-ведёт к платине и 100% — дальше «за руку», по главам и шагам прохождения (этапы 6–9). Цель —
-App Store (этап 11), потом iPad и macOS (этап 10). Паспорт проекта — [docs/project.md](docs/project.md),
+ведёт к платине и 100% «за руку», по главам и шагам прохождения. Цель — App Store (этап 11),
+потом iPad и macOS (этап 10). Паспорт проекта — [docs/project.md](docs/project.md),
 открытые задачи — `docs/backlog/`, решения владельца — `docs/decisions/`, оглавление документов —
 [docs/README.md](docs/README.md); перед работой прочитай паспорт и задачу.
 
@@ -163,8 +163,8 @@ PlatinaStore — на симуляторе в CI.
 собирает план игры по главам и шаги главы (`/v1/walkthrough`, поиск и чтение страниц PowerPyx,
 PSNProfiles, Stratege), телефон хранит их и прогресс человека (`WalkthroughProgressRecord`, в
 данных человека), Плати ведёт инструментами `get_walkthrough`, `get_chapter`,
-`set_walkthrough_progress`. Дальше (этапы 7–9): карточки в чате через инструменты показа, Live
-Activity с ✓, «Где я?» по фото.
+`set_walkthrough_progress`, показывает карточки в чате инструментами показа (`show_*`), шаг
+идёт в Live Activity с ✓ и в Siri, «Где я?» узнаёт место по фото.
 
 Сервер развёрнут (2026-11-23): `platina-assistant.dakacom.workers.dev`, хост — в
 `ios/Config/Platina.xcconfig`. Деплой — Actions → Assistant server → `deploy` (секреты
