@@ -1,7 +1,7 @@
 name: DesignKit update
 
 # Автообновление DesignKit, как в Tenra и Dalada. Раз в сутки (и вручную) смотрит последний релиз
-# DesignKit (тег X.Y.Z в github.com/dkicekeeper/DesignKit; его заметки — GitHub Release тега). Если
+# DesignKit (тег X.Y.Z в github.com/DKLapps/DesignKit; его заметки — GitHub Release тега). Если
 # он новее версии в ios/project.yml — поднимает её, проверяет код линтом DesignKit новой версии,
 # переносит её строки (scripts/designkit_strings.py) и блок DesignKit в CLAUDE.md, собирает
 # приложение и прогоняет тесты пакета (как ios.yml) и, если всё зелёное, коммитит в main.
@@ -41,7 +41,7 @@ jobs:
         run: |
           # The pin as ios.yml's lint reads it: exactVersion under the DesignKit package.
           CURRENT=$(python3 -c 'import re; m = re.search(r"DesignKit:\s*\n\s*url:.*\n\s*exactVersion:\s*\"([^\"]+)\"", open("ios/project.yml").read()); print(m.group(1) if m else "")')
-          LATEST=$(git ls-remote --tags --refs https://github.com/dkicekeeper/DesignKit \
+          LATEST=$(git ls-remote --tags --refs https://github.com/DKLapps/DesignKit \
             | sed -E 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
           echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
@@ -50,13 +50,13 @@ jobs:
             exit 1
           fi
           if [ -z "$LATEST" ]; then
-            echo "::error::No X.Y.Z tags in github.com/dkicekeeper/DesignKit"
+            echo "::error::No X.Y.Z tags in github.com/DKLapps/DesignKit"
             exit 1
           fi
           if [ "$LATEST" != "$CURRENT" ] \
              && [ "$(printf '%s\n%s\n' "$CURRENT" "$LATEST" | sort -V | tail -1)" = "$LATEST" ]; then
             echo "update=true" >> "$GITHUB_OUTPUT"
-            echo "DesignKit $CURRENT → $LATEST ([release notes](https://github.com/dkicekeeper/DesignKit/releases/tag/$LATEST))" >> "$GITHUB_STEP_SUMMARY"
+            echo "DesignKit $CURRENT → $LATEST ([release notes](https://github.com/DKLapps/DesignKit/releases/tag/$LATEST))" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "update=false" >> "$GITHUB_OUTPUT"
             echo "DesignKit $CURRENT is the latest release: nothing to update." >> "$GITHUB_STEP_SUMMARY"
@@ -96,7 +96,7 @@ jobs:
 
       - name: DesignKit at the new tag
         run: |
-          git clone --depth 1 --branch "$LATEST" https://github.com/dkicekeeper/DesignKit "$RUNNER_TEMP/DesignKit"
+          git clone --depth 1 --branch "$LATEST" https://github.com/DKLapps/DesignKit "$RUNNER_TEMP/DesignKit"
           echo "DESIGNKIT=$RUNNER_TEMP/DesignKit" >> "$GITHUB_ENV"
 
       # First, as it takes seconds: a rule the new version adds stops the update before the build.
@@ -108,9 +108,9 @@ jobs:
       - name: DesignKit's strings in the catalog
         run: |
           curl -fsSL -o "$RUNNER_TEMP/Dalada.xcstrings" \
-            https://raw.githubusercontent.com/dkicekeeper/Dalada/main/ios/Dalada/Localizable.xcstrings
+            https://raw.githubusercontent.com/DKLapps/Dalada/main/ios/Dalada/Localizable.xcstrings
           curl -fsSL -o "$RUNNER_TEMP/Tenra.strings" \
-            https://raw.githubusercontent.com/dkicekeeper/Tenra/main/Tenra/ru.lproj/Localizable.strings
+            https://raw.githubusercontent.com/DKLapps/Tenra/main/Tenra/ru.lproj/Localizable.strings
           if ! python3 scripts/designkit_strings.py --designkit "$DESIGNKIT" \
                --ru "$RUNNER_TEMP/Dalada.xcstrings" --ru "$RUNNER_TEMP/Tenra.strings"; then
             echo "::error::DesignKit $LATEST has keys with no Russian in Dalada, Tenra or RU_OVERRIDES: add them to RU_OVERRIDES in scripts/designkit_strings.py and run this workflow again."
@@ -174,7 +174,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ios/project.yml CLAUDE.md ios/Platina/Localizable.xcstrings
           git commit -m "Update DesignKit to $LATEST" \
-            -m "Automatic update (workflow DesignKit update) from $CURRENT: DesignKit's lint is clean, the app builds and the PlatinaKit tests pass with DesignKit $LATEST. Release notes: https://github.com/dkicekeeper/DesignKit/releases/tag/$LATEST"
+            -m "Automatic update (workflow DesignKit update) from $CURRENT: DesignKit's lint is clean, the app builds and the PlatinaKit tests pass with DesignKit $LATEST. Release notes: https://github.com/DKLapps/DesignKit/releases/tag/$LATEST"
           # main may have moved on during the build: replay on top of it; a conflict stops here.
           for _ in 1 2 3; do
             if git pull --rebase origin main; then
