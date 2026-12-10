@@ -2,6 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 import DesignTokens
+import DesignSupport
 import PlatinaShared
 
 /// The session's Live Activity: the lock screen and the Dynamic Island. Every text comes from
@@ -19,7 +20,7 @@ struct SessionLiveActivityWidget: Widget {
                         Text(verbatim: context.attributes.gameName)
                             .lineLimit(1)
                     } icon: {
-                        Image(systemName: "trophy.fill")
+                        Image(symbol: "trophy.fill")
                             .foregroundStyle(AppColors.accent)
                     }
                     .font(AppTypography.caption)
@@ -48,14 +49,14 @@ struct SessionLiveActivityWidget: Widget {
                     }
                 }
             } compactLeading: {
-                Image(systemName: "trophy.fill")
+                Image(symbol: "trophy.fill")
                     .foregroundStyle(AppColors.accent)
             } compactTrailing: {
                 SessionClock(state: context.state)
                     .monospacedDigit()
                     .frame(maxWidth: 56)
             } minimal: {
-                Image(systemName: "trophy.fill")
+                Image(symbol: "trophy.fill")
                     .foregroundStyle(AppColors.accent)
             }
         }
@@ -69,7 +70,7 @@ private struct LockScreenView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: "trophy.fill")
+                Image(symbol: "trophy.fill")
                     .foregroundStyle(AppColors.accent)
                 Text(verbatim: attributes.gameName)
                     .font(AppTypography.bodyEmphasis)
@@ -99,7 +100,7 @@ private struct LockScreenView: View {
                 Label {
                     Text(verbatim: next).lineLimit(1)
                 } icon: {
-                    Image(systemName: "target")
+                    Image(symbol: "target")
                 }
                 .font(AppTypography.caption)
             }
@@ -125,7 +126,7 @@ private struct StepRow: View {
             }
             Spacer(minLength: AppSpacing.sm)
             Button(intent: CompleteStepIntent(gameId: gameId, chapterId: step.chapterId, stepId: step.stepId)) {
-                Image(systemName: "checkmark.circle.fill")
+                Image(symbol: "checkmark.circle.fill")
                     .font(AppTypography.h3)
                     .foregroundStyle(AppColors.accent)
             }

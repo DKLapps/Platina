@@ -1,8 +1,8 @@
 # Platina — руководство для Claude
 
 iOS-приложение: трекер трофеев PlayStation (PS5 и PS4) с ИИ-ассистентом Плати, который
-ведёт к платине и 100% — дальше «за руку», по главам и шагам прохождения (этапы 6–9). Цель —
-App Store (этап 11), потом iPad и macOS (этап 10). Паспорт проекта — [docs/project.md](docs/project.md),
+ведёт к платине и 100% «за руку», по главам и шагам прохождения. Цель — App Store (этап 11),
+потом iPad и macOS (этап 10). Паспорт проекта — [docs/project.md](docs/project.md),
 открытые задачи — `docs/backlog/`, решения владельца — `docs/decisions/`, оглавление документов —
 [docs/README.md](docs/README.md); перед работой прочитай паспорт и задачу.
 
@@ -164,8 +164,8 @@ PlatinaStore — на симуляторе в CI.
 собирает план игры по главам и шаги главы (`/v1/walkthrough`, поиск и чтение страниц PowerPyx,
 PSNProfiles, Stratege), телефон хранит их и прогресс человека (`WalkthroughProgressRecord`, в
 данных человека), Плати ведёт инструментами `get_walkthrough`, `get_chapter`,
-`set_walkthrough_progress`. Дальше (этапы 7–9): карточки в чате через инструменты показа, Live
-Activity с ✓, «Где я?» по фото.
+`set_walkthrough_progress`, показывает карточки в чате инструментами показа (`show_*`), шаг
+идёт в Live Activity с ✓ и в Siri, «Где я?» узнаёт место по фото.
 
 Сервер развёрнут (2026-11-23): `platina-assistant.dakacom.workers.dev`, хост — в
 `ios/Config/Platina.xcconfig`. Деплой — Actions → Assistant server → `deploy` (секреты
@@ -246,7 +246,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   чата, Live Activity, Siri), и Плати видит это в `<app_context>`.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 8.29.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 8.30.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -283,7 +283,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    is named as Apple names it and drawn through DesignKit, so `DesignKitTheme.symbols` (Apple's or
    Phosphor's icons) reaches it: `Image(symbol:)`, `UIImage.symbol(_:)`, `symbol:` on `Label`,
    `Button`, `Menu`, `Toggle`, `Tab`; never `systemName:` / `systemImage:`. Siri and App
-   Shortcuts (`systemImageName:`) keep Apple's.
+   Shortcuts (`systemImageName:`) keep Apple's. A target that sets `.phosphor` (the app, each
+   extension) links the `DesignKitPhosphor` product, or its symbols stay Apple's.
 3. A form or settings list is `FormSection` cards of `UniversalRow(_:icon:accessory:)`; the
    section draws the dividers. No system `Form`. The cards are Liquid Glass, or a grey fill when
    the app sets `DesignKitTheme.surface = .fill` (8.12.0); no glass or grey of your own.

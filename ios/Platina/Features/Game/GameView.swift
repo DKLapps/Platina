@@ -183,7 +183,7 @@ struct GameView: View {
                 Button {
                     isShowingChat = true
                 } label: {
-                    Label(String(localized: "game.askPlati"), systemImage: "bubble.left.and.text.bubble.right")
+                    Label(String(localized: "game.askPlati"), symbol: "bubble.left.and.text.bubble.right")
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -201,10 +201,10 @@ struct GameView: View {
                     Button {
                         isShowingShare = true
                     } label: {
-                        Label(String(localized: "game.share"), systemImage: "square.and.arrow.up")
+                        Label(String(localized: "game.share"), symbol: "square.and.arrow.up")
                     }
                 } label: {
-                    Label(String(localized: "game.more"), systemImage: "ellipsis")
+                    Label(String(localized: "game.more"), symbol: "ellipsis")
                 }
             }
         }
@@ -479,7 +479,7 @@ private struct GameHeader: View {
                     Button {
                         onPlan(option)
                     } label: {
-                        Label(option.title, systemImage: option.systemImage)
+                        Label(option.title, symbol: option.systemImage)
                     }
                 }
             } label: {

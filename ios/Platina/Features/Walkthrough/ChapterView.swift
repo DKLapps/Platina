@@ -62,7 +62,7 @@ struct ChapterView: View {
                 Button {
                     isShowingChat = true
                 } label: {
-                    Label(String(localized: "game.askPlati"), systemImage: "bubble.left.and.text.bubble.right")
+                    Label(String(localized: "game.askPlati"), symbol: "bubble.left.and.text.bubble.right")
                 }
             }
         }
@@ -126,11 +126,12 @@ struct ChapterView: View {
     private func warnings(_ chapter: Walkthrough.Chapter) -> some View {
         if chapter.hasWarnings {
             let trophies = games.first?.trophies ?? []
-            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            // Air between the trophies (2026-12-10): a trophy with its note is one block.
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 StatusBanner(String(localized: "walkthrough.chapter.warning"), status: .warning, systemImage: "exclamationmark.triangle.fill")
                 ForEach(Array(chapter.missable.enumerated()), id: \.offset) { _, missable in
                     let trophy = missable.trophyId.flatMap { id in trophies.first { $0.trophyId == id } }
-                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         if let trophy {
                             Label {
                                 Text(verbatim: trophy.isHidden && !trophy.isEarned && !showsHiddenTrophies ? String(localized: "trophy.hidden.title") : trophy.name)
@@ -194,7 +195,7 @@ struct ChapterView: View {
         let trophies = games.first?.trophies ?? []
         let done = chapter.steps.map { walkthroughs.isStepDone($0, gameId: gameId, chapterId: chapter.chapterId) }
         let doneCount = done.filter { $0 }.count
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             ChecklistSummaryRow(
                 title: String(localized: "walkthrough.steps.progress"),
                 checked: doneCount,

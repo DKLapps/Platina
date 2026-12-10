@@ -318,7 +318,7 @@ struct PlatiView: View {
                     Button {
                         isConfirmingClear = true
                     } label: {
-                        Label(String(localized: "plati.new"), systemImage: "square.and.pencil")
+                        Label(String(localized: "plati.new"), symbol: "square.and.pencil")
                     }
                     .disabled(thread.messages.isEmpty || thread.isResponding)
                 }

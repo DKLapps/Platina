@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import DesignTokens
+import DesignSupport
 import DesignComponents
 import PSNKit
 import PlatinaCore
@@ -103,7 +104,7 @@ struct LibraryView: View {
                         Text("library.sort")
                     }
                 } label: {
-                    Label(String(localized: "library.sort"), systemImage: "arrow.up.arrow.down")
+                    Label(String(localized: "library.sort"), symbol: "arrow.up.arrow.down")
                 }
             }
         }
