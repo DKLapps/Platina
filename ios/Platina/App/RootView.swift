@@ -1,5 +1,6 @@
 import SwiftUI
 import DesignTokens
+import DesignSupport
 import DesignComponents
 
 struct RootView: View {
@@ -44,10 +45,10 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var app = app
         TabView(selection: $selection) {
-            Tab(String(localized: "tab.path"), systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill", value: AppTab.path) {
+            Tab(String(localized: "tab.path"), symbol: "point.topleft.down.to.point.bottomright.curvepath.fill", value: AppTab.path) {
                 PathView()
             }
-            Tab(String(localized: "tab.games"), systemImage: "square.stack.fill", value: AppTab.games) {
+            Tab(String(localized: "tab.games"), symbol: "square.stack.fill", value: AppTab.games) {
                 LibraryView()
             }
             Tab(value: AppTab.plati) {
@@ -55,7 +56,7 @@ struct MainTabView: View {
             } label: {
                 CreatureTabLabel(title: String(localized: "tab.plati"))
             }
-            Tab(String(localized: "tab.profile"), systemImage: "person.crop.circle.fill", value: AppTab.profile) {
+            Tab(String(localized: "tab.profile"), symbol: "person.crop.circle.fill", value: AppTab.profile) {
                 ProfileView()
             }
         }
