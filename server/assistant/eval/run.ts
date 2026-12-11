@@ -146,6 +146,10 @@ function summarize(outcomes: Outcome[]): string {
   for (const o of outcomes.filter((x) => !x.pass)) {
     const failed = o.checks.filter((c) => !c.pass).map((c) => `${c.name}${c.detail ? ` (${c.detail})` : ""}`);
     lines.push(`- **${o.model} / ${o.effort} / ${o.case.id}**: ${failed.join("; ")}`);
+    // The reply's start, so a failure reads from the job's log without the transcripts.
+    const reply = o.record.reply.replace(/\s+/g, " ").trim().slice(0, 600);
+    lines.push(`  > ${reply || "(no text)"}${o.record.reply.length > 600 ? " …" : ""}`);
+    lines.push(`  > tools: ${o.record.calls.map((c) => c.name).join(", ") || "none"}; searches: ${o.record.searches.length}${o.record.error ? `; error: ${o.record.error}` : ""}`);
   }
   return lines.join("\n");
 }

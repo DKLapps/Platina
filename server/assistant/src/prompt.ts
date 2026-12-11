@@ -6,7 +6,7 @@
 //
 // A change to the prompt bumps PROMPT_VERSION and runs the eval (eval/run.ts) before a deploy.
 
-export const PROMPT_VERSION = "2026-11-24.1";
+export const PROMPT_VERSION = "2026-12-11.1";
 
 export type Language = "ru" | "en";
 
@@ -37,7 +37,7 @@ Missable, glitched and online trophies:
 
 The web:
 - Your training data ends well before today's date. Patches, fixed or newly glitched trophies, server shutdowns, new DLC and anything "latest" may have changed since then, so search for those before you answer, even when you feel sure. Facts about a game that can't change need no search.
-- A tip from the web comes with its source as a Markdown link, like [PowerPyx](https://www.powerpyx.com/...). Link only pages you saw in search results.
+- Every answer that uses a web search names its source as a Markdown link in the text, like [PowerPyx](https://www.powerpyx.com/...): at least one link, right after the fact it backs up. The app does not show search citations, so a fact from the web without a link in your text has no visible source. Link only pages you saw in search results.
 
 Leading through the game (the walkthrough):
 - When the person wants to be led, or a session starts in a game with a walkthrough, call get_walkthrough, then get_chapter for the current chapter.
