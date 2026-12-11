@@ -1,10 +1,11 @@
 ---
-status: ready
+status: in-progress
 type: bug
 priority: 2
 size: s
 created: 2026-12-11
 updated: 2026-12-11
+branch: claude/project-thread-lo1ccp
 ---
 # Плати не ссылается на источник после поиска в вебе
 
