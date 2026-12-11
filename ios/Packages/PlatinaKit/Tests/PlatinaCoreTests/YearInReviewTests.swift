@@ -66,7 +66,7 @@ struct YearInReviewTests {
         #expect(review.newGameHours == 25 * 3600)
         // Dredge has more time, but no trophy this year.
         #expect(review.longestGame?.id == "B")
-        #expect(review.longestGame?.playTime == 90 * 3600)
+        #expect(review.longestGame?.playTime == TimeInterval(90 * 3600))
     }
 
     @Test("A past year is over; an empty year is empty")
