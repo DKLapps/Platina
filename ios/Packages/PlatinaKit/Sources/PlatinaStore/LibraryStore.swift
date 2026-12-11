@@ -16,7 +16,7 @@ public final class LibraryStore {
     ]
     public static let userModels: [any PersistentModel.Type] = [
         GamePlanRecord.self, PlaySessionRecord.self, NoteRecord.self, ConversationRecord.self,
-        WalkthroughProgressRecord.self,
+        WalkthroughProgressRecord.self, WishlistRecord.self,
     ]
 
     public let container: ModelContainer
@@ -587,6 +587,60 @@ public final class LibraryStore {
             context.insert(NoteRecord(gameId: gameId, trophyId: trophyId, text: trimmed, updatedAt: date))
         }
         try context.save()
+    }
+
+    // MARK: Want the platinum
+
+    public func wish(_ conceptId: String) throws -> WishlistRecord? {
+        var descriptor = FetchDescriptor<WishlistRecord>(predicate: #Predicate { $0.conceptId == conceptId })
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
+    /// Puts a store game on the list, with the platinum's numbers when they are known already.
+    public func addWish(_ game: CatalogGame, lookup: CatalogLookup?, at date: Date = Date()) throws {
+        if let existing = try wish(game.id) {
+            if let lookup { apply(lookup, to: existing, at: date) }
+            try context.save()
+            return
+        }
+        let record = WishlistRecord(conceptId: game.id, name: game.name, gameData: (try? JSONEncoder().encode(game)) ?? Data(), addedAt: date)
+        if let lookup { apply(lookup, to: record, at: date) }
+        context.insert(record)
+        try context.save()
+    }
+
+    /// The platinum's numbers of a game on the list, as its card read them again.
+    public func updateWish(_ conceptId: String, lookup: CatalogLookup, at date: Date = Date()) throws {
+        guard let record = try wish(conceptId) else { return }
+        let estimate = PlatinumEstimate(
+            difficulty: lookup.summary?.difficulty, hoursMin: lookup.summary?.hoursMin,
+            hoursMax: lookup.summary?.hoursMax, averageHours: lookup.averagePlatinumHours
+        )
+        // Nothing new: no write, no iCloud upload.
+        guard record.npCommunicationId != lookup.npCommunicationId || record.estimate != estimate
+            || record.platinumPercent != lookup.platinumPercent else { return }
+        apply(lookup, to: record, at: date)
+        try context.save()
+    }
+
+    /// Takes games off the list (every copy of each, should iCloud have brought two).
+    public func removeWishes(_ conceptIds: Set<String>) throws {
+        guard !conceptIds.isEmpty else { return }
+        for record in try context.fetch(FetchDescriptor<WishlistRecord>()) where conceptIds.contains(record.conceptId) {
+            context.delete(record)
+        }
+        try context.save()
+    }
+
+    private func apply(_ lookup: CatalogLookup, to record: WishlistRecord, at date: Date) {
+        record.npCommunicationId = lookup.npCommunicationId
+        record.difficulty = lookup.summary?.difficulty
+        record.hoursMin = lookup.summary?.hoursMin
+        record.hoursMax = lookup.summary?.hoursMax
+        record.averageHours = lookup.averagePlatinumHours
+        record.platinumPercent = lookup.platinumPercent
+        record.updatedAt = date
     }
 
     // MARK: Statistics

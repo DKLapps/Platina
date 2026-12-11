@@ -555,6 +555,46 @@ public final class WalkthroughProgressRecord {
     }
 }
 
+/// A store game on the person's "Want the platinum" list (docs/domains/screens.md §3.2): the game
+/// as the store gave it (JSON of `CatalogGame`, to open its card again) and what Stratege said the
+/// platinum takes, kept for the list's order. One per store concept.
+@Model
+public final class WishlistRecord {
+    /// The store's concept id (`CatalogGame.id`).
+    public var conceptId: String = ""
+    public var name: String = ""
+    /// `CatalogGame` as JSON.
+    public var gameData: Data = Data()
+    /// The trophy list, once Stratege found it ("" before): the person's own game when they
+    /// start playing it.
+    public var npCommunicationId: String = ""
+    public var difficulty: Double?
+    public var hoursMin: Double?
+    public var hoursMax: Double?
+    public var averageHours: Double?
+    public var platinumPercent: Double?
+    public var addedAt: Date = Date.distantPast
+    public var updatedAt: Date = Date.distantPast
+
+    public init(conceptId: String, name: String, gameData: Data, addedAt: Date) {
+        self.conceptId = conceptId
+        self.name = name
+        self.gameData = gameData
+        self.addedAt = addedAt
+        updatedAt = addedAt
+    }
+
+    public var game: CatalogGame? { try? JSONDecoder().decode(CatalogGame.self, from: gameData) }
+
+    public var estimate: PlatinumEstimate {
+        PlatinumEstimate(difficulty: difficulty, hoursMin: hoursMin, hoursMax: hoursMax, averageHours: averageHours)
+    }
+
+    public var item: WishlistItem {
+        WishlistItem(id: conceptId, name: name, addedAt: addedAt, estimate: estimate)
+    }
+}
+
 /// The person's note on a game or one of its trophies (`trophyId` -1 for the game).
 @Model
 public final class NoteRecord {

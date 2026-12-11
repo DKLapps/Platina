@@ -98,6 +98,30 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    RECORD TYPE CD_WishlistRecord (
+        CD_addedAt           TIMESTAMP QUERYABLE SORTABLE,
+        CD_averageHours      DOUBLE QUERYABLE SORTABLE,
+        CD_conceptId         STRING QUERYABLE SEARCHABLE SORTABLE,
+        CD_difficulty        DOUBLE QUERYABLE SORTABLE,
+        CD_entityName        STRING QUERYABLE SEARCHABLE SORTABLE,
+        CD_gameData          BYTES QUERYABLE SORTABLE,
+        CD_hoursMax          DOUBLE QUERYABLE SORTABLE,
+        CD_hoursMin          DOUBLE QUERYABLE SORTABLE,
+        CD_name              STRING QUERYABLE SEARCHABLE SORTABLE,
+        CD_npCommunicationId STRING QUERYABLE SEARCHABLE SORTABLE,
+        CD_platinumPercent   DOUBLE QUERYABLE SORTABLE,
+        CD_updatedAt         TIMESTAMP QUERYABLE SORTABLE,
+        "___createTime"      TIMESTAMP,
+        "___createdBy"       REFERENCE,
+        "___etag"            STRING,
+        "___modTime"         TIMESTAMP,
+        "___modifiedBy"      REFERENCE,
+        "___recordID"        REFERENCE,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
     RECORD TYPE Users (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import DesignTokens
 import DesignSupport
 import DesignComponents
@@ -7,14 +8,18 @@ import PlatinaAssistant
 import PlatinaStore
 
 /// A store game the person has not played (docs/domains/screens.md §3.2): what helps decide
-/// whether to play it. Its art and consoles, the platinum's numbers from Stratege (difficulty,
-/// hours, how many players got it), Plati's guide on a tap, and every trophy with its rarity.
-/// A game the person turns out to have opens as their own.
+/// whether to play it. Its art and consoles, "Want the platinum" (the person's list of games to
+/// play), the platinum's numbers from Stratege (difficulty, hours, how many players got it),
+/// Plati's guide on a tap, and every trophy with its rarity. A game the person turns out to have
+/// opens as their own.
 struct CatalogGameView: View {
     let game: CatalogGame
 
     @Environment(AppModel.self) private var app
     @State private var revealedHidden: Set<Int> = []
+    @Query private var wishes: [WishlistRecord]
+
+    private var isWished: Bool { wishes.contains { $0.conceptId == game.id } }
 
     var body: some View {
         Group {
@@ -41,6 +46,24 @@ struct CatalogGameView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .task(id: game.id) { await app.catalog.load(game) }
+        // A game on the list keeps the platinum's numbers its card read last.
+        .onChange(of: app.catalog.detailState(for: game), initial: true) { _, state in
+            guard isWished, case .loaded(let details) = state, let lookup = details.lookup else { return }
+            try? app.store.updateWish(game.id, lookup: lookup)
+        }
+    }
+
+    /// Puts the game on "Want the platinum" or takes it off.
+    private func toggleWish() {
+        if isWished {
+            try? app.store.removeWishes([game.id])
+            AccessibilityAnnouncer.announce(String(localized: "wishlist.removed"))
+        } else {
+            var lookup: CatalogLookup?
+            if case .loaded(let details) = app.catalog.detailState(for: game) { lookup = details.lookup }
+            try? app.store.addWish(game, lookup: lookup)
+            AccessibilityAnnouncer.announce(String(localized: "wishlist.added"))
+        }
     }
 
     /// The art's own room under the bars.
@@ -69,6 +92,15 @@ struct CatalogGameView: View {
             Text(verbatim: game.platforms.joined(separator: " · "))
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
+            DSButton(
+                String(localized: isWished ? "wishlist.button.on" : "wishlist.button.off"),
+                systemImage: isWished ? "star.fill" : "star",
+                appearance: isWished ? .secondary : .primary,
+                size: .small
+            ) {
+                toggleWish()
+            }
+            .padding(.top, AppSpacing.xs)
         }
         .frame(maxWidth: .infinity, minHeight: Self.artRoom, alignment: .bottom)
         .screenPadding()
