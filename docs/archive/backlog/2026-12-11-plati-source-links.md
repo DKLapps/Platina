@@ -6,6 +6,7 @@ size: s
 created: 2026-12-11
 updated: 2026-12-11
 branch: claude/project-thread-lo1ccp
+pr: 38
 ---
 # Плати не ссылается на источник после поиска в вебе
 
