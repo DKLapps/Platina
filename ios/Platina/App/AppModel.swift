@@ -94,7 +94,9 @@ final class AppModel {
             BackgroundRefresh.notify(trophies)
         }
         sync.onSynced = { [weak self] in
-            self?.writeWidgets()
+            guard let self else { return }
+            writeWidgets()
+            SpotlightIndex.update(store: store)
         }
         sessions.onChange = { [weak self] session in
             self?.updateLiveActivity(session)
@@ -344,6 +346,7 @@ final class AppModel {
         await alerts.turnOff()
         try? await client.signOut()
         try? store.eraseCache()
+        SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()
         phase = .signedOut

@@ -42,7 +42,8 @@ ios/
 ├── Platina/                    приложение
 │   ├── App/                    точка входа, AppModel (сессия PSN, синхронизация, сессии, Плати),
 │   │                           RootView и вкладки, фоновое обновление, Siri (StepShortcuts,
-│   │                           фразы — AppShortcuts.xcstrings)
+│   │                           фразы — AppShortcuts.xcstrings), Spotlight (`SpotlightIndex`:
+│   │                           игры и трофеи в поиске iPhone, переход в игру или трофей)
 │   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
 │   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
 │   │                           Trophy, Session, Plati, Profile, Settings (шестерёнка в профиле:
