@@ -23,9 +23,11 @@ final class TrophyAlerts {
         case paused
     }
 
-    /// A game a notification asked to open.
+    /// A game a notification or a search result asked to open, and its trophy (a result of
+    /// the iPhone's search, `SpotlightIndex`).
     struct OpenRequest: Equatable {
         let gameId: String
+        var trophyKey: String?
         let id = UUID()
         let at = Date()
 
@@ -141,9 +143,9 @@ final class TrophyAlerts {
     }
 
     /// A tap on a notification (the server's or the background refresh's): its game.
-    func open(gameId: String?) {
+    func open(gameId: String?, trophyKey: String? = nil) {
         guard let gameId, !gameId.isEmpty else { return }
-        openRequest = OpenRequest(gameId: gameId)
+        openRequest = OpenRequest(gameId: gameId, trophyKey: trophyKey)
     }
 
     private func requestDeviceToken() async -> String? {

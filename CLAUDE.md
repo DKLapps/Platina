@@ -42,7 +42,8 @@ ios/
 ├── Platina/                    приложение
 │   ├── App/                    точка входа, AppModel (сессия PSN, синхронизация, сессии, Плати),
 │   │                           RootView и вкладки, фоновое обновление, Siri (StepShortcuts,
-│   │                           фразы — AppShortcuts.xcstrings)
+│   │                           фразы — AppShortcuts.xcstrings), Spotlight (`SpotlightIndex`:
+│   │                           игры и трофеи в поиске iPhone, переход в игру или трофей)
 │   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
 │   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
 │   │                           Trophy, Session, Plati, Profile, Settings (шестерёнка в профиле:
@@ -141,7 +142,7 @@ PlatinaStore — на симуляторе в CI.
   группы, профиль, связи «игра → список трофеев», гайды, планы и главы прохождений) — его можно
   пересобрать синхронизацией, и версия, которая не может его открыть, создаёт его заново;
   **данные человека** (`GamePlanRecord`, сессии, заметки, разговоры с Плати,
-  `WalkthroughProgressRecord`) — никогда не удаляются, готовы к iCloud: у всех полей значения по
+  `WalkthroughProgressRecord`, «Хочу платину» `WishlistRecord`) — никогда не удаляются, готовы к iCloud: у всех полей значения по
   умолчанию, нет `.unique`, на игры ссылаются по id. Новая модель данных человека — новый тип
   записи CloudKit: схему из Development нужно снова выкатить в продакшен (docs/testflight.md).
 - Экраны читают через `@Query`; пишет только `LibraryStore` (главный контекст).

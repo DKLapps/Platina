@@ -469,7 +469,7 @@ public struct PlayedGame: Decodable, Sendable, Hashable, Identifiable {
 }
 
 /// A picture of a game from the PlayStation Store (a concept's media), by its type.
-public struct PSNGameArt: Decodable, Sendable, Hashable {
+public struct PSNGameArt: Codable, Sendable, Hashable {
     public init(url: String?, type: String?) {
         self.url = url
         self.type = type
