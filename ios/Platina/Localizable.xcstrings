@@ -6523,6 +6523,40 @@
         }
       }
     },
+    "profile.platinums.estimate %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld-%2$lld h"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld-%2$lld ч"
+          }
+        }
+      }
+    },
+    "profile.platinums.faster %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, faster than the guide (%2$@)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, быстрее гайда (%2$@)"
+          }
+        }
+      }
+    },
     "profile.platinums.header": {
       "extractionState": "manual",
       "localizations": {
@@ -6536,6 +6570,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Полка платин"
+          }
+        }
+      }
+    },
+    "profile.platinums.onPace %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, as the guide says (%2$@)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, как в гайде (%2$@)"
+          }
+        }
+      }
+    },
+    "profile.platinums.slower %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, slower than the guide (%2$@)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, дольше гайда (%2$@)"
           }
         }
       }

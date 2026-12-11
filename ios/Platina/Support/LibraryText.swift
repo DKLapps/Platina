@@ -66,6 +66,22 @@ enum PlayTimeText {
     }
 }
 
+enum PlatinumPaceText {
+    /// "38 h, faster than the guide (40-50 h)"; "38 h" without a guide.
+    static func line(_ pace: PlatinumPace) -> String {
+        let time = PlayTimeText.counter(pace.playTime)
+        guard let estimate = pace.estimate, let verdict = pace.verdict else { return time }
+        let guide = estimate.isSingle
+            ? String(localized: "game.stat.hours \(estimate.low)")
+            : String(localized: "profile.platinums.estimate \(estimate.low) \(estimate.high)")
+        return switch verdict {
+        case .faster: String(localized: "profile.platinums.faster \(time) \(guide)")
+        case .onPace: String(localized: "profile.platinums.onPace \(time) \(guide)")
+        case .slower: String(localized: "profile.platinums.slower \(time) \(guide)")
+        }
+    }
+}
+
 enum LastPlayedText {
     /// When a game was last played, on its counter: "Today", "Yesterday", "27 June", "2024".
     static func counter(_ date: Date) -> String {
