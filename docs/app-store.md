@@ -64,44 +64,68 @@
 Аккаунт PSN для ревью и контакт владелец вписал в App Review Information сам (2026-12-10):
 отдельный аккаунт с играми PS5 и PS4. Его данные в репозиторий не попадают.
 
-## 5. Письма источникам гайдов (черновики, ещё не отправлены)
+## 5. Письма источникам гайдов (готовы, ещё не отправлены)
 
-Цель: разрешение показывать картинки со ссылкой на страницу (и пересказывать шаги своими
-словами — это и так можно, но лучше знать, что они не против). Кто откажет — убираем сайт из
-`IMAGE_SOURCES` (wrangler.toml, деплой сервера), картинки этого сайта пропадут без релиза.
+Цель: разрешение показывать картинки со ссылкой на страницу и опираться на подсказки
+(пересказ своими словами со ссылкой можно и так, но лучше знать, что сайты не против). Кто
+откажет, того убираем из `IMAGE_SOURCES` (wrangler.toml, деплой сервера): картинки этого сайта
+пропадут без релиза. Отправляет владелец со своей почты (адрес поддержки со страницы
+support.html), подпись: Daulet Kydrali.
 
-### PowerPyx / PSNProfiles (английский)
+| Сайт | Куда писать | Язык |
+|---|---|---|
+| PowerPyx | mail@powerpyx.com (страница powerpyx.com/contact просит писать по-английски) | en |
+| PSNProfiles | contact@psnprofiles.com (ссылка Contact Us внизу сайта) | en |
+| PlayStationTrophies | feedback@playstationtrophies.org (из их Terms of Service) | en |
+| Stratege | почты на сайте нет: личное сообщение пользователю Stratege (stratege.ru/users/stratege, Константин Шаврук, руководит сайтом) или сообщение группе vk.ru/strategeru | ru |
 
-> Subject: Platina — showing your guide images with a link back
->
-> Hi! I'm building Platina, an iPhone app for PlayStation trophy hunters. Its assistant leads
-> players through a game chapter by chapter, and it relies on your guides: each step is retold in
-> our own words with a link to your page, never copied.
->
-> Where a picture of the spot helps (a collectible behind a crate, a turn that's easy to miss),
-> the app would show your image the way a browser does: loaded from your site, not stored by us,
-> with "[site name]" under it and a tap that opens your guide page. Would that be OK with you?
-> If you'd rather we didn't show images, we'll switch them off for your site at once — the steps
-> and the link stay.
->
-> Thanks for the guides — they're why so many of us get our platinums.
-> <owner's name>, Platina
+### PowerPyx, PSNProfiles, PlayStationTrophies (английский)
 
-### Stratege.ru (русский)
+Вместо `[Site]` подставить PowerPyx, PSNProfiles или PlayStationTrophies.
 
-> Тема: Platina — картинки из ваших гайдов со ссылкой на Stratege
+> Subject: Platina: showing your guide images with a link back to [Site]
 >
-> Здравствуйте! Я делаю Platina — приложение для охотников за трофеями PlayStation на iPhone.
-> Ассистент приложения ведёт по игре главами и опирается на гайды и подсказки Stratege: шаги
-> пересказываем своими словами, со ссылкой на вашу страницу, без копирования.
+> Hi!
 >
-> Там, где помогает картинка места, приложение показывало бы картинку из вашего гайда так, как
-> это делает браузер: загружая с вашего сайта (мы её не храним), с подписью «Stratege» и
-> переходом на страницу гайда по нажатию. Вы не против? Если против — сразу выключим картинки
-> Stratege, шаги и ссылки останутся.
+> I'm Daulet, the developer of Platina, an iPhone app for PlayStation trophy hunters
+> (https://dklapps.github.io/Platina/). Its assistant guides players through a game chapter by
+> chapter, and it relies on guides like yours: every step is retold in our own words with a link
+> to your page. We never copy your text.
 >
-> Спасибо за сообщество и подсказки!
-> <имя владельца>, Platina
+> Where a picture of the spot helps (a collectible behind a crate, an easy-to-miss turn), the app
+> shows the image from your guide the way a browser would: it loads from your site and is not
+> stored by us, it's captioned "[Site]", and a tap opens your guide page.
+>
+> Is that OK with you? If you'd rather we didn't show your images, just reply and we'll switch
+> them off for your site the same day. The steps and the links back to you stay.
+>
+> Thank you for the guides. They're why so many of us get our platinums.
+>
+> Daulet Kydrali
+> Platina
+
+### Stratege (русский)
+
+> Тема: Platina: картинки из гайдов Stratege со ссылкой на ваш сайт
+>
+> Здравствуйте!
+>
+> Меня зовут Даулет, я делаю Platina, приложение для охотников за трофеями PlayStation на iPhone
+> (https://dklapps.github.io/Platina/). Ассистент приложения ведёт по игре главами и опирается на
+> гайды и подсказки Stratege: шаги пересказываем своими словами, со ссылкой на вашу страницу.
+> Ваши тексты мы не копируем.
+>
+> Там, где помогает картинка места, приложение показывает картинку из вашего гайда так, как это
+> делает браузер: она грузится с вашего сайта (мы её не храним), подписана «Stratege», а по
+> нажатию открывается страница гайда.
+>
+> Вы не против? Если против, просто ответьте, и мы в тот же день выключим картинки Stratege.
+> Шаги и ссылки на вас останутся.
+>
+> Спасибо за сайт и сообщество!
+>
+> Даулет
+> Platina
 
 ## 6. Тексты страницы в App Store
 
@@ -132,7 +156,7 @@
 - [x] Скриншоты iPhone 6.9" и iPad 13" (раздел 8).
 - [x] Название, подзаголовок, описание, ключевые слова, категории (Справочники и Развлечения),
       возраст, права на чужой контент, цена, страны, copyright (разделы 6 и 9).
-- [ ] Письма источникам (раздел 5); ответы — в `IMAGE_SOURCES`.
+- [ ] Письма источникам отправлены (раздел 5, тексты и адреса готовы); ответы — в `IMAGE_SOURCES`.
 - [ ] Eval Плати: в ответах нет чужих текстов целиком (`ANTHROPIC_EVAL_API_KEY`); пока проверено
       вручную, выборочно.
 
