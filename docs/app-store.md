@@ -1,7 +1,7 @@
 # Platina в App Store
 
 Как устроена страница в App Store Connect: данные и App Privacy, политика, заметки для ревью,
-письма источникам, тексты, скриншоты, воркфлоу. Порядок выпуска — [release.md](release.md).
+источники гайдов, тексты, скриншоты, воркфлоу. Порядок выпуска — [release.md](release.md).
 Юридически значимые тексты владелец читает сам перед публикацией.
 
 ## 1. Что приложение делает с данными (основа для политики и App Privacy)
@@ -64,68 +64,12 @@
 Аккаунт PSN для ревью и контакт владелец вписал в App Review Information сам (2026-12-10):
 отдельный аккаунт с играми PS5 и PS4. Его данные в репозиторий не попадают.
 
-## 5. Письма источникам гайдов (готовы, ещё не отправлены)
+## 5. Источники гайдов
 
-Цель: разрешение показывать картинки со ссылкой на страницу и опираться на подсказки
-(пересказ своими словами со ссылкой можно и так, но лучше знать, что сайты не против). Кто
-откажет, того убираем из `IMAGE_SOURCES` (wrangler.toml, деплой сервера): картинки этого сайта
-пропадут без релиза. Отправляет владелец со своей почты (адрес поддержки со страницы
-support.html), подпись: Daulet Kydrali.
-
-| Сайт | Куда писать | Язык |
-|---|---|---|
-| PowerPyx | mail@powerpyx.com (страница powerpyx.com/contact просит писать по-английски) | en |
-| PSNProfiles | contact@psnprofiles.com (ссылка Contact Us внизу сайта) | en |
-| PlayStationTrophies | feedback@playstationtrophies.org (из их Terms of Service) | en |
-| Stratege | почты на сайте нет: личное сообщение пользователю Stratege (stratege.ru/users/stratege, Константин Шаврук, руководит сайтом) или сообщение группе vk.ru/strategeru | ru |
-
-### PowerPyx, PSNProfiles, PlayStationTrophies (английский)
-
-Вместо `[Site]` подставить PowerPyx, PSNProfiles или PlayStationTrophies.
-
-> Subject: Platina: showing your guide images with a link back to [Site]
->
-> Hi!
->
-> I'm Daulet, the developer of Platina, an iPhone app for PlayStation trophy hunters
-> (https://dklapps.github.io/Platina/). Its assistant guides players through a game chapter by
-> chapter, and it relies on guides like yours: every step is retold in our own words with a link
-> to your page. We never copy your text.
->
-> Where a picture of the spot helps (a collectible behind a crate, an easy-to-miss turn), the app
-> shows the image from your guide the way a browser would: it loads from your site and is not
-> stored by us, it's captioned "[Site]", and a tap opens your guide page.
->
-> Is that OK with you? If you'd rather we didn't show your images, just reply and we'll switch
-> them off for your site the same day. The steps and the links back to you stay.
->
-> Thank you for the guides. They're why so many of us get our platinums.
->
-> Daulet Kydrali
-> Platina
-
-### Stratege (русский)
-
-> Тема: Platina: картинки из гайдов Stratege со ссылкой на ваш сайт
->
-> Здравствуйте!
->
-> Меня зовут Даулет, я делаю Platina, приложение для охотников за трофеями PlayStation на iPhone
-> (https://dklapps.github.io/Platina/). Ассистент приложения ведёт по игре главами и опирается на
-> гайды и подсказки Stratege: шаги пересказываем своими словами, со ссылкой на вашу страницу.
-> Ваши тексты мы не копируем.
->
-> Там, где помогает картинка места, приложение показывает картинку из вашего гайда так, как это
-> делает браузер: она грузится с вашего сайта (мы её не храним), подписана «Stratege», а по
-> нажатию открывается страница гайда.
->
-> Вы не против? Если против, просто ответьте, и мы в тот же день выключим картинки Stratege.
-> Шаги и ссылки на вас останутся.
->
-> Спасибо за сайт и сообщество!
->
-> Даулет
-> Platina
+Картинки из гайдов показываются превью со ссылкой: грузятся с сайта источника, мы их не храним,
+подпись с названием сайта, по нажатию открывается страница гайда. Писем сайтам не пишем. Если
+сайт попросит убрать картинки, его убирают из `IMAGE_SOURCES` (wrangler.toml, деплой сервера):
+картинки пропадут без релиза, шаги и ссылки останутся.
 
 ## 6. Тексты страницы в App Store
 
@@ -156,7 +100,6 @@ support.html), подпись: Daulet Kydrali.
 - [x] Скриншоты iPhone 6.9" и iPad 13" (раздел 8).
 - [x] Название, подзаголовок, описание, ключевые слова, категории (Справочники и Развлечения),
       возраст, права на чужой контент, цена, страны, copyright (разделы 6 и 9).
-- [ ] Письма источникам отправлены (раздел 5, тексты и адреса готовы); ответы — в `IMAGE_SOURCES`.
 - [ ] Eval Плати: в ответах нет чужих текстов целиком (`ANTHROPIC_EVAL_API_KEY`); пока проверено
       вручную, выборочно.
 
