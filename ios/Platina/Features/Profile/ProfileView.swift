@@ -8,7 +8,7 @@ import PlatinaCore
 import PlatinaStore
 
 /// The person and their numbers (docs/domains/screens.md §3.7): level, platinums, months, activity, the
-/// platinum shelf, the rarest trophies. Friends are behind the people button; the account and the
+/// platinum shelf with each platinum's hours against its guide, the rarest trophies. Friends are behind the people button; the account and the
 /// rest are in Settings (the gear).
 struct ProfileView: View {
     @Environment(AppModel.self) private var app
@@ -157,12 +157,29 @@ struct ProfileView: View {
                     style: .compact
                 )
             } else {
+                let playTimes = Dictionary(games.map { ($0.id, $0.playSeconds) }, uniquingKeysWith: { first, _ in first })
                 CardList(stats.platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
-                    EarnedTrophyRow(trophy: trophy, title: trophy.gameName, detail: trophy.earnedAt.formatted(date: .long, time: .omitted))
+                    EarnedTrophyRow(
+                        trophy: trophy,
+                        title: trophy.gameName,
+                        detail: trophy.earnedAt.formatted(date: .long, time: .omitted),
+                        note: pace(of: trophy.gameId, playTime: playTimes[trophy.gameId] ?? nil).map(PlatinumPaceText.line)
+                    )
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A platinum's hours against its guide: the stored guide's range, else Stratege's average.
+    private func pace(of gameId: String, playTime: Double?) -> PlatinumPace? {
+        let guide = app.assistant.guides.guide(for: gameId)
+        return PlatinumPace.make(
+            playTime: playTime,
+            guideMin: guide?.summary.hoursMin,
+            guideMax: guide?.summary.hoursMax,
+            averageHours: guide?.stratege?.averagePlatinumHours
+        )
     }
 
     @ViewBuilder
@@ -211,11 +228,12 @@ private struct ProfileHeader: View {
     }
 }
 
-/// An earned trophy in a list: its icon, a title and a line under it.
+/// An earned trophy in a list: its icon, a title and a line under it (two with a note).
 private struct EarnedTrophyRow: View {
     let trophy: EarnedTrophy
     let title: String
     let detail: String
+    var note: String?
 
     var body: some View {
         ThumbnailRow(title: title) {
@@ -223,6 +241,10 @@ private struct EarnedTrophyRow: View {
         } details: {
             Text(verbatim: detail)
                 .lineLimit(2)
+            if let note {
+                Text(verbatim: note)
+                    .lineLimit(2)
+            }
         }
         .padding(.vertical, AppSpacing.md)
         .rowDividerInset(64 + AppSpacing.md)
