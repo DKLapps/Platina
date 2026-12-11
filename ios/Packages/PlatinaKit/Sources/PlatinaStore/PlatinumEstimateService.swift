@@ -32,9 +32,13 @@ public final class PlatinumEstimateService {
     }
 
     public convenience init(store: LibraryStore, client: CatalogLookupClient?) {
-        self.init(store: store, lookup: client.map { client in
-            { name, platform, listId in try await client.lookup(name: name, platform: platform, listId: listId) }
-        })
+        var lookup: Lookup?
+        if let client {
+            lookup = { @Sendable (name: String, platform: String, listId: String) async throws -> CatalogLookup? in
+                try await client.lookup(name: name, platform: platform, listId: listId)
+            }
+        }
+        self.init(store: store, lookup: lookup)
     }
 
     /// The games to ask now: a platinum not earned yet, never asked or asked long enough ago;
