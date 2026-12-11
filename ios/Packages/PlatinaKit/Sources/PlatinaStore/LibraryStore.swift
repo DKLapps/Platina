@@ -13,6 +13,7 @@ public final class LibraryStore {
     public static let cacheModels: [any PersistentModel.Type] = [
         GameRecord.self, TrophyRecord.self, TrophyGroupRecord.self, ProfileRecord.self, TitleLinkRecord.self,
         GuideRecord.self, WalkthroughRecord.self, ChapterRecord.self, FriendRecord.self, FriendTitleRecord.self,
+        PlatinumEstimateRecord.self,
     ]
     public static let userModels: [any PersistentModel.Type] = [
         GamePlanRecord.self, PlaySessionRecord.self, NoteRecord.self, ConversationRecord.self,
@@ -110,6 +111,28 @@ public final class LibraryStore {
             try context.fetch(FetchDescriptor<TitleLinkRecord>()).map { ($0.titleId, $0.listIds) },
             uniquingKeysWith: { first, _ in first }
         )
+    }
+
+    /// Stratege's estimates by game, misses included.
+    public func estimateRecords() throws -> [String: PlatinumEstimateRecord] {
+        Dictionary(
+            try context.fetch(FetchDescriptor<PlatinumEstimateRecord>()).map { ($0.gameId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
+    /// The estimates there are, by game: what the library's order and Plati read.
+    public func estimates() throws -> [String: PlatinumEstimate] {
+        try estimateRecords().compactMapValues(\.estimate)
+    }
+
+    public func saveEstimate(gameId: String, found: Bool, estimate: PlatinumEstimate?, url: String?, at date: Date = .now) throws {
+        let id = gameId
+        if let existing = try context.fetch(FetchDescriptor<PlatinumEstimateRecord>(predicate: #Predicate { $0.gameId == id })).first {
+            context.delete(existing)
+        }
+        context.insert(PlatinumEstimateRecord(gameId: gameId, found: found, estimate: estimate, urlString: url, checkedAt: date))
+        try context.save()
     }
 
     public func plans() throws -> [String: GamePlanStatus] {
@@ -274,6 +297,7 @@ public final class LibraryStore {
         for chapter in try context.fetch(FetchDescriptor<ChapterRecord>()) { context.delete(chapter) }
         for friend in try context.fetch(FetchDescriptor<FriendRecord>()) { context.delete(friend) }
         for title in try context.fetch(FetchDescriptor<FriendTitleRecord>()) { context.delete(title) }
+        for estimate in try context.fetch(FetchDescriptor<PlatinumEstimateRecord>()) { context.delete(estimate) }
         try context.save()
     }
 

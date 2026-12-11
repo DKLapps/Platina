@@ -1,6 +1,6 @@
 import { STRATEGE_MISS_TTL, STRATEGE_TTL, strategeKey } from "./guide";
 import type { KVLike } from "./kv";
-import { findStrategeGameByName, type StrategeGame, type StrategePlatform } from "./stratege";
+import { findStrategeGameByName, slugFromUrl, type StrategeGame, type StrategePlatform } from "./stratege";
 
 // A store game nobody in the app has played (docs/assistant.md §10): the phone finds it in
 // PlayStation's catalog, but Sony links a store title to its trophy list only for an account
@@ -9,9 +9,23 @@ import { findStrategeGameByName, type StrategeGame, type StrategePlatform } from
 // players got it, each trophy's PSN rarity. Read without a model; kept in KV.
 //
 //   GET /v1/catalog/stratege?name=Cult%20of%20the%20Lamb&platform=PS5
+//
+// The person's own games ask too, with their list's id (`&id=NPWR28536_00`): the library's
+// "quick platinums" order and Plati's advice on what to finish take the hours and difficulty from
+// here. Then only a page of that list counts, and a page a guide build already read is not
+// fetched again.
 
 const NAME_MAX = 200;
 const lookupKey = (platform: string, name: string) => `catalog2:${platform}:${name.trim().toLowerCase()}`;
+const listKey = (id: string) => `catalog2:id:${id}`;
+const LIST_ID = /^NPWR\d{5}_\d{2}$/;
+
+export interface CatalogQuery {
+  name: string;
+  platform: "PS5" | "PS4";
+  /** The person's own game: its trophy list. */
+  id?: string;
+}
 
 export interface CatalogSummary {
   difficulty: number | null;
@@ -50,12 +64,15 @@ export class CatalogError extends Error {
 }
 
 /** The query's name and platform, or the reason it is refused. */
-export function parseCatalogQuery(params: URLSearchParams): { name: string; platform: "PS5" | "PS4" } {
+export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
   const name = (params.get("name") ?? "").trim();
   if (name.length === 0 || name.length > NAME_MAX || /[\u0000-\u001f]/.test(name)) throw new CatalogError("name");
   const raw = (params.get("platform") ?? "PS5").toUpperCase();
   if (raw !== "PS5" && raw !== "PS4") throw new CatalogError("platform");
-  return { name, platform: raw };
+  const id = params.get("id");
+  if (id === null) return { name, platform: raw };
+  if (!LIST_ID.test(id)) throw new CatalogError("id");
+  return { name, platform: raw, id };
 }
 
 export function catalogGame(page: StrategeGame, platform: StrategePlatform): CatalogGame {
@@ -87,11 +104,8 @@ export function catalogGame(page: StrategeGame, platform: StrategePlatform): Cat
 
 /** The game's answer: from KV, or found on Stratege now and kept (a miss for less long). The
  * parsed page is also kept where a guide build looks for it, so the guide does not fetch it. */
-export async function lookupCatalogGame(
-  query: { name: string; platform: "PS5" | "PS4" },
-  options: { kv: KVLike; fetch: typeof fetch },
-): Promise<CatalogAnswer> {
-  const key = lookupKey(query.platform, query.name);
+export async function lookupCatalogGame(query: CatalogQuery, options: { kv: KVLike; fetch: typeof fetch }): Promise<CatalogAnswer> {
+  const key = query.id ? listKey(query.id) : lookupKey(query.platform, query.name);
   const cached = await options.kv.get(key).catch(() => null);
   if (cached) {
     try {
@@ -100,7 +114,11 @@ export async function lookupCatalogGame(
       // Unreadable: look again.
     }
   }
-  const found = await findStrategeGameByName(query, { fetch: options.fetch });
+  if (query.id) {
+    const read = await guidePage(query.id, options.kv);
+    if (read) return read;
+  }
+  const found = await findStrategeGameByName(query.id ? { ...query, npCommunicationId: query.id } : query, { fetch: options.fetch });
   if (found.unavailable) throw new CatalogError("source_unavailable");
   const answer: CatalogAnswer = found.game && found.platform ? { found: true, game: catalogGame(found.game, found.platform) } : { found: false };
   await options.kv.put(key, JSON.stringify(answer), { expirationTtl: answer.found ? STRATEGE_TTL : STRATEGE_MISS_TTL }).catch(() => undefined);
@@ -110,4 +128,18 @@ export async function lookupCatalogGame(
       .catch(() => undefined);
   }
   return answer;
+}
+
+/** The page a guide build of the list already read (`stratege:<NPWR>`), as an answer. */
+async function guidePage(id: string, kv: KVLike): Promise<CatalogAnswer | undefined> {
+  const raw = await kv.get(strategeKey(id)).catch(() => null);
+  if (!raw) return undefined;
+  try {
+    const kept = JSON.parse(raw) as { game?: StrategeGame };
+    if (!kept.game) return undefined;
+    const platform = slugFromUrl(kept.game.url)?.platform;
+    return platform ? { found: true, game: catalogGame(kept.game, platform) } : undefined;
+  } catch {
+    return undefined;
+  }
 }

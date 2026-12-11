@@ -114,6 +114,17 @@ public final class AssistantToolkit: AssistantToolExecuting {
         let status: String
         let last_trophy_change: String
         let guide: GuideBrief?
+        /// Stratege's estimate of the platinum (docs/assistant.md §10).
+        let stratege: EstimateBrief?
+    }
+
+    private struct EstimateBrief: Encodable {
+        let difficulty: Double?
+        let hours_min: Double?
+        let hours_max: Double?
+        let average_hours: Double?
+        /// The estimate's hours scaled by the progress still to make: a rough guess.
+        let hours_left: Double?
     }
 
     private struct GuideBrief: Encodable {
@@ -127,10 +138,14 @@ public final class AssistantToolkit: AssistantToolExecuting {
         let limit = min(Int(input["limit"]?.numberValue ?? 20), 100)
         let plans = try store.plans()
         let games = try store.games()
+        let estimates = (try? store.estimates()) ?? [:]
         let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let summaries = games.map { $0.summary(status: plans[$0.id] ?? .none) }
+        let summaries = games.map { $0.summary(status: plans[$0.id] ?? .none, estimate: estimates[$0.id]) }
         let picked: [GameSummary]
         switch filter {
+        case "quickest":
+            picked = summaries.filter { $0.hasPlatinum && !$0.isPlatinumEarned && $0.status != .skip }
+                .filtered(shelf: .all, sort: .quickest)
         case "chasing": picked = summaries.filter { $0.status == .chasing }.filtered(shelf: .all, sort: .recent)
         case "in_progress": picked = summaries.filtered(shelf: .inProgress, sort: .recent)
         case "platinum": picked = summaries.filtered(shelf: .platinum, sort: .recent)
@@ -140,12 +155,14 @@ public final class AssistantToolkit: AssistantToolExecuting {
         }
         return picked.prefix(limit).compactMap { summary in
             guard let game = byId[summary.id] else { return nil }
-            return line(game, status: summary.status)
+            return line(game, status: summary.status, estimate: summary.estimate)
         }
     }
 
-    private func line(_ game: GameRecord, status: GamePlanStatus) -> GameLine {
+    private func line(_ game: GameRecord, status: GamePlanStatus, estimate: PlatinumEstimate? = nil) -> GameLine {
         let guide = guides.guide(for: game.id)
+        let estimate = estimate ?? (try? store.estimates())?[game.id]
+        let hoursLeft = game.summary(status: status, estimate: estimate).hoursLeft
         return GameLine(
             id: game.id,
             name: game.name,
@@ -156,7 +173,13 @@ public final class AssistantToolkit: AssistantToolExecuting {
             hours_played: game.playSeconds.map { ($0 / 360).rounded() / 10 },
             status: status.rawValue,
             last_trophy_change: game.lastUpdated.formatted(.iso8601),
-            guide: guide.map { GuideBrief(difficulty: $0.summary.difficulty, hours_min: $0.summary.hoursMin, hours_max: $0.summary.hoursMax) }
+            guide: guide.map { GuideBrief(difficulty: $0.summary.difficulty, hours_min: $0.summary.hoursMin, hours_max: $0.summary.hoursMax) },
+            stratege: estimate.map {
+                EstimateBrief(
+                    difficulty: $0.difficulty, hours_min: $0.hoursMin, hours_max: $0.hoursMax,
+                    average_hours: $0.averageHours, hours_left: hoursLeft.map { ($0 * 10).rounded() / 10 }
+                )
+            }
         )
     }
 

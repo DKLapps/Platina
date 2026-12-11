@@ -62,10 +62,12 @@ public struct CatalogLookupClient: Sendable {
         self.session = session
     }
 
-    /// The game's list and numbers, or nil when Stratege has no page of it.
-    public func lookup(name: String, platform: String) async throws -> CatalogLookup? {
+    /// The game's list and numbers, or nil when Stratege has no page of it. `listId`: the
+    /// person's own game, whose trophy list is known; only a page of that list counts.
+    public func lookup(name: String, platform: String, listId: String? = nil) async throws -> CatalogLookup? {
         var components = URLComponents(url: baseURL.appending(path: "v1/catalog/stratege"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "name", value: name), URLQueryItem(name: "platform", value: platform)]
+            + (listId.map { [URLQueryItem(name: "id", value: $0)] } ?? [])
         var request = URLRequest(url: components.url!)
         request.timeoutInterval = 45
         let (data, response) = try await session.data(for: request)

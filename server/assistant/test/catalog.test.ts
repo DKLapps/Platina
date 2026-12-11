@@ -108,6 +108,30 @@ describe("GET /v1/catalog/stratege", () => {
     expect(kv.store.size).toBe(0);
   });
 
+  it("takes the person's own list id: only that list's page, a guide's page without a fetch", async () => {
+    expect(parseCatalogQuery(new URLSearchParams("name=X&id=NPWR28536_00"))).toEqual({ name: "X", platform: "PS5", id: "NPWR28536_00" });
+    expect(() => parseCatalogQuery(new URLSearchParams("name=X&id=CUSA1"))).toThrow("id");
+
+    const kv = new MemoryKV();
+    const { fetcher, asked } = site({ [`${COTL_URL}?nax=1`]: cotlHtml });
+    // The page shows another list: no answer for this one.
+    const other = await lookupCatalogGame({ name: "Cult of the Lamb", platform: "PS5", id: "NPWR99999_00" }, { kv, fetch: fetcher });
+    expect(other).toEqual({ found: false });
+    expect(kv.store.has("catalog2:id:NPWR99999_00")).toBe(true);
+
+    const own = await lookupCatalogGame({ name: "Cult of the Lamb", platform: "PS5", id: "NPWR28536_00" }, { kv, fetch: fetcher });
+    expect(own.found && own.game.npCommunicationId).toBe("NPWR28536_00");
+    expect(kv.store.has("catalog2:id:NPWR28536_00")).toBe(true);
+
+    // Read by a guide build before: the kept page answers.
+    const fresh = new MemoryKV();
+    await fresh.put("stratege:NPWR28536_00", kv.store.get("stratege:NPWR28536_00")!);
+    const count = asked.length;
+    const kept = await lookupCatalogGame({ name: "Cult of the Lamb", platform: "PS5", id: "NPWR28536_00" }, { kv: fresh, fetch: fetcher });
+    expect(kept).toEqual(own);
+    expect(asked).toHaveLength(count);
+  });
+
   it("is served without App Attest", async () => {
     const { default: worker } = await import("../src/index");
     vi.stubGlobal("fetch", site({ [`${COTL_URL}?nax=1`]: cotlHtml }).fetcher);

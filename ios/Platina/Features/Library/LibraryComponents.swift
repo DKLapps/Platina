@@ -10,6 +10,8 @@ import PlatinaStore
 struct GameRow: View {
     let game: GameRecord
     let status: GamePlanStatus
+    /// The platinum's hours still to play, when the list is ordered by them.
+    var hoursLeft: Double?
 
     var body: some View {
         HStack(alignment: .center, spacing: AppSpacing.md) {
@@ -28,6 +30,9 @@ struct GameRow: View {
 
     private var meta: [MetaItem] {
         var items: [MetaItem] = []
+        if let hoursLeft {
+            items.append(.label(String(localized: "estimate.hoursLeft \(Self.hours(hoursLeft))"), systemImage: "hourglass"))
+        }
         if game.isPS4 {
             items.append(.text(String(localized: "game.platform.ps4")))
         }
@@ -41,6 +46,9 @@ struct GameRow: View {
         }
         return items
     }
+
+    /// Whole hours, at least one: "≈ 1 ч" for a platinum minutes away.
+    static func hours(_ value: Double) -> Int { max(1, Int(value.rounded())) }
 }
 
 /// The game's progress in a ring with the percent inside; platinum-coloured once it has the

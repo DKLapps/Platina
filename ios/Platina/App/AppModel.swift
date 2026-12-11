@@ -30,6 +30,8 @@ final class AppModel {
     let friends: FriendsSync
     /// Any game of the PlayStation Store: the Games tab's search and a store game's card.
     let catalog: CatalogService
+    /// Stratege's hours and difficulty of the platinums to chase: "quick platinums", Plati's advice.
+    let estimates: PlatinumEstimateService
     /// Trophy notifications from Plati's server, the app closed or not (docs/assistant.md §9).
     let alerts = TrophyAlerts.shared
 
@@ -67,11 +69,9 @@ final class AppModel {
         }
         self.gameHelp = gameHelp
         friends = FriendsSync(client: client, store: store)
-        catalog = CatalogService(
-            client: client,
-            store: store,
-            lookupClient: ScreenshotDemo.isOn ? nil : AssistantConfig.serverURL.map { CatalogLookupClient(baseURL: $0) }
-        )
+        let lookupClient = ScreenshotDemo.isOn ? nil : AssistantConfig.serverURL.map { CatalogLookupClient(baseURL: $0) }
+        catalog = CatalogService(client: client, store: store, lookupClient: lookupClient)
+        estimates = PlatinumEstimateService(store: store, client: lookupClient)
         assistant = AssistantService(
             store: store,
             sessions: sessions,
@@ -96,6 +96,7 @@ final class AppModel {
         sync.onSynced = { [weak self] in
             guard let self else { return }
             WidgetSnapshotWriter.write(store: store)
+            Task { await self.estimates.refresh() }
         }
         sessions.onChange = { [weak self] session in
             self?.updateLiveActivity(session)

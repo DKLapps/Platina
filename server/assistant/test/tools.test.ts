@@ -40,7 +40,7 @@ describe("phone tools", () => {
 
   it("have the contract's inputs", () => {
     expect(Object.keys(schema("get_profile").properties)).toEqual([]);
-    expect(schema("list_games").properties.filter!.enum).toEqual(["in_progress", "chasing", "platinum", "not_started", "shelved", "all"]);
+    expect(schema("list_games").properties.filter!.enum).toEqual(["in_progress", "chasing", "platinum", "not_started", "shelved", "quickest", "all"]);
     expect(Object.keys(schema("list_games").properties)).toEqual(["filter", "limit"]);
     expect(schema("get_game").required).toEqual(["game_id"]);
     expect(Object.keys(schema("list_trophies").properties)).toEqual(["game_id", "filter", "type", "group_id", "include_hidden_details", "limit"]);

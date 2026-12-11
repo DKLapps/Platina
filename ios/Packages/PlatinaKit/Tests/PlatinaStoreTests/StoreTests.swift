@@ -4,6 +4,7 @@ import SwiftData
 import Testing
 import PSNKit
 import PlatinaCore
+import PlatinaAssistant
 @testable import PlatinaStore
 
 /// PSN as the fixtures describe it: two PS5 games and a Vita one (not followed), one game played.
@@ -169,6 +170,12 @@ private func makeSync(budget: Int = 60) throws -> (LibrarySync, LibraryStore, Fa
     return (sync, store, psn)
 }
 
+/// What a fake server was asked, in order.
+private actor Asked {
+    private(set) var all: [String] = []
+    func add(_ value: String) { all.append(value) }
+}
+
 private func isTrophyRequest(_ path: String) -> Bool {
     path.contains("/npCommunicationIds/")
 }
@@ -309,6 +316,42 @@ struct StoreTests {
         #expect(try store.games().map(\.id) == ["NPWR20188_00"])
         let orphans = try store.context.fetch(FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.gameId == "NPWR28536_00" }))
         #expect(orphans.isEmpty)
+    }
+
+    @Test("Estimates: only platinums to chase are asked, and not again soon")
+    func estimates() async throws {
+        let (sync, store, _) = try makeSync()
+        await sync.sync()
+        for game in try store.games() {
+            game.definedPlatinum = 1
+            game.earnedPlatinum = 0
+        }
+        let elden = try #require(try store.game("NPWR20188_00"))
+        elden.earnedPlatinum = 1
+        try store.context.save()
+
+        let page = Data(#"""
+        {"npCommunicationId":"NPWR28536_00","npServiceName":"trophy2","platform":"PS5","title":"Cult of the Lamb",
+         "url":"https://stratege.ru/ps5/games/cult_of_the_lamb/trophies/spisok","owners":10,"platinumPercent":31.2,
+         "averagePlatinumHours":14,"summary":{"difficulty":4,"hoursMin":10,"hoursMax":15},"rarity":[]}
+        """#.utf8)
+        let lamb = try JSONDecoder().decode(CatalogLookup.self, from: page)
+        let asked = Asked()
+        let service = PlatinumEstimateService(store: store) { _, platform, listId in
+            await asked.add("\(listId) \(platform)")
+            return listId == "NPWR28536_00" ? lamb : nil
+        }
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        await service.refresh(now: now)
+        // The earned platinum is not asked.
+        #expect(await asked.all == ["NPWR28536_00 PS5"])
+        #expect(try store.estimates()["NPWR28536_00"] == PlatinumEstimate(difficulty: 4, hoursMin: 10, hoursMax: 15, averageHours: 14))
+
+        await service.refresh(now: now.addingTimeInterval(24 * 3600))
+        #expect(await asked.all.count == 1)
+
+        try store.eraseCache()
+        #expect(try store.estimateRecords().isEmpty)
     }
 
     @Test("Plans live in the person's own store and survive erasing the cache")
