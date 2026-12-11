@@ -14,6 +14,7 @@ struct LibraryView: View {
     @Environment(AppModel.self) private var app
     @Query(sort: \GameRecord.lastUpdated, order: .reverse) private var games: [GameRecord]
     @Query private var plans: [GamePlanRecord]
+    @Query private var estimateRecords: [PlatinumEstimateRecord]
 
     /// nil: every game (the chips' "All").
     @State private var shelf: GameShelf?
@@ -32,9 +33,14 @@ struct LibraryView: View {
         Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
     }
 
+    private var estimates: [String: PlatinumEstimate] {
+        Dictionary(estimateRecords.compactMap { record in record.estimate.map { (record.gameId, $0) } }, uniquingKeysWith: { first, _ in first })
+    }
+
     private var summaries: [GameSummary] {
         let lookup = statuses
-        return games.map { $0.summary(status: lookup[$0.id] ?? .none) }
+        let estimates = estimates
+        return games.map { $0.summary(status: lookup[$0.id] ?? .none, estimate: estimates[$0.id]) }
     }
 
     var body: some View {
@@ -179,7 +185,8 @@ struct LibraryView: View {
                 let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                 CardList(visible, layout: .cards, onOpen: { open($0.id) }) { (summary: GameSummary) in
                     if let game = byId[summary.id] {
-                        GameRow(game: game, status: summary.status)
+                        // "Quick platinums": how long the platinum still takes, by Stratege.
+                        GameRow(game: game, status: summary.status, hoursLeft: sort == .quickest ? summary.hoursLeft : nil)
                     }
                 }
             }

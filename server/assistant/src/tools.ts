@@ -41,9 +41,9 @@ export const PHONE_TOOLS: Tool[] = [
   {
     name: "list_games",
     description:
-      "The person's games, most recently played first: id, name, progress %, trophies earned and in total by type, play time, the person's status (chasing, later, skip, none), whether the platinum is earned, and whether a guide is built (with its difficulty and hours when it is). filter: in_progress (started, platinum not earned yet), chasing (marked as going for the platinum), platinum (platinum earned), not_started (no trophy yet), shelved (marked later or skip), all (the default). Call it to suggest what to play next, to compare games, or to find a game's id by its name.",
+      "The person's games, most recently played first: id, name, progress %, trophies earned and in total by type, play time, the person's status (chasing, later, skip, none), whether the platinum is earned, whether a guide is built (with its difficulty and hours when it is), and the platinum's estimate from Stratege.ru (difficulty out of 10, hours for the whole platinum, and hours_left: those hours scaled by the progress still to make, a rough guess). filter: in_progress (started, platinum not earned yet), chasing (marked as going for the platinum), platinum (platinum earned), not_started (no trophy yet), shelved (marked later or skip), quickest (platinum not earned, the fewest estimated hours left first: for \"what should I finish next?\"), all (the default). Call it to suggest what to play or finish next, to compare games, or to find a game's id by its name.",
     input_schema: object({
-      filter: { type: "string", enum: ["in_progress", "chasing", "platinum", "not_started", "shelved", "all"] },
+      filter: { type: "string", enum: ["in_progress", "chasing", "platinum", "not_started", "shelved", "quickest", "all"] },
       limit: limit(20, 50),
     }),
   },

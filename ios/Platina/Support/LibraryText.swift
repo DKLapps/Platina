@@ -24,6 +24,7 @@ extension GameSort {
         case .progress: String(localized: "sort.progress")
         case .name: String(localized: "sort.name")
         case .playTime: String(localized: "sort.playTime")
+        case .quickest: String(localized: "sort.quickest")
         }
     }
 }

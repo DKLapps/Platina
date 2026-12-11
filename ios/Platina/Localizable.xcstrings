@@ -2005,6 +2005,23 @@
         }
       }
     },
+    "estimate.hoursLeft %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %lld h to platinum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %lld ч до платины"
+          }
+        }
+      }
+    },
     "friend.games.header": {
       "extractionState": "manual",
       "localizations": {
@@ -8339,6 +8356,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "По прогрессу"
+          }
+        }
+      }
+    },
+    "sort.quickest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quickest platinums"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрые платины"
           }
         }
       }

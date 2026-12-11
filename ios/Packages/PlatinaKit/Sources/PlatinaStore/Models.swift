@@ -156,10 +156,10 @@ public final class GameRecord {
         )
     }
 
-    public func summary(status: GamePlanStatus) -> GameSummary {
+    public func summary(status: GamePlanStatus, estimate: PlatinumEstimate? = nil) -> GameSummary {
         GameSummary(
             id: id, name: name, progress: progress, defined: defined, earned: earned,
-            lastUpdated: lastUpdated, playTime: playSeconds, status: status
+            lastUpdated: lastUpdated, playTime: playSeconds, status: status, estimate: estimate
         )
     }
 }
@@ -326,6 +326,40 @@ public final class TitleLinkRecord {
         self.titleId = titleId
         self.listIds = listIds
         self.checkedAt = checkedAt
+    }
+}
+
+/// Stratege's estimate of a game's platinum (docs/assistant.md §10): asked once in a while, a
+/// miss kept too so the server is not asked again soon.
+@Model
+public final class PlatinumEstimateRecord {
+    @Attribute(.unique) public var gameId: String
+    /// Stratege has a page of the game's list.
+    public var found: Bool
+    public var difficulty: Double?
+    public var hoursMin: Double?
+    public var hoursMax: Double?
+    public var averageHours: Double?
+    /// The game's page on Stratege.
+    public var urlString: String?
+    public var checkedAt: Date
+
+    public init(gameId: String, found: Bool, estimate: PlatinumEstimate?, urlString: String?, checkedAt: Date) {
+        self.gameId = gameId
+        self.found = found
+        difficulty = estimate?.difficulty
+        hoursMin = estimate?.hoursMin
+        hoursMax = estimate?.hoursMax
+        averageHours = estimate?.averageHours
+        self.urlString = urlString
+        self.checkedAt = checkedAt
+    }
+
+    /// Nil for a miss or a page without numbers.
+    public var estimate: PlatinumEstimate? {
+        guard found else { return nil }
+        let value = PlatinumEstimate(difficulty: difficulty, hoursMin: hoursMin, hoursMax: hoursMax, averageHours: averageHours)
+        return value.isEmpty ? nil : value
     }
 }
 

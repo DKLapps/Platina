@@ -23,10 +23,11 @@ private func title(_ id: String, updated: String, version: String = "01.00", gro
 
 private func game(
     _ id: String, name: String? = nil, progress: Int, earned: TrophyCounts, defined: TrophyCounts = TrophyCounts(bronze: 10, silver: 3, gold: 1, platinum: 1),
-    updated: String = "2026-11-01T00:00:00Z", playTime: TimeInterval? = nil, status: GamePlanStatus = .none
+    updated: String = "2026-11-01T00:00:00Z", playTime: TimeInterval? = nil, status: GamePlanStatus = .none,
+    estimate: PlatinumEstimate? = nil
 ) -> GameSummary {
     GameSummary(id: id, name: name ?? id, progress: progress, defined: defined, earned: earned,
-                lastUpdated: date(updated), playTime: playTime, status: status)
+                lastUpdated: date(updated), playTime: playTime, status: status, estimate: estimate)
 }
 
 @Suite("Sync planner")
@@ -139,6 +140,27 @@ struct LibraryFilterTests {
         #expect(games.filtered(shelf: .all, sort: .name).map(\.id) == ["plat", "later", "new", "half"])
         #expect(games.filtered(shelf: .all, sort: .playTime).map(\.id) == ["half", "plat", "new", "later"])
         #expect(games.filtered(shelf: .all, query: "ring", sort: .recent).map(\.id) == ["half"])
+    }
+
+    @Test("Quick platinums: fewest estimated hours left first")
+    func quickest() {
+        let hours = { (low: Double?, high: Double?) in PlatinumEstimate(difficulty: 3, hoursMin: low, hoursMax: high, averageHours: 30) }
+        let games = [
+            // 100 h, half done: 50 left.
+            game("long", progress: 50, earned: TrophyCounts(bronze: 5), estimate: hours(80, 120)),
+            // 20 h, nothing done: 20 left.
+            game("short", progress: 0, earned: TrophyCounts(), estimate: hours(20, nil)),
+            // 40 h, 75% done: 10 left.
+            game("almost", progress: 75, earned: TrophyCounts(bronze: 8), estimate: hours(30, 50)),
+            game("unknown", progress: 60, earned: TrophyCounts(bronze: 6)),
+            game("done", progress: 100, earned: TrophyCounts(bronze: 10, silver: 3, gold: 1, platinum: 1), estimate: hours(5, 5)),
+            game("noPlat", progress: 10, earned: TrophyCounts(bronze: 1), defined: TrophyCounts(bronze: 12), estimate: hours(2, 3)),
+        ]
+        #expect(games.filtered(shelf: .all, sort: .quickest).map(\.id) == ["almost", "short", "long", "unknown", "done", "noPlat"])
+        #expect(games[2].hoursLeft == 10)
+        #expect(games[4].hoursLeft == nil)
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: 14).hours == 14)
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: nil).isEmpty)
     }
 }
 

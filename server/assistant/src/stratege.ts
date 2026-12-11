@@ -263,9 +263,10 @@ export interface NameFindResult {
 
 /** A store game with no trophy list id yet (catalog search, docs/assistant.md §10): finds its
  * Stratege page by the slugs its name gives, without a model. The page's own trophy list (the
- * id in most of its trophy images) is the game's. At most `maxFetches` pages (6). */
+ * id in most of its trophy images) is the game's. With `npCommunicationId` (the person's own
+ * game), only a page that shows that list counts. At most `maxFetches` pages (6). */
 export async function findStrategeGameByName(
-  game: { name: string; platform: string },
+  game: { name: string; platform: string; npCommunicationId?: string },
   options: Omit<FindOptions, "search">,
 ): Promise<NameFindResult> {
   const maxFetches = options.maxFetches ?? 6;
@@ -296,7 +297,14 @@ export async function findStrategeGameByName(
       // Stratege did not answer: the next guess would wait as long. Not a miss.
       return { fetches, unavailable: true };
     }
-    const id = html.length <= 4_000_000 ? primaryGameId(html) : undefined;
+    const id =
+      html.length > 4_000_000
+        ? undefined
+        : game.npCommunicationId
+          ? pageGameIds(html).has(game.npCommunicationId)
+            ? game.npCommunicationId
+            : undefined
+          : primaryGameId(html);
     if (!id) continue;
     return { game: parseStrategePage(html, guess.url, id), platform: guess.platform, fetches };
   }

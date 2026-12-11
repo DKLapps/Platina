@@ -34,6 +34,8 @@ public enum GameSort: String, CaseIterable, Sendable, Identifiable {
     case name
     /// The most time played first.
     case playTime
+    /// The platinum closest in hours first, by Stratege's estimate (docs/domains/screens.md §3.2).
+    case quickest
 
     public var id: String { rawValue }
 }
@@ -49,10 +51,12 @@ public struct GameSummary: Sendable, Hashable, Identifiable {
     public let lastUpdated: Date
     public let playTime: TimeInterval?
     public let status: GamePlanStatus
+    /// Stratege's estimate of the platinum, when it has one.
+    public let estimate: PlatinumEstimate?
 
     public init(
         id: String, name: String, progress: Int, defined: TrophyCounts, earned: TrophyCounts,
-        lastUpdated: Date, playTime: TimeInterval?, status: GamePlanStatus
+        lastUpdated: Date, playTime: TimeInterval?, status: GamePlanStatus, estimate: PlatinumEstimate? = nil
     ) {
         self.id = id
         self.name = name
@@ -62,12 +66,21 @@ public struct GameSummary: Sendable, Hashable, Identifiable {
         self.lastUpdated = lastUpdated
         self.playTime = playTime
         self.status = status
+        self.estimate = estimate
     }
 
     public var hasPlatinum: Bool { defined.platinum > 0 }
     public var isPlatinumEarned: Bool { hasPlatinum && earned.platinum > 0 }
     public var isCompleted: Bool { defined.total > 0 && earned.total >= defined.total }
     public var isStarted: Bool { earned.total > 0 }
+
+    /// Hours to the platinum still to play: the estimate's hours scaled by the progress still to
+    /// make. A rough guess (the progress counts DLC too); nil without an estimate or a platinum
+    /// to chase.
+    public var hoursLeft: Double? {
+        guard hasPlatinum, !isPlatinumEarned, let hours = estimate?.hours else { return nil }
+        return hours * Double(100 - min(max(progress, 0), 100)) / 100
+    }
 
     public func belongs(to shelf: GameShelf) -> Bool {
         switch shelf {
@@ -101,6 +114,21 @@ public extension Array where Element == GameSummary {
                 let left = lhs.playTime ?? -1
                 let right = rhs.playTime ?? -1
                 if left != right { return left > right }
+                return lhs.lastUpdated > rhs.lastUpdated
+            case .quickest:
+                // The platinums to chase with an estimate, fewest hours left first; then those
+                // without one, closest to 100% first; the earned ones and games without a
+                // platinum last.
+                switch (lhs.hoursLeft, rhs.hoursLeft) {
+                case let (left?, right?) where left != right: return left < right
+                case (.some, nil): return true
+                case (nil, .some): return false
+                default: break
+                }
+                let leftChasable = lhs.hasPlatinum && !lhs.isPlatinumEarned
+                let rightChasable = rhs.hasPlatinum && !rhs.isPlatinumEarned
+                if leftChasable != rightChasable { return leftChasable }
+                if lhs.progress != rhs.progress { return lhs.progress > rhs.progress }
                 return lhs.lastUpdated > rhs.lastUpdated
             }
         }
