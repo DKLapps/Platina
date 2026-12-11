@@ -31,6 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.appstoreconnect.apple.com"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 ALL_PARTS = ["info", "texts", "screenshots", "age", "review", "rights", "price", "availability"]
+# "submit" is never in the default: it picks --build for the version and sends it to App Review.
 
 
 class ASC:
@@ -101,6 +102,7 @@ def main():
     parser.add_argument("--apply", action="store_true", help="write to App Store Connect (otherwise only show)")
     parser.add_argument("--parts", default=",".join(ALL_PARTS), help="comma-separated: " + ",".join(ALL_PARTS))
     parser.add_argument("--frames", default=os.path.join(ROOT, "screenshots/store"))
+    parser.add_argument("--build", default="", help="with the submit part: the build number to send for review")
     parser.add_argument("--metadata", default=os.path.join(ROOT, "appstore/metadata.json"))
     args = parser.parse_args()
     parts = [p.strip() for p in args.parts.split(",") if p.strip()]
@@ -414,10 +416,47 @@ def main():
                           "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in territories],
         }, f"countries: {len(chosen)}")
 
+
+    # MARK: Build and App Review submission
+
+    def submit_part():
+        if not version:
+            raise RuntimeError("no version to submit")
+        if not args.build:
+            raise RuntimeError("submit needs a build number")
+        builds = asc.get("/v1/builds", **{"filter[app]": app["id"], "filter[version]": args.build,
+                                          "filter[preReleaseVersion.version]": meta["versionString"]})["data"]
+        if not builds:
+            raise RuntimeError(f"no build {args.build} of {meta['versionString']}")
+        build = builds[0]
+        state = build["attributes"].get("processingState")
+        print(f"  build {args.build}: {build['id']} ({state})")
+        if state != "VALID":
+            raise RuntimeError(f"build {args.build} is {state}")
+        current = asc.get(f"/v1/appStoreVersions/{version['id']}/build").get("data")
+        if (current or {}).get("id") != build["id"]:
+            asc.write("PATCH", f"/v1/appStoreVersions/{version['id']}/relationships/build",
+                      {"data": {"type": "builds", "id": build["id"]}}, f"build {args.build} for {meta['versionString']}")
+        else:
+            print(f"  build {args.build} already chosen")
+        made = asc.write("POST", "/v1/reviewSubmissions", {"data": {
+            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}}, "new review submission")
+        if not made:
+            return
+        submission = made["data"]["id"]
+        asc.write("POST", "/v1/reviewSubmissionItems", {"data": {
+            "type": "reviewSubmissionItems", "relationships": {
+                "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": submission}},
+                "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}}}}, "add the version")
+        asc.write("PATCH", f"/v1/reviewSubmissions/{submission}", {"data": {
+            "type": "reviewSubmissions", "id": submission, "attributes": {"submitted": True}}}, "submit for review")
+
     steps = {"info": ("Names, privacy policy, categories", info_part), "texts": ("Description, keywords, links", texts_part),
              "screenshots": ("Screenshots", screenshots_part), "age": ("Age rating", age_part), "review": ("App Review", review_part),
              "rights": ("Copyright, content rights", rights_part), "price": ("Price", price_part),
-             "availability": ("Countries", availability_part)}
+             "availability": ("Countries", availability_part),
+             "submit": ("Build and App Review", submit_part)}
     for part in parts:
         asc.step(*steps[part])
 

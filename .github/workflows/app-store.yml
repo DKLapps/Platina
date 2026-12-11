@@ -15,9 +15,13 @@ on:
         type: boolean
         default: false
       parts:
-        description: "info, texts, screenshots, age, review, rights, price, availability (comma-separated)"
+        description: "info, texts, screenshots, age, review, rights, price, availability, submit (comma-separated)"
         required: false
         default: "info,texts,screenshots,age,review"
+      build:
+        description: "With the submit part: the build number to pick and send to App Review"
+        required: false
+        default: ""
       frames_runs:
         description: "Screenshots run ids whose store-frames to upload, space-separated (later ones win)"
         required: false
@@ -73,8 +77,9 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           PARTS: ${{ inputs.parts }}
           APPLY: ${{ inputs.apply }}
+          BUILD: ${{ inputs.build }}
         run: |
-          python3 scripts/asc_metadata.py --parts "$PARTS" ${{ inputs.apply && '--apply' || '' }}
+          python3 scripts/asc_metadata.py --parts "$PARTS" --build "$BUILD" ${{ inputs.apply && '--apply' || '' }}
 
       - name: Remove API key
         if: always()
