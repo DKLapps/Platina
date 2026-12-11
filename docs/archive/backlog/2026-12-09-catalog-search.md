@@ -1,13 +1,13 @@
 ---
-status: in-progress
+status: done
 type: feature
 priority: 2
 size: l
 created: 2026-12-09
-updated: 2026-12-09
-plan: plans/2026-12-09-catalog-search.md
+updated: 2026-12-11
+plan: archive/plans/2026-12-09-catalog-search.md
 branch: claude/project-thread-1ct3q2
-pr: 24
+pr: 26
 ---
 # Поиск любой игры PS5 и PS4 во вкладке «Игры»
 

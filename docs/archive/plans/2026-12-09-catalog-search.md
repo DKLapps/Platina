@@ -1,8 +1,8 @@
 ---
-status: approved
+status: done
 kind: plan
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-11
 approved: 2026-12-09
 tasks: [2026-12-09-catalog-search]
 ---
