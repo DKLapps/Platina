@@ -96,6 +96,7 @@ final class AppModel {
         sync.onSynced = { [weak self] in
             guard let self else { return }
             WidgetSnapshotWriter.write(store: store)
+            SpotlightIndex.update(store: store)
             Task { await self.estimates.refresh() }
         }
         sessions.onChange = { [weak self] session in
@@ -283,6 +284,7 @@ final class AppModel {
         await alerts.turnOff()
         try? await client.signOut()
         try? store.eraseCache()
+        SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()
         phase = .signedOut
