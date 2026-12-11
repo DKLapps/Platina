@@ -70,6 +70,14 @@ struct ProfileView: View {
                             value: stats.currentStreak.formatted(),
                             valueCaption: String(localized: "profile.streak.days")
                         )
+                        FormSection {
+                            UniversalRow(
+                                String(localized: "year.title \(String(YearInReviewCalculator.defaultYear()))"),
+                                icon: "sparkles",
+                                hint: String(localized: "year.row.hint"),
+                                accessory: .navigation { YearInReviewView() }
+                            )
+                        }
                         // Two in a row where they fit (an iPad, a Mac window), one on a phone.
                         LazyVGrid(columns: sectionColumns, alignment: .leading, spacing: AppSpacing.xl) {
                             monthsSection(stats)
