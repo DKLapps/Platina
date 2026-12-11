@@ -33,7 +33,7 @@ DesignKit X…» или «…generated before these files came…» и подс�
 - вход в PSN через страницу Sony. Если она пишет «Время соединения с сервером истекло»:
   «Войти по токену NPSSO» — войти в PlayStation Store в Safari, в том же Safari открыть
   страницу токена, скопировать ответ целиком и вставить;
-- первая синхронизация: игры PS5 появляются, трофеи догружаются партиями;
+- первая синхронизация: игры PS5 и PS4 появляются, трофеи догружаются партиями;
 - сессия: старт из игры, Live Activity на экране блокировки, «Проверить трофеи»;
 - виджеты «Путь к платине» и «Последний трофей» на домашнем экране;
 - Плати: вопрос в чате, гайд на экране игры.
@@ -44,8 +44,8 @@ DesignKit X…» или «…generated before these files came…» и подс�
 ## TestFlight из GitHub Actions
 
 Workflow `.github/workflows/testflight.yml`, запуск вручную (Actions → TestFlight → Run). Его
-запускает и Claude (инструмент GitHub `actions_run_trigger`, ветка `main`) — после того как
-CI на `main` зелёный.
+запускает и Claude (через GitHub API, ветка `main`), после того как CI на `main` зелёный.
+Порядок выпуска целиком — [release.md](release.md).
 
 Сделано один раз (2026-11-23):
 

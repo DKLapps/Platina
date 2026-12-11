@@ -20,8 +20,8 @@
    вручную (войти на playstation.com в Safari, открыть `ca.account.sony.com/api/v1/ssocookie`).
 5. Запросы идут **прямо с телефона** на `m.np.playstation.com`. Наш сервер токены Sony не видит.
 6. Язык названий и описаний трофеев — заголовок `Accept-Language` по языку приложения.
-7. Пока показываем только списки трофеев PS5 (`trophyTitlePlatform` содержит `PS5`,
-   `npServiceName = trophy2`); код от платформы не зависит, PS4 включается фильтром.
+7. Показываем списки трофеев PS5 и PS4 (`TrophyTitle.isSupported`; у PS5 `npServiceName =
+   trophy2`, у PS4 `trophy`); PS3 и Vita отсеиваются тем же фильтром. Game Help — только PS5.
 
 Что даёт PSN:
 

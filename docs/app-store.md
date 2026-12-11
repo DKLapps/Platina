@@ -1,7 +1,8 @@
-# Platina в App Store: что подготовлено и что сделать владельцу
+# Platina в App Store
 
-Этап 11 (docs/archive/plans/2026-11-20-stages.md). Здесь — черновики для App Store Connect и писем. Решения и отправка —
-за владельцем: юридически значимые тексты стоит прочитать самому (или юристу) перед публикацией.
+Как устроена страница в App Store Connect: данные и App Privacy, политика, заметки для ревью,
+письма источникам, тексты, скриншоты, воркфлоу. Порядок выпуска — [release.md](release.md).
+Юридически значимые тексты владелец читает сам перед публикацией.
 
 ## 1. Что приложение делает с данными (основа для политики и App Privacy)
 
@@ -18,9 +19,10 @@
 
 Нет: аналитики, рекламы, трекинга, сторонних SDK, аккаунтов в нашем сервисе, продажи данных.
 
-## 2. App Privacy (ответы в App Store Connect, черновик)
+## 2. App Privacy (ответы в App Store Connect)
 
-Осторожный вариант (данные уходят с устройства на сервер и в Anthropic, хоть и не хранятся у нас):
+Заполнено владельцем к отправке 1.1 (2026-12-11). Осторожный вариант: данные уходят с устройства
+на сервер и в Anthropic, хоть и не хранятся у нас.
 
 - **Data Used to Track You**: нет.
 - **Data Linked to You**:
@@ -40,65 +42,17 @@
 ## 3. Политика конфиденциальности и поддержка
 
 Опубликованы на GitHub Pages, как у Dalada и Tenra (решение владельца 2026-11-25): `docs/public`
-→ workflow `Pages` на каждый пуш в `main`, который их меняет.
+→ workflow `Pages` на каждый пуш в `main`, который их меняет. Текст политики — только в
+`docs/public/privacy-policy.html`, на английском и русском на одной странице; связь — та же почта,
+что у Dalada и Tenra.
 
 - Privacy Policy URL: https://dklapps.github.io/Platina/privacy-policy.html
 - Support URL: https://dklapps.github.io/Platina/support.html
-- Marketing URL (по желанию): https://dklapps.github.io/Platina/
+- Marketing URL: https://dklapps.github.io/Platina/
 
-Один раз владельцу: Settings → Pages → Build and deployment → Source: GitHub Actions, затем
-Actions → Pages → Run workflow. Страницы — на английском и русском на одной странице; связь —
-та же почта, что у Dalada и Tenra. Хранение у Anthropic сверено 2026-11-25 (privacy.claude.com:
-API — удаление в течение 30 дней, без обучения; до 2 лет — если запрос отмечен как нарушение
-правил использования). Черновик ниже — история; опубликованный текст — в
-`docs/public/privacy-policy.html`.
-
-### Русский
-
-> **Platina: политика конфиденциальности.** Platina — неофициальное приложение для трофеев
-> PlayStation; оно не связано с Sony Interactive Entertainment.
->
-> **Вход в PlayStation Network.** Вы входите на странице Sony; приложение не видит пароль.
-> Ключи входа хранятся только в связке ключей этого устройства и никуда не отправляются.
-> Трофеи и профиль приложение запрашивает у Sony напрямую с устройства.
->
-> **Ваши данные.** Статусы игр, сессии, заметки, разговоры с ассистентом и прогресс
-> прохождений хранятся на устройстве и в вашем iCloud (если он включён). У нас к ним доступа нет.
->
-> **Ассистент Плати.** Когда вы пишете Плати, ваше сообщение (и фото экрана, если вы его
-> прикрепили), а также данные о трофеях, нужные для ответа, отправляются на наш сервер и в
-> Anthropic (модель Claude) только чтобы получить ответ. Наш сервер их не хранит и не записывает.
-> Anthropic обрабатывает их по своей политике для API (сверить формулировку с текущей
-> политикой Anthropic перед публикацией).
-> Гайды и прохождения игр, которые собирает сервер, общие и не содержат ваших данных.
->
-> **Чего нет.** Рекламы, аналитики, трекинга, продажи данных, сторонних SDK.
->
-> **Удаление.** Выход из PSN в приложении удаляет ключи и кэш PSN. Свои данные удаляются вместе
-> с приложением и в настройках iCloud. Вопросы — <почта владельца для поддержки>.
-
-### English
-
-> **Platina privacy policy.** Platina is an unofficial PlayStation trophy app, not affiliated with
-> Sony Interactive Entertainment.
->
-> **PlayStation Network sign-in.** You sign in on Sony's page; the app never sees your password.
-> Sign-in keys stay in this device's keychain and are never sent anywhere. The app asks Sony for
-> your trophies and profile directly from the device.
->
-> **Your data.** Game statuses, sessions, notes, conversations with the assistant and walkthrough
-> progress stay on the device and in your iCloud (when it is on). We have no access to them.
->
-> **The Plati assistant.** When you write to Plati, your message (and a screen photo, if you
-> attach one) and the trophy data needed for the answer go to our server and to Anthropic (the
-> Claude model) only to get the answer. Our server doesn't store or log them. Anthropic processes
-> them under its API policy (check the wording against Anthropic's current policy). The game guides and
-> walkthroughs the server builds are shared and contain none of your data.
->
-> **What there isn't.** Ads, analytics, tracking, selling data, third-party SDKs.
->
-> **Deleting.** Signing out of PSN in the app deletes the keys and the PSN cache. Your own data
-> goes with the app and in iCloud settings. Questions: <the owner's support address>.
+Хранение у Anthropic сверено 2026-11-25 (privacy.claude.com): API — удаление в течение 30 дней,
+без обучения; до 2 лет — если запрос отмечен как нарушение правил использования. Меняются данные,
+которые уходят с телефона, — меняются политика, раздел 1 и App Privacy вместе.
 
 ## 4. Заметки для ревью (App Review Information → Notes)
 
@@ -107,11 +61,10 @@ API — удаление в течение 30 дней, без обучения;
 сервере с Claude, App Attest, уведомления о трофеях (по желанию, свой код авторизации у сервера,
 всё стирается при выключении) и друзья (их открытые списки читаются с телефона).
 
-Владельцу: завести отдельный аккаунт PSN для ревью (пара игр PS5 и PS4 с трофеями, лучше с
-другом) и вписать его в поля входа App Review Information. Двухфакторку выключить или объяснить в
-заметках.
+Аккаунт PSN для ревью и контакт владелец вписал в App Review Information сам (2026-12-10):
+отдельный аккаунт с играми PS5 и PS4. Его данные в репозиторий не попадают.
 
-## 5. Письма источникам гайдов (черновики)
+## 5. Письма источникам гайдов (черновики, ещё не отправлены)
 
 Цель: разрешение показывать картинки со ссылкой на страницу (и пересказывать шаги своими
 словами — это и так можно, но лучше знать, что они не против). Кто откажет — убираем сайт из
@@ -150,7 +103,7 @@ API — удаление в течение 30 дней, без обучения;
 > Спасибо за сообщество и подсказки!
 > <имя владельца>, Platina
 
-## 6. Тексты страницы в App Store (черновик)
+## 6. Тексты страницы в App Store
 
 Ограничения App Store: название и подзаголовок — до 30 символов, ключевые слова — до 100 (через
 запятую, без пробелов), рекламный текст — до 170, описание — до 4000. Чужие товарные знаки
@@ -169,20 +122,19 @@ API — удаление в течение 30 дней, без обучения;
 
 ## 7. Перед отправкой (чек-лист)
 
-- [x] Политика конфиденциальности и поддержка опубликованы (GitHub Pages из `docs/public`,
-      2026-11-25): https://dklapps.github.io/Platina/privacy-policy.html и
-      https://dklapps.github.io/Platina/support.html; осталось вставить их в App Store Connect.
-- [ ] App Privacy заполнен (раздел 2).
-- [ ] Отдельный аккаунт PSN для ревью, заметки (раздел 4).
-- [ ] Письма отправлены (раздел 5); ответы — в `IMAGE_SOURCES`.
-- [x] Схема CloudKit выкачена в продакшен (docs/testflight.md): 2026-12-03, Production совпадает
-      с Development и `ios/CloudKit/schema.ckdb`.
-- [ ] Скриншоты (раздел 8): iPhone 6.9" (App Store уменьшает их для меньших iPhone), iPad 13"
-      (приложение для iPad включено); Mac — если оставляем «Designed for iPad» на Mac.
-- [ ] Название, подзаголовок, описание, ключевые слова, категория (Utilities / Games
-      Reference), возрастной рейтинг; пометка, что приложение неофициальное и не связано с Sony.
-- [ ] Проверка, что в ответах нет чужих текстов целиком: eval Плати (`ANTHROPIC_EVAL_API_KEY`)
-      и выборочно — шаги нескольких глав против исходных страниц.
+Состояние на отправку 1.1 (2026-12-11):
+
+- [x] Политика конфиденциальности и поддержка опубликованы и вписаны в App Store Connect.
+- [x] App Privacy заполнен (раздел 2).
+- [x] Аккаунт PSN и контакт для ревью, заметки (раздел 4).
+- [x] Схема CloudKit в продакшене (testflight.md): 2026-12-03, Production = Development =
+      `ios/CloudKit/schema.ckdb`.
+- [x] Скриншоты iPhone 6.9" и iPad 13" (раздел 8).
+- [x] Название, подзаголовок, описание, ключевые слова, категории (Справочники и Развлечения),
+      возраст, права на чужой контент, цена, страны, copyright (разделы 6 и 9).
+- [ ] Письма источникам (раздел 5); ответы — в `IMAGE_SOURCES`.
+- [ ] Eval Плати: в ответах нет чужих текстов целиком (`ANTHROPIC_EVAL_API_KEY`); пока проверено
+      вручную, выборочно.
 
 ## 8. Скриншоты
 
