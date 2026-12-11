@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import CoreSpotlight
 import DesignTokens
 import DesignSupport
 import PlatinaStore
@@ -66,6 +67,17 @@ struct PlatinaApp: App {
             RootView()
                 .environment(model)
                 .task { await model.start() }
+                // A game or a trophy tapped in the iPhone's search: the games tab opens it.
+                .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                    switch SpotlightIndex.target(of: activity) {
+                    case .game(let gameId):
+                        model.alerts.open(gameId: gameId)
+                    case .trophy(let gameId, let key):
+                        model.alerts.open(gameId: gameId, trophyKey: key)
+                    case nil:
+                        break
+                    }
+                }
         }
         .modelContainer(model.store.container)
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {

@@ -211,6 +211,12 @@ struct GameView: View {
         .navigationDestination(item: $openedTrophy) { key in
             TrophyView(trophyKey: key)
         }
+        // A trophy tapped in the iPhone's search opens over its game.
+        .onChange(of: app.alerts.openRequest, initial: true) { _, request in
+            guard let request, request.isFresh, request.gameId == gameId,
+                  let key = request.trophyKey else { return }
+            openedTrophy = key
+        }
         .task {
             // The skeleton only for a game whose trophies are not here yet: each change of it
             // runs this screen's body again.
