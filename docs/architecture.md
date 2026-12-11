@@ -6,7 +6,7 @@ Platina/
 ├── ios/
 │   ├── project.yml            XcodeGen (проект генерируется, .xcodeproj не в git)
 │   ├── Platina/               приложение: экраны, навигация
-│   ├── PlatinaWidgets/        Live Activity и виджеты
+│   ├── PlatinaWidgets/        Live Activity, виджеты, кнопка Пункта управления
 │   └── Packages/PlatinaKit/   SPM-пакет
 │       ├── PSNKit             вход, токены, клиент API, DTO, Game Help (без UI)
 │       ├── PlatinaCore        логика без UI и SwiftData: план синхронизации, время, статистика

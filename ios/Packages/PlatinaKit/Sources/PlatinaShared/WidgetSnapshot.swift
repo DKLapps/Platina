@@ -37,6 +37,40 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         }
     }
 
+    /// The walkthrough's step to do now, for the lock screen (1.2).
+    public struct Step: Codable, Sendable, Equatable {
+        public let gameId: String
+        public let gameName: String
+        public let chapterId: String
+        public let stepId: String
+        /// "Chapter 3 · The forest".
+        public let chapterText: String
+        /// The step, plain text (a spoiler step says so instead).
+        public let text: String
+
+        public init(gameId: String, gameName: String, chapterId: String, stepId: String, chapterText: String, text: String) {
+            self.gameId = gameId
+            self.gameName = gameName
+            self.chapterId = chapterId
+            self.stepId = stepId
+            self.chapterText = chapterText
+            self.text = text
+        }
+    }
+
+    /// The game a session is for: the running one, or the one the Control Center's button starts.
+    public struct SessionGame: Codable, Sendable, Equatable {
+        public let gameId: String
+        public let gameName: String
+        public let isRunning: Bool
+
+        public init(gameId: String, gameName: String, isRunning: Bool) {
+            self.gameId = gameId
+            self.gameName = gameName
+            self.isRunning = isRunning
+        }
+    }
+
     public let updatedAt: Date
     /// "Going for platinum" first, then the closest to it.
     public let games: [Game]
@@ -45,17 +79,35 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public let platinums: Int
     /// The widgets' captions in the app's language.
     public let titles: [String: String]
+    /// nil when no game has a walkthrough step to do (and in snapshots written before 1.2).
+    public let step: Step?
+    /// nil when there is no game to play.
+    public let session: SessionGame?
 
-    public init(updatedAt: Date, games: [Game], latestTrophy: Trophy?, level: Int?, platinums: Int, titles: [String: String]) {
+    public init(
+        updatedAt: Date, games: [Game], latestTrophy: Trophy?, level: Int?, platinums: Int,
+        titles: [String: String], step: Step? = nil, session: SessionGame? = nil
+    ) {
         self.updatedAt = updatedAt
         self.games = games
         self.latestTrophy = latestTrophy
         self.level = level
         self.platinums = platinums
         self.titles = titles
+        self.step = step
+        self.session = session
     }
 
     public func title(_ key: String) -> String { titles[key] ?? key }
+
+    /// The same snapshot written at another time: two snapshots that show the same are equal
+    /// once their times are the same.
+    public func dated(_ date: Date) -> WidgetSnapshot {
+        WidgetSnapshot(
+            updatedAt: date, games: games, latestTrophy: latestTrophy, level: level,
+            platinums: platinums, titles: titles, step: step, session: session
+        )
+    }
 
     public static let placeholder = WidgetSnapshot(
         updatedAt: Date(timeIntervalSince1970: 0),
@@ -63,7 +115,9 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         latestTrophy: Trophy(name: "Platinum", gameName: "Astro Bot", type: "platinum", earnedAt: Date(timeIntervalSince1970: 0)),
         level: 412,
         platinums: 41,
-        titles: [:]
+        titles: [:],
+        step: Step(gameId: "preview", gameName: "Astro Bot", chapterId: "1", stepId: "1", chapterText: "Astro Bot", text: "Crash Site"),
+        session: SessionGame(gameId: "preview", gameName: "Astro Bot", isRunning: false)
     )
 }
 

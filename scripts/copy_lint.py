@@ -11,7 +11,11 @@ import json
 import sys
 from pathlib import Path
 
-CATALOGS = [Path("ios/Platina/Localizable.xcstrings"), Path("ios/Platina/AppShortcuts.xcstrings")]
+CATALOGS = [
+    Path("ios/Platina/Localizable.xcstrings"),
+    Path("ios/Platina/AppShortcuts.xcstrings"),
+    Path("ios/PlatinaWidgets/Localizable.xcstrings"),
+]
 MAX_LENGTH = 90
 
 
