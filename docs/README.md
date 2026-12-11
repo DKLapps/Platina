@@ -7,7 +7,7 @@
 | Файл | О чём |
 |---|---|
 | [project.md](project.md) | Паспорт: что это, для кого, чем проект занят сейчас |
-| [roadmap.md](roadmap.md) | Что вошло в 1.1, чего не будет |
+| [roadmap.md](roadmap.md) | Что вошло в 1.1, кандидаты на 1.2, чего не будет |
 | [architecture.md](architecture.md) | Архитектура приложения и модель данных |
 | [domains/psn.md](domains/psn.md) | PlayStation Network: вход, API, риски |
 | [domains/screens.md](domains/screens.md) | Экраны: путь, игры, игра, трофей, сессия, ассистент, профиль (§3.1–§3.7) |
