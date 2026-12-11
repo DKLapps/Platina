@@ -1,7 +1,7 @@
 {
   "_about": "The App Store page of Platina, as scripts/asc_metadata.py writes it to App Store Connect (Actions → App Store). docs/app-store.md explains the choices; the texts live only here.",
   "bundleId": "dakacom.Platina",
-  "versionString": "1.1",
+  "versionString": "1.2",
   "categories": {
     "primary": "REFERENCE",
     "secondary": "ENTERTAINMENT"
