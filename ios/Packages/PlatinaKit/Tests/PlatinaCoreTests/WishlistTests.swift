@@ -9,7 +9,7 @@ struct WishlistTests {
             id: id,
             name: id,
             addedAt: Date(timeIntervalSince1970: added),
-            estimate: PlatinumEstimate(difficulty: difficulty, hoursMin: hoursMin, averageHours: average)
+            estimate: PlatinumEstimate(difficulty: difficulty, hoursMin: hoursMin, hoursMax: nil, averageHours: average)
         )
     }
 
@@ -43,11 +43,11 @@ struct WishlistTests {
 
     @Test("Hours as text")
     func hoursText() {
-        #expect(PlatinumEstimate(hoursMin: 10, hoursMax: 15).hoursText == "10–15")
-        #expect(PlatinumEstimate(hoursMin: 10).hoursText == "10+")
-        #expect(PlatinumEstimate(hoursMax: 15).hoursText == "≤15")
-        #expect(PlatinumEstimate(averageHours: 13.6).hoursText == "≈14")
-        #expect(PlatinumEstimate().hoursText == nil)
-        #expect(PlatinumEstimate().isEmpty)
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: 10, hoursMax: 15, averageHours: nil).hoursText == "10–15")
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: 10, hoursMax: nil, averageHours: nil).hoursText == "10+")
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: 15, averageHours: nil).hoursText == "≤15")
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: 13.6).hoursText == "≈14")
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: nil).hoursText == nil)
+        #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: nil).isEmpty)
     }
 }

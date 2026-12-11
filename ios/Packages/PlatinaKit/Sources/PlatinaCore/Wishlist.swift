@@ -18,30 +18,9 @@ public struct WishlistItem: Sendable, Hashable, Identifiable {
     public let estimate: PlatinumEstimate
 }
 
-/// What a platinum takes, from Stratege: its difficulty out of 10 and its hours.
-public struct PlatinumEstimate: Sendable, Hashable {
-    public init(difficulty: Double? = nil, hoursMin: Double? = nil, hoursMax: Double? = nil, averageHours: Double? = nil) {
-        self.difficulty = difficulty
-        self.hoursMin = hoursMin
-        self.hoursMax = hoursMax
-        self.averageHours = averageHours
-    }
-
-    public let difficulty: Double?
-    /// The guide's range ("10–15 hours"); either end may be missing.
-    public let hoursMin: Double?
-    public let hoursMax: Double?
-    /// The players' average time to the platinum: when the guide gives no hours.
-    public let averageHours: Double?
-
-    public var isEmpty: Bool { difficulty == nil && hours == nil }
-
-    /// One number for ordering: the guide's lower end, else the players' average, else the
-    /// guide's upper end.
-    public var hours: Double? { hoursMin ?? averageHours ?? hoursMax }
-
+public extension PlatinumEstimate {
     /// "10–15", "10+", "≤15", "≈14": the hours as a short text, or nil.
-    public var hoursText: String? {
+    var hoursText: String? {
         switch (hoursMin, hoursMax) {
         case let (min?, max?) where max > min: return "\(Int(min))–\(Int(max))"
         case let (min?, _): return "\(Int(min))+"

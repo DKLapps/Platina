@@ -36,7 +36,7 @@ struct WishlistStoreTests {
         let record = try #require(records.first)
         #expect(record.game == game)
         #expect(record.npCommunicationId == "NPWR28536_00")
-        #expect(record.estimate == PlatinumEstimate(difficulty: 4, hoursMin: 10, averageHours: 14))
+        #expect(record.estimate == PlatinumEstimate(difficulty: 4, hoursMin: 10, hoursMax: nil, averageHours: 14))
         #expect(record.addedAt == Date(timeIntervalSince1970: 10))
     }
 
