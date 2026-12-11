@@ -1,12 +1,11 @@
 ---
-status: blocked
+status: done
 type: chore
 priority: 2
 size: s
 created: 2026-11-26
-updated: 2026-12-08
+updated: 2026-12-11
 pr: 16
-needs-owner: "заполнить контакт и тестовый аккаунт в App Review Information, добавить в App Privacy «User ID»"
 ---
 # 1.1: страница в App Store Connect
 
@@ -23,3 +22,5 @@ needs-owner: "заполнить контакт и тестовый аккаун
 Store записал версию 1.1, описания и ключевые слова (пробный прогон после записи: «as wanted»).
 Заметки не записались: App Store Connect ждёт контакт для ревью; после него — воркфлоу с
 `parts: review`. App Privacy API не пишет, это руками.
+
+2026-12-10: контакт заполнен, заметки для ревью записал воркфлоу (`parts: review`); App Privacy с «User ID» владелец заполнил до отправки 1.1 на проверку 2026-12-11.
