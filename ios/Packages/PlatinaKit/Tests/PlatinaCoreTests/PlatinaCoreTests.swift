@@ -146,18 +146,18 @@ struct LibraryFilterTests {
     func quickest() {
         let hours = { (low: Double?, high: Double?) in PlatinumEstimate(difficulty: 3, hoursMin: low, hoursMax: high, averageHours: 30) }
         let games = [
-            // 100 h, half done: 50 left.
+            // 80 h (the range's lower end), half done: 40 left.
             game("long", progress: 50, earned: TrophyCounts(bronze: 5), estimate: hours(80, 120)),
             // 20 h, nothing done: 20 left.
             game("short", progress: 0, earned: TrophyCounts(), estimate: hours(20, nil)),
-            // 40 h, 75% done: 10 left.
+            // 30 h, 75% done: 7.5 left.
             game("almost", progress: 75, earned: TrophyCounts(bronze: 8), estimate: hours(30, 50)),
             game("unknown", progress: 60, earned: TrophyCounts(bronze: 6)),
             game("done", progress: 100, earned: TrophyCounts(bronze: 10, silver: 3, gold: 1, platinum: 1), estimate: hours(5, 5)),
             game("noPlat", progress: 10, earned: TrophyCounts(bronze: 1), defined: TrophyCounts(bronze: 12), estimate: hours(2, 3)),
         ]
         #expect(games.filtered(shelf: .all, sort: .quickest).map(\.id) == ["almost", "short", "long", "unknown", "done", "noPlat"])
-        #expect(games[2].hoursLeft == 10)
+        #expect(games[2].hoursLeft == 7.5)
         #expect(games[4].hoursLeft == nil)
         #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: 14).hours == 14)
         #expect(PlatinumEstimate(difficulty: nil, hoursMin: nil, hoursMax: nil, averageHours: nil).isEmpty)
