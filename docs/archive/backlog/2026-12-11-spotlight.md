@@ -6,6 +6,7 @@ size: s
 created: 2026-12-11
 updated: 2026-12-11
 branch: claude/project-thread-by0siq
+pr: 40
 ---
 # Игры и трофеи в Spotlight
 
