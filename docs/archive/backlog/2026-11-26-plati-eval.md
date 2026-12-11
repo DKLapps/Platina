@@ -24,4 +24,4 @@ branch: claude/project-thread-lo1ccp
 
 Весь прогон около $0.40 (оценка до запуска: не больше $1.52). У обеих моделей провал один:
 `en-web-patch`: искала в вебе, но не дала ссылку на источник. Задача —
-[2026-12-11-plati-source-links](../../backlog/2026-12-11-plati-source-links.md).
+[2026-12-11-plati-source-links](2026-12-11-plati-source-links.md).
