@@ -10,7 +10,7 @@ import FoundationNetworking
 // it: the app asks Plati's server, which reads it on Stratege (docs/assistant.md §10).
 
 /// A game of the PlayStation Store's catalog.
-public struct CatalogGame: Sendable, Hashable, Identifiable {
+public struct CatalogGame: Codable, Sendable, Hashable, Identifiable {
     public init(conceptId: String, name: String, invariantName: String, platforms: [String], titleId: String?, art: [PSNGameArt]) {
         self.conceptId = conceptId
         self.name = name
