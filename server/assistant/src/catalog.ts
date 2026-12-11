@@ -11,7 +11,7 @@ import { findStrategeGameByName, type StrategeGame, type StrategePlatform } from
 //   GET /v1/catalog/stratege?name=Cult%20of%20the%20Lamb&platform=PS5
 
 const NAME_MAX = 200;
-const lookupKey = (platform: string, name: string) => `catalog:${platform}:${name.trim().toLowerCase()}`;
+const lookupKey = (platform: string, name: string) => `catalog2:${platform}:${name.trim().toLowerCase()}`;
 
 export interface CatalogSummary {
   difficulty: number | null;
@@ -101,6 +101,7 @@ export async function lookupCatalogGame(
     }
   }
   const found = await findStrategeGameByName(query, { fetch: options.fetch });
+  if (found.unavailable) throw new CatalogError("source_unavailable");
   const answer: CatalogAnswer = found.game && found.platform ? { found: true, game: catalogGame(found.game, found.platform) } : { found: false };
   await options.kv.put(key, JSON.stringify(answer), { expirationTtl: answer.found ? STRATEGE_TTL : STRATEGE_MISS_TTL }).catch(() => undefined);
   if (found.game) {

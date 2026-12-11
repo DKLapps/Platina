@@ -257,6 +257,8 @@ export interface NameFindResult {
   game?: StrategeGame;
   platform?: StrategePlatform;
   fetches: number;
+  /** Stratege failed to answer (a timeout, a 5xx, a block): no answer, not a miss. */
+  unavailable?: boolean;
 }
 
 /** A store game with no trophy list id yet (catalog search, docs/assistant.md §10): finds its
@@ -276,12 +278,26 @@ export async function findStrategeGameByName(
     fetches += 1;
     let html: string | undefined;
     try {
-      html = await fetchPage(guess.url, options);
+      const response = await options.fetch(fetchUrl(guess.url), {
+        headers: { "user-agent": USER_AGENT, accept: "text/html", "accept-language": "ru,en;q=0.5" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(options.timeoutMs ?? 12_000),
+      });
+      if (response.status === 404) {
+        await response.body?.cancel().catch(() => undefined);
+        continue;
+      }
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        return { fetches, unavailable: true };
+      }
+      html = await response.text();
     } catch {
-      continue;
+      // Stratege did not answer: the next guess would wait as long. Not a miss.
+      return { fetches, unavailable: true };
     }
-    const id = html ? primaryGameId(html) : undefined;
-    if (!html || !id) continue;
+    const id = html.length <= 4_000_000 ? primaryGameId(html) : undefined;
+    if (!id) continue;
     return { game: parseStrategePage(html, guess.url, id), platform: guess.platform, fetches };
   }
   return { fetches };
