@@ -4,8 +4,8 @@ import DesignTokens
 import DesignSupport
 import PlatinaShared
 
-/// Platina's widget extension: the session's Live Activity (stage 2) and the home screen
-/// widgets (stage 4).
+/// Platina's widget extension: the session's Live Activity (stage 2), the home screen widgets
+/// (stage 4), the lock screen's step and the Control Center's session button (1.2).
 @main
 struct PlatinaWidgets: WidgetBundle {
     init() {
@@ -19,5 +19,7 @@ struct PlatinaWidgets: WidgetBundle {
         SessionLiveActivityWidget()
         PlatinumProgressWidget()
         LatestTrophyWidget()
+        CurrentStepWidget()
+        SessionControl()
     }
 }

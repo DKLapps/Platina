@@ -94,14 +94,11 @@ final class AppModel {
             BackgroundRefresh.notify(trophies)
         }
         sync.onSynced = { [weak self] in
-            guard let self else { return }
-            WidgetSnapshotWriter.write(store: store)
+            self?.writeWidgets()
         }
         sessions.onChange = { [weak self] session in
             self?.updateLiveActivity(session)
-            if session == nil, let self {
-                WidgetSnapshotWriter.write(store: store)
-            }
+            self?.writeWidgets()
         }
         sessions.onEarned = { [weak self] trophies, _ in
             self?.celebrate(trophies)
@@ -117,10 +114,16 @@ final class AppModel {
         assistant.walkthroughs.onChange = { [weak self] in
             guard let self else { return }
             updateLiveActivity(sessions.current)
+            writeWidgets()
         }
         // The Live Activity's ✓ and Siri (docs/archive/plans/2026-11-20-stages.md, stage 8).
         StepIntentHandler.complete = { [weak self] gameId, chapterId, stepId in
             self?.assistant.walkthroughs.setStep(stepId, done: true, gameId: gameId, chapterId: chapterId)
+        }
+        // The Control Center's button, the lock screen's and the Action button's (1.2).
+        SessionIntentHandler.start = { [weak self] in
+            guard let self else { return }
+            Task { await self.startQuickSession() }
         }
         PlatiVoice.current = { [weak self] in
             guard let self, let found = stepToDo() else { return nil }
@@ -164,6 +167,65 @@ final class AppModel {
     private static func line(_ chapter: Walkthrough.Chapter, _ step: ChapterSteps.Step) -> String {
         let text = step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "intent.step.spoiler") : WalkthroughText.plain(step.text)
         return String(localized: "intent.step.line \(chapter.title) \(text)")
+    }
+
+    // MARK: Widgets
+
+    /// What the widgets and the Control Center's button show: the snapshot of the library, the
+    /// walkthrough's step to do now and the game a session is for.
+    func writeWidgets() {
+        var step: WidgetSnapshot.Step?
+        if let found = stepToDo(), let game = try? store.game(found.gameId) {
+            let number = (assistant.walkthroughs.walkthrough(for: found.gameId)?.chapters
+                .firstIndex { $0.id == found.chapter.id } ?? 0) + 1
+            step = WidgetSnapshot.Step(
+                gameId: found.gameId,
+                gameName: game.name,
+                chapterId: found.chapter.id,
+                stepId: found.step.id,
+                chapterText: String(localized: "walkthrough.activity.chapter \(number) \(found.chapter.title)"),
+                text: Self.stepText(found.step)
+            )
+        }
+        var session: WidgetSnapshot.SessionGame?
+        if let running = sessions.current {
+            session = .init(gameId: running.gameId, gameName: running.gameName, isRunning: true)
+        } else if let gameId = nextSessionGameId(), let game = try? store.game(gameId) {
+            session = .init(gameId: gameId, gameName: game.name, isRunning: false)
+        }
+        WidgetSnapshotWriter.write(store: store, step: step, session: session)
+    }
+
+    /// The game a session starts in from outside the app: the walkthrough's, then the one the
+    /// person goes for, then the one played last.
+    func nextSessionGameId() -> String? {
+        if let found = stepToDo() { return found.gameId }
+        let games = (try? store.games()) ?? []
+        let plans = (try? store.plans()) ?? [:]
+        if let chasing = games
+            .filter({ plans[$0.id] == .chasing && !$0.isCompleted })
+            .max(by: { $0.progress < $1.progress }) {
+            return chasing.id
+        }
+        return games
+            .filter { !$0.isCompleted && $0.lastPlayed != nil }
+            .max { ($0.lastPlayed ?? .distantPast) < ($1.lastPlayed ?? .distantPast) }?
+            .id
+    }
+
+    /// The Control Center's button: the running session, or a new one in the next game.
+    func startQuickSession() async {
+        if sessions.current != nil {
+            isShowingSession = true
+            return
+        }
+        guard let gameId = nextSessionGameId() else { return }
+        await startSession(gameId: gameId)
+    }
+
+    /// A step as the lock screen and the Live Activity show it (a spoiler one says so instead).
+    private static func stepText(_ step: ChapterSteps.Step) -> String {
+        step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(step.text)
     }
 
     // MARK: Sessions
@@ -247,7 +309,7 @@ final class AppModel {
                 chapterId: found.chapter.id,
                 stepId: found.step.id,
                 chapterText: String(localized: "walkthrough.activity.chapter \(number) \(found.chapter.title)"),
-                text: found.step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(found.step.text),
+                text: Self.stepText(found.step),
                 doneLabel: String(localized: "walkthrough.activity.done")
             )
         }

@@ -51,9 +51,12 @@ ios/
 │   ├── Localizable.xcstrings   строки: русский (основной) и английский, плюс ключи DesignKit
 │   └── Platina.entitlements    App Group (виджеты), iCloud (данные человека), пуши CloudKit
 ├── PlatinaWidgets/             расширение: Live Activity сессии (с шагом и ✓), виджеты «Путь к
-│                               платине» и «Последний трофей» (читают снимок из App Group)
-├── Shared/                     в обоих таргетах: `CompleteStepIntent` — ✓ на Live Activity
-│                               (LiveActivityIntent выполняется в приложении)
+│                               платине», «Последний трофей», «Следующий шаг» (экран блокировки,
+│                               с ✓), кнопка сессии в Пункте управления (читают снимок из App
+│                               Group); свой `Localizable.xcstrings` для имени кнопки
+├── Shared/                     в обоих таргетах: `CompleteStepIntent` — ✓ на Live Activity и
+│                               виджете (LiveActivityIntent выполняется в приложении),
+│                               `StartSessionIntent` — кнопка сессии (открывает приложение)
 └── Packages/PlatinaKit/
     ├── PSNKit                  единственная дверь в PSN: вход, токены (Keychain), клиент, модели
     ├── PlatinaCore             логика без UI и SwiftData: план синхронизации, время в играх,

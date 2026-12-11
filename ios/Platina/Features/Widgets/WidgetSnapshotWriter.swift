@@ -5,15 +5,16 @@ import PlatinaCore
 import PlatinaShared
 import PlatinaStore
 
-/// Writes what the home screen widgets show (docs/archive/plans/2026-11-20-stages.md, stage 4) after every sync and
-/// session, and asks WidgetKit to redraw them.
+/// Writes what the widgets and the Control Center's button show (docs/archive/plans/2026-11-20-stages.md,
+/// stage 4; the lock screen's step and session, 1.2) after every sync, session and walkthrough
+/// tick, and asks WidgetKit to redraw them.
 @MainActor
 enum WidgetSnapshotWriter {
     /// What was written last: a sync that changed nothing the widgets show writes nothing, and
     /// WidgetKit's daily budget of reloads is kept.
     private static var lastWritten: WidgetSnapshot?
 
-    static func write(store: LibraryStore) {
+    static func write(store: LibraryStore, step: WidgetSnapshot.Step?, session: WidgetSnapshot.SessionGame?) {
         guard let games = try? store.games(), let plans = try? store.plans() else { return }
         let chasing = games
             .filter { plans[$0.id] == .chasing && !$0.isCompleted }
@@ -53,16 +54,24 @@ enum WidgetSnapshotWriter {
                 "empty": String(localized: "widget.empty"),
                 "level": String(localized: "library.stat.level.short"),
                 "platinums": String(localized: "profile.stat.platinums"),
-            ]
+                "step": String(localized: "widget.step.title"),
+                "stepEmpty": String(localized: "widget.step.empty"),
+                "stepDone": String(localized: "walkthrough.activity.done"),
+                "sessionStart": String(localized: "control.session.start"),
+                "sessionRunning": String(localized: "control.session.running"),
+            ],
+            step: step,
+            session: session
         )
-        if let last = lastWritten, last == WidgetSnapshot(
-            updatedAt: last.updatedAt, games: snapshot.games, latestTrophy: snapshot.latestTrophy,
-            level: snapshot.level, platinums: snapshot.platinums, titles: snapshot.titles
-        ) {
+        if let last = lastWritten, last == snapshot.dated(last.updatedAt) {
             return
         }
+        let controlsChanged = lastWritten?.session != snapshot.session || lastWritten?.titles != snapshot.titles
         WidgetSnapshotStore.write(snapshot)
         lastWritten = snapshot
         WidgetCenter.shared.reloadAllTimelines()
+        if controlsChanged {
+            ControlCenter.shared.reloadAllControls()
+        }
     }
 }
