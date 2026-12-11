@@ -6,6 +6,7 @@ size: m
 created: 2026-12-11
 updated: 2026-12-11
 branch: claude/project-thread-t2fm2y
+pr: 42
 ---
 # Итоги года
 
