@@ -30,6 +30,11 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.appstoreconnect.apple.com"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
+# A version in one of these states once reached the store: the next one is an update and needs
+# "What's New"; the first version cannot have it (App Store Connect refuses the field).
+RELEASED = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION",
+            "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}
+WHATS_NEW_LIMIT = 4000
 ALL_PARTS = ["info", "texts", "screenshots", "age", "review", "rights", "price", "availability"]
 # "submit" is never in the default: it picks --build for the version and sends it to App Review.
 
@@ -126,6 +131,10 @@ def main():
     for v in versions:
         print(f"Version {v['attributes']['versionString']}: {v['attributes'].get('appStoreState')} / {v['attributes'].get('appVersionState')}")
     version = next((v for v in versions if v["attributes"].get("appStoreState") in EDITABLE), None)
+    is_update = any(
+        v["attributes"].get("appStoreState") in RELEASED or v["attributes"].get("appVersionState") in RELEASED
+        for v in versions
+    )
     if version and version["attributes"]["versionString"] != meta["versionString"]:
         # A version not sent yet takes the number of the builds: a build of 1.1 cannot go with 1.0.
         asc.write("PATCH", f"/v1/appStoreVersions/{version['id']}", {"data": {
@@ -196,6 +205,9 @@ def main():
 
     def text_locale(current, locale, m):
         wanted = {k: m[k] for k in ("description", "keywords", "promotionalText", "supportUrl", "marketingUrl")}
+        whats_new = whats_new_for(locale, m)
+        if whats_new is not None:
+            wanted["whatsNew"] = whats_new
         if locale in current:
             diff = changed(current[locale]["attributes"], wanted)
             print(f"  {locale}: " + (", ".join(f"{k} {show(current[locale]['attributes'].get(k), 30)} → {show(v, 30)}" for k, v in diff.items()) or "as wanted"))
@@ -211,6 +223,19 @@ def main():
             }}, f"add {locale} texts")
             if made:
                 current[locale] = made["data"]
+
+    def whats_new_for(locale, m):
+        """The version's "What's New" to write, or None to leave the field alone."""
+        text = (m.get("whatsNew") or "").strip()
+        if len(text) > WHATS_NEW_LIMIT:
+            raise RuntimeError(f"whatsNew is {len(text)} characters, App Store Connect takes {WHATS_NEW_LIMIT}")
+        if not is_update:
+            if text:
+                print(f"  {locale}: whatsNew skipped: the first version in the store has none")
+            return None
+        if not text:
+            raise RuntimeError("whatsNew is empty: an update needs release notes (appstore/metadata.json)")
+        return text
 
     # MARK: Screenshots
 
