@@ -22,6 +22,8 @@ struct LibraryView: View {
     @State private var openedGame: String? = ScreenshotDemo.screen?.opensGame == true ? ScreenshotDemo.gameId : nil
     /// A store game from the search that the person does not have.
     @State private var openedStoreGame: CatalogGame?
+    /// The "Want the platinum" list in the detail column.
+    @State private var showsWishlist = false
     /// What a collapsed split view (a phone) shows: the list, or the open game over it.
     @State private var compactColumn: NavigationSplitViewColumn =
         ScreenshotDemo.screen.map { $0.opensGame && $0.showsGameOnPhone } == true ? .detail : .sidebar
@@ -41,6 +43,7 @@ struct LibraryView: View {
                 // A tap on a trophy notification opens its game.
                 .onChange(of: app.alerts.openRequest, initial: true) { _, request in
                     guard let request, request.isFresh else { return }
+                    showsWishlist = false
                     openedGame = request.gameId
                     compactColumn = .detail
                 }
@@ -58,6 +61,8 @@ struct LibraryView: View {
                 } else if let openedStoreGame {
                     CatalogGameView(game: openedStoreGame)
                         .id(openedStoreGame.id)
+                } else if showsWishlist {
+                    WishlistView()
                 } else {
                     EmptyState(
                         icon: "square.stack",
@@ -95,6 +100,11 @@ struct LibraryView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button(action: openWishlist) {
+                    Label(String(localized: "wishlist.title"), symbol: "star")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker(selection: $sort) {
                         ForEach(GameSort.allCases) { sort in
@@ -114,6 +124,7 @@ struct LibraryView: View {
     private static let searchPause: Duration = .milliseconds(450)
 
     private func open(_ gameId: String) {
+        showsWishlist = false
         openedStoreGame = nil
         openedGame = gameId
         compactColumn = .detail
@@ -125,8 +136,17 @@ struct LibraryView: View {
             open(owned)
             return
         }
+        showsWishlist = false
         openedGame = nil
         openedStoreGame = storeGame
+        compactColumn = .detail
+    }
+
+    /// "Want the platinum": the store games the person means to play.
+    private func openWishlist() {
+        openedGame = nil
+        openedStoreGame = nil
+        showsWishlist = true
         compactColumn = .detail
     }
 

@@ -75,4 +75,15 @@ struct CatalogTests {
         #expect(trophies.first?.name == "Божественность")
         #expect(trophies.allSatisfy { !$0.isEarned && $0.earnedRate == nil })
     }
+
+    @Test("A store game survives JSON: the \"Want the platinum\" list keeps it to open its card again")
+    func codable() throws {
+        let game = CatalogGame(
+            conceptId: "10002694", name: "Культ ягнёнка", invariantName: "Cult of the Lamb", platforms: ["PS5", "PS4"],
+            titleId: "PPSA05664_00", art: [PSNGameArt(url: "https://image.api.playstation.com/a.png", type: "MASTER")]
+        )
+        let copy = try JSONDecoder().decode(CatalogGame.self, from: JSONEncoder().encode(game))
+        #expect(copy == game)
+        #expect(copy.coverURL == game.coverURL)
+    }
 }

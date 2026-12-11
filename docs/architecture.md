@@ -43,7 +43,7 @@ Platina/
 | Хранилище | Записи |
 |---|---|
 | Кэш (`cacheModels`, пересобирается синхронизацией) | `GameRecord` (игра, платформа, арт, счётчики, время), `TrophyRecord`, `TrophyGroupRecord`, `ProfileRecord`, `TitleLinkRecord` (игра → список трофеев), `GuideRecord` (гайд Плати), `WalkthroughRecord` и `ChapterRecord` (план и главы прохождения), `FriendRecord` и `FriendTitleRecord` (друзья и их прогресс) |
-| Данные человека (`userModels`, iCloud) | `GamePlanRecord` (статус игры, цели), `PlaySessionRecord`, `NoteRecord`, `ConversationRecord` (разговоры с Плати), `WalkthroughProgressRecord` (где человек в прохождении) |
+| Данные человека (`userModels`, iCloud) | `GamePlanRecord` (статус игры, цели), `PlaySessionRecord`, `NoteRecord`, `ConversationRecord` (разговоры с Плати), `WalkthroughProgressRecord` (где человек в прохождении), `WishlistRecord` (игра магазина в «Хочу платину»: сама игра JSON и оценка Stratege) |
 
 Данные человека готовы к CloudKit: у всех полей значения по умолчанию, нет `.unique`, на игры
 ссылаются по id. Новая запись или поле здесь — схему CloudKit снова выкатить в продакшен
