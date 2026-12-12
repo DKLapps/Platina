@@ -127,7 +127,7 @@ struct SessionControl: ControlWidget {
         StaticControlConfiguration(kind: "dakacom.Platina.Session", provider: SessionControlProvider()) { value in
             ControlWidgetButton(action: StartSessionIntent()) {
                 // Control Center draws only Apple's symbols, as Siri does (CLAUDE.md, DesignKit).
-                Label(value.title, systemImage: value.isRunning ? "gamecontroller.fill" : "play.fill")
+                Label(value.title, systemImage: value.isRunning ? "gamecontroller.fill" : "play.fill") // design-lint:ignore Control Center draws only Apple symbols
             }
         }
         .displayName("control.session.name")
