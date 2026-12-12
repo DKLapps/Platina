@@ -23,7 +23,7 @@ packages:
   # Точная версия; её поднимает workflow DesignKit update (.github/workflows/designkit.yml).
   DesignKit:
     url: https://github.com/DKLapps/DesignKit
-    exactVersion: "8.32.0"
+    exactVersion: "9.2.0"
   PlatinaKit:
     path: Packages/PlatinaKit
 
