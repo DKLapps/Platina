@@ -129,7 +129,8 @@ def main():
 
     versions = asc.get(f"/v1/apps/{app['id']}/appStoreVersions", **{"filter[platform]": "IOS", "limit": 20})["data"]
     for v in versions:
-        print(f"Version {v['attributes']['versionString']}: {v['attributes'].get('appStoreState')} / {v['attributes'].get('appVersionState')}")
+        print(f"Version {v['attributes']['versionString']}: {v['attributes'].get('appStoreState')} / {v['attributes'].get('appVersionState')}, "
+              f"release: {v['attributes'].get('releaseType')}")
     version = next((v for v in versions if v["attributes"].get("appStoreState") in EDITABLE), None)
     is_update = any(
         v["attributes"].get("appStoreState") in RELEASED or v["attributes"].get("appVersionState") in RELEASED
