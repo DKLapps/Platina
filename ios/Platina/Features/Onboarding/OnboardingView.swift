@@ -34,13 +34,14 @@ struct OnboardingView: View {
                     message: String(localized: "onboarding.sessions.message")
                 )
             case .plati:
+                // Plati itself is the picture of its page, larger than the symbols' discs: it
+                // has no disc of its own.
                 OnboardingPage(
-                    systemImage: "sparkles",
                     title: String(localized: "onboarding.plati.title"),
                     message: String(localized: "onboarding.plati.message")
-                ) {
+                ) { size in
                     ParticleCreature(mood: .happy, style: .hero, isInteractive: true)
-                        .frame(width: 140, height: 140)
+                        .frame(width: size * 1.4, height: size * 1.4)
                         .accessibilityHidden(true)
                 }
             case .notifications:
