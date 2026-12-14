@@ -1,14 +1,13 @@
 ---
 name: Platina
-stage: beta
+stage: live
 kind: ios-app
 platforms: [ios, ipados]
 standard: 1
 links:
   site: https://dklapps.github.io/Platina/
+  store: https://apps.apple.com/app/id6838333805
   testflight: true
-next:
-  title: 1.1 в App Store
 ---
 # Platina
 
@@ -27,7 +26,5 @@ iPhone и iPad, iOS 26+, на Mac — приложение для iPad; SwiftUI,
 Attest, квоты ассистента, вход без ручных токенов, чужие картинки только со ссылкой на источник и
 с выключателем, без чужих текстов целиком.
 
-Сейчас: 1.1 (PS4, друзья, мгновенные трофеи, поиск по каталогу PlayStation) со сборкой 38
-отправлена на проверку в App Store 2026-12-11; это первая версия в магазине. Дальше: выпустить её
-после одобрения ([backlog/2026-12-11-release-1-1.md](backlog/2026-12-11-release-1-1.md)) и
-проверить iCloud на двух устройствах. Открытое — [backlog/](backlog/).
+Сейчас: Platina в [App Store](https://apps.apple.com/app/id6838333805) с версии 1.1. Дальше:
+проверить iCloud на двух устройствах и выбрать содержание 1.2 ([roadmap.md](roadmap.md)). Открытое — [backlog/](backlog/).
