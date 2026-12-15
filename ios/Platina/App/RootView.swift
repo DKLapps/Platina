@@ -17,7 +17,10 @@ struct RootView: View {
                     SignInView()
                         .transition(.opacity)
                 } else {
-                    OnboardingView { isOnboardingDone = true }
+                    OnboardingView {
+                        isOnboardingDone = true
+                        ProductAnalytics.shared.capture(.onboardingDone)
+                    }
                         .transition(.opacity)
                 }
             case .signedIn:

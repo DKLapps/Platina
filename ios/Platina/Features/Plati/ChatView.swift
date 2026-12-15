@@ -44,7 +44,13 @@ struct ChatView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
-            .onChange(of: thread.messages.count) { _, _ in scrollToEnd(proxy) }
+            .onChange(of: thread.messages.count) { old, new in
+                scrollToEnd(proxy)
+                if new > old, thread.messages.last?.role == .user { ProductAnalytics.shared.capture(.platiMessage) }
+            }
+            .onChange(of: thread.failure) { _, failure in
+                if failure != nil { ProductAnalytics.shared.error(.plati) }
+            }
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
         .safeAreaBar(edge: .bottom) {

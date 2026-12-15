@@ -237,6 +237,7 @@ final class AppModel {
     func startSession(gameId: String) async {
         await sessions.start(gameId: gameId)
         isShowingSession = sessions.current != nil
+        if isShowingSession { ProductAnalytics.shared.capture(.sessionStarted) }
         // Plati plans the session: goals for today, the missables nearby.
         if let session = sessions.current, session.goalTrophyIds.isEmpty, PlatiAvailability.current.canWrite {
             Task { await assistant.planSession(session) }
@@ -333,8 +334,14 @@ final class AppModel {
     }
 
     func signIn(npsso: String) async throws {
-        try await client.signIn(npsso: npsso)
+        do {
+            try await client.signIn(npsso: npsso)
+        } catch {
+            ProductAnalytics.shared.error(.signIn, error)
+            throw error
+        }
         didSignIn()
+        ProductAnalytics.shared.capture(.signedIn)
         // Notifications that were on (or paused when Sony refused the server's grant) get a new
         // grant from the same sign-in.
         let client = client
@@ -357,6 +364,7 @@ final class AppModel {
     /// with the screen that loads.
     func handle(_ error: any Error) {
         if let error = error as? PSNError, error == .sessionExpired || error == .notSignedIn {
+            ProductAnalytics.shared.error(.sessionExpired, error)
             signOutReason = error.userMessage
             phase = .signedOut
         }

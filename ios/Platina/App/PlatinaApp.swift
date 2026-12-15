@@ -39,6 +39,9 @@ struct PlatinaApp: App {
             return
         }
 
+        // Product analytics before anything is counted (ProductAnalytics; off in the demo above).
+        ProductAnalytics.shared.configure()
+
         #if DEBUG
         // Once, from Xcode: the whole iCloud schema into CloudKit's Development (CloudKitSchema).
         if CloudKitSchema.isRequested {

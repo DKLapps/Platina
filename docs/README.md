@@ -13,6 +13,7 @@
 | [domains/screens.md](domains/screens.md) | Экраны: путь, игры, игра, трофей, сессия, ассистент, профиль (§3.1–§3.7) |
 | [domains/design.md](domains/design.md) | Из чего собран интерфейс (DesignKit) |
 | [domains/plati.md](domains/plati.md) | Плати: устройство, инструменты, источники гайдов, прохождение по главам |
+| [domains/analytics.md](domains/analytics.md) | Анонимная статистика в PostHog: события, выключатель |
 | [assistant.md](assistant.md) | Контракт приложения и сервера Плати |
 | [testflight.md](testflight.md) | Сборка, TestFlight, схема CloudKit |
 | [app-store.md](app-store.md) | App Store: политика, App Privacy, заметки для ревью, письма, чек-лист |
