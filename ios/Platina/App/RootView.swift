@@ -60,8 +60,8 @@ struct MainTabView: View {
                 ProfileView()
             }
         }
-        // A tab bar on iPhone, a sidebar on iPad and Mac.
-        .tabViewStyle(.sidebarAdaptable)
+        // A tab bar on iPhone, a sidebar on iPad, tabs at the top on a Mac.
+        .platinaTabStyle()
         .liveSessionAccessory(isEnabled: app.sessions.current != nil) {
             if let session = app.sessions.current {
                 LiveSessionBar(
@@ -119,6 +119,21 @@ struct MainTabView: View {
                 await app.sessions.check()
             }
             try? await Task.sleep(for: .seconds(20))
+        }
+    }
+}
+
+private extension View {
+    /// On a Mac the iPad app's sidebar, hidden or shown, turns into the tab bar and back through a
+    /// system transition that leaves an empty panel and misplaced tabs for two or three seconds
+    /// (seen on Platina 1.3, macOS 27). The owner chose tabs at the top there, with no sidebar
+    /// to hide (2026-12-15).
+    @ViewBuilder
+    func platinaTabStyle() -> some View {
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            tabViewStyle(.tabBarOnly)
+        } else {
+            tabViewStyle(.sidebarAdaptable)
         }
     }
 }

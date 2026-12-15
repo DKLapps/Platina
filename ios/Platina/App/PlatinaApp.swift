@@ -21,6 +21,10 @@ struct PlatinaApp: App {
         // with no Phosphor pair stays Apple's. Siri's App Shortcuts keep Apple symbols. The widget
         // extension sets the same in PlatinaWidgets.
         DesignKitTheme.symbols = .phosphor
+        // A Mac draws the iPad app at 77 %, and Dynamic Type does not reach the text there: every
+        // text style a quarter larger on a Mac (DesignKit 9.5.0). An iPad grows by
+        // .largeScreenTypeSize() in RootView.
+        DesignKitTheme.macTextScale = 1.25
         DesignKitFonts.registerIfNeeded()
         // Every RemotePhoto loads through the app's cache: a picture seen before shows at once,
         // from memory or disk, and is downloaded only once (PhotoCache).
