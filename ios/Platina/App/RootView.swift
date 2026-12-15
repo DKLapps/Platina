@@ -99,6 +99,9 @@ struct MainTabView: View {
                 break
             }
         }
+        // Larger type on an iPad and a Mac (a phone's sizes read small there). Last, so the
+        // sheets above get it as well as the tabs and the screens they push.
+        .largeScreenTypeSize()
     }
 
     /// The loop restarts when the session or the app's state changes.
