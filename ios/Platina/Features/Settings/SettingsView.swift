@@ -7,11 +7,12 @@ import PSNKit
 
 /// Settings, from the gear on the profile: the PSN account, trophy notifications from Plati's
 /// server (`TrophyAlerts`), and whether hidden trophies and the walkthrough's spoilers show at
-/// once or wait for a tap (`DisplaySettings`).
+/// once or wait for a tap (`DisplaySettings`), and the anonymous statistics (`ProductAnalytics`).
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
+    @AppStorage(ProductAnalytics.isEnabledKey) private var sendsStatistics = true
     @State private var isConfirmingSignOut = false
     /// Turning trophy notifications on: Sony's sign-in once more, for the server's own code.
     @State private var isShowingAlertsSignIn = false
@@ -53,6 +54,19 @@ struct SettingsView: View {
                         String(localized: "settings.spoilers"),
                         icon: "text.book.closed",
                         accessory: .toggle($showsSpoilers)
+                    )
+                }
+                FormSection(
+                    header: String(localized: "settings.privacy.header"),
+                    footer: String(localized: "settings.analytics.footer")
+                ) {
+                    UniversalRow(
+                        String(localized: "settings.analytics"),
+                        icon: "chart.bar",
+                        accessory: .toggle(Binding(
+                            get: { sendsStatistics },
+                            set: { ProductAnalytics.shared.setEnabled($0); sendsStatistics = $0 }
+                        ))
                     )
                 }
                 FormSection(header: String(localized: "settings.about.header")) {

@@ -7775,6 +7775,40 @@
         }
       }
     },
+    "settings.analytics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous statistics"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анонимная статистика"
+          }
+        }
+      }
+    },
+    "settings.analytics.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on to help make Platina better. No names, games or trophies."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите, чтобы помочь сделать Platina лучше. Без имён, игр и трофеев."
+          }
+        }
+      }
+    },
     "settings.hiddenTrophies": {
       "extractionState": "manual",
       "localizations": {
@@ -7788,6 +7822,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показывать скрытые трофеи"
+          }
+        }
+      }
+    },
+    "settings.privacy.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфиденциальность"
           }
         }
       }

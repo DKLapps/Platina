@@ -26,6 +26,10 @@ packages:
     exactVersion: "9.4.0"
   PlatinaKit:
     path: Packages/PlatinaKit
+  # Product analytics (docs/domains/analytics.md); the same version as Tenra's.
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    exactVersion: "4.5.1"
 
 targets:
   Platina:
@@ -58,6 +62,8 @@ targets:
         product: PlatinaShared
       - package: PlatinaKit
         product: PlatinaAssistant
+      - package: PostHog
+        product: PostHog
       - target: PlatinaWidgets
     # The App Store's screenshots run as its UI tests (scripts/capture_screenshots.sh).
     scheme:
