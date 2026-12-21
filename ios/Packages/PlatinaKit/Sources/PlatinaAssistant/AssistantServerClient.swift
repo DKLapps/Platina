@@ -7,6 +7,9 @@ public enum AssistantServerError: Error, Equatable {
     case notConfigured
     case invalidRequest(reason: String?)
     case quotaExceeded
+    /// The free tier's limit (402 `pro`): `reason` is "calls" (the month's chat) or "games"
+    /// (Plati builds for one game). The app offers Platina Pro.
+    case proRequired(reason: String?)
     case regionUnavailable
     case disabled
     /// App Attest was missing or refused (`reason` from the server, or "unsupported").
@@ -23,6 +26,7 @@ public enum AssistantServerError: Error, Equatable {
         switch status {
         case 400: return parsed?.error == "attestation" ? .attestation(reason: parsed?.reason) : .invalidRequest(reason: parsed?.reason)
         case 401: return .attestation(reason: parsed?.reason)
+        case 402: return .proRequired(reason: parsed?.reason)
         case 429: return .quotaExceeded
         case 451: return .regionUnavailable
         case 503: return .disabled
@@ -74,6 +78,30 @@ public struct DevTokenSigner: AssistantSigner {
     }
 
     public func reset() async {}
+}
+
+/// Adds the Pro subscription to a signer's headers (docs/assistant.md §2): `x-platina-pro` is the
+/// StoreKit 2 signed transaction of the subscription, or empty on the free tier. An app that
+/// sends it gets the free tier's limits and can offer Pro.
+public struct ProSigner: AssistantSigner {
+    let base: any AssistantSigner
+    let subscription: @Sendable () async -> String?
+
+    /// `subscription` returns the JWS of the current Pro transaction, nil without one.
+    public init(base: any AssistantSigner, subscription: @escaping @Sendable () async -> String?) {
+        self.base = base
+        self.subscription = subscription
+    }
+
+    public func headers(for body: Data) async throws -> [String: String] {
+        var headers = try await base.headers(for: body)
+        headers["x-platina-pro"] = await subscription() ?? ""
+        return headers
+    }
+
+    public func reset() async {
+        await base.reset()
+    }
 }
 
 #if canImport(Darwin)

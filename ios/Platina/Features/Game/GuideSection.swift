@@ -52,8 +52,8 @@ struct GuideSection: View {
                 switch guides.state(for: gameId) {
                 case .building(let step):
                     building(step)
-                case .failed:
-                    StatusBanner(String(localized: "guide.failed"), status: .warning) {
+                case .failed(let code):
+                    BuildFailureBanner(text: String(localized: "guide.failed"), code: code) {
                         Task { await build() }
                     }
                 case .idle:

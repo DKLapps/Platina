@@ -107,6 +107,22 @@ struct WireTests {
         #expect(AssistantConfig.url(host: nil) == nil)
     }
 
+    @Test("The free tier's limit reads as Pro required, with its reason")
+    func proRequired() {
+        let body = Data(#"{"error":"pro","reason":"games","limit":1}"#.utf8)
+        #expect(AssistantServerError.from(status: 402, body: body) == .proRequired(reason: "games"))
+        #expect(AssistantServerError.from(status: 429, body: Data(#"{"error":"quota"}"#.utf8)) == .quotaExceeded)
+    }
+
+    @Test("The Pro signer adds the subscription, or an empty header on the free tier")
+    func proSigner() async throws {
+        let base = DevTokenSigner(token: "dev")
+        let pro = ProSigner(base: base) { "header.payload.signature" }
+        #expect(try await pro.headers(for: Data()) == ["x-platina-dev": "dev", "x-platina-pro": "header.payload.signature"])
+        let free = ProSigner(base: base) { nil }
+        #expect(try await free.headers(for: Data()) == ["x-platina-dev": "dev", "x-platina-pro": ""])
+    }
+
     @Test("JSON values go back as they came")
     func jsonRoundTrip() throws {
         let value: JSONValue = ["type": "thinking", "signature": "abc", "n": 1.5, "list": [true, nil]]

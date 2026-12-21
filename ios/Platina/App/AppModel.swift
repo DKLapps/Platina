@@ -34,6 +34,8 @@ final class AppModel {
     let estimates: PlatinumEstimateService
     /// Trophy notifications from Plati's server, the app closed or not (docs/assistant.md §9).
     let alerts = TrophyAlerts.shared
+    /// Platina Pro, the subscription: lifts Plati's free limits on the server.
+    let pro: ProStore
 
     /// The session screen is open.
     var isShowingSession = false
@@ -59,6 +61,8 @@ final class AppModel {
             language: AppLanguage.psnLanguage
         )
         self.client = client
+        let pro = ProStore()
+        self.pro = pro
         let store = LibraryStore(container: container)
         self.store = store
         sync = LibrarySync(client: client, store: store)
@@ -75,7 +79,7 @@ final class AppModel {
         assistant = AssistantService(
             store: store,
             sessions: sessions,
-            transport: Self.assistantTransport(),
+            transport: Self.assistantTransport(subscription: pro.subscription),
             language: AppLanguage.code,
             gameHelp: gameHelp
         )
@@ -245,8 +249,8 @@ final class AppModel {
     }
 
     /// The server's client: App Attest on a device, the dev token in the Simulator; nil without
-    /// a server (docs/assistant.md §7).
-    private static func assistantTransport() -> (any AssistantTransport)? {
+    /// a server (docs/assistant.md §7). Every request carries the Pro transaction, if any.
+    private static func assistantTransport(subscription: ProStore.Subscription) -> (any AssistantTransport)? {
         if ScreenshotDemo.isOn { return AssistantDemoTransport() }
         guard let url = AssistantConfig.serverURL else { return nil }
         let signer: (any AssistantSigner)?
@@ -257,7 +261,10 @@ final class AppModel {
         } else {
             signer = nil
         }
-        return AssistantServerClient(baseURL: url, signer: signer)
+        return AssistantServerClient(
+            baseURL: url,
+            signer: signer.map { ProSigner(base: $0) { subscription.get() } }
+        )
     }
 
     /// Trophy notifications' client: the server and a signature, as Plati's (nil: unavailable).
@@ -330,6 +337,7 @@ final class AppModel {
             return
         }
         alerts.configure(client: Self.alertsClient())
+        pro.start()
         phase = await client.isSignedIn ? .signedIn : .signedOut
     }
 

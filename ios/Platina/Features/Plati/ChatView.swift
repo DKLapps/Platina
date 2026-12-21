@@ -15,6 +15,7 @@ struct ChatView: View {
 
     @State private var draft = ""
     @State private var photoItem: PhotosPickerItem?
+    @State private var isShowingPro = false
     @FocusState private var isFocused: Bool
 
     /// Plati answers here: the thread has its server, and the device signs requests.
@@ -53,6 +54,7 @@ struct ChatView: View {
             }
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
+        .proSheet(isPresented: $isShowingPro)
         .safeAreaBar(edge: .bottom) {
             MessageComposer(
                 text: $draft,
@@ -109,7 +111,7 @@ struct ChatView: View {
                     role: .outgoing,
                     time: message.date,
                     failure: message.failed ? failureText : nil,
-                    onRetry: message.failed ? { Task { await thread.retry() } } : nil
+                    onRetry: message.failed ? { retry() } : nil
                 )
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -118,7 +120,7 @@ struct ChatView: View {
             VStack(spacing: AppSpacing.xs) {
                 ConversationDivider(eventTitle(message.text), systemImage: "gamecontroller")
                 if message.failed {
-                    InlineRetry(text: failureText) { Task { await thread.retry() } }
+                    InlineRetry(text: failureText) { retry() }
                 }
             }
         case .assistant:
@@ -165,11 +167,21 @@ struct ChatView: View {
         .padding(.top, AppSpacing.xl)
     }
 
+    /// Retry, or Platina Pro's screen when the free limit stopped Plati.
+    private func retry() {
+        if thread.failure == "pro" {
+            isShowingPro = true
+        } else {
+            Task { await thread.retry() }
+        }
+    }
+
     // MARK: Texts
 
     private var failureText: String {
         switch thread.failure {
         case "quota": String(localized: "plati.error.quota")
+        case "pro": String(localized: "plati.error.pro")
         case "region_unavailable": String(localized: "plati.error.region")
         case "disabled": String(localized: "plati.error.disabled")
         case "not_configured": PlatiAvailability.current.message

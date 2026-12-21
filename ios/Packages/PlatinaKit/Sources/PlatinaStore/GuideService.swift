@@ -97,7 +97,7 @@ public final class GuideService {
             }
             states[gameId] = .failed("no_guide")
         } catch {
-            states[gameId] = .failed(String(describing: error))
+            states[gameId] = .failed(WalkthroughService.code(error))
         }
         return nil
     }

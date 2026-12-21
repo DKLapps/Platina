@@ -259,6 +259,7 @@ public final class ChatThread {
         case .notConfigured: "not_configured"
         case .invalidRequest: "invalid"
         case .quotaExceeded: "quota"
+        case .proRequired: "pro"
         case .regionUnavailable: "region_unavailable"
         case .disabled: "disabled"
         case .attestation: "attest"

@@ -314,6 +314,7 @@ public final class WalkthroughService {
             case .notConfigured: return "not_configured"
             case .invalidRequest: return "invalid_request"
             case .quotaExceeded: return "quota"
+            case .proRequired: return "pro"
             case .regionUnavailable: return "region_unavailable"
             case .disabled: return "disabled"
             case .attestation: return "attest"
