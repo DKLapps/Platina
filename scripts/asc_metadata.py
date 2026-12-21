@@ -583,7 +583,7 @@ def main():
                 shot = None
             picture = os.path.join(ROOT, conf["reviewScreenshot"])
             if shot and shot["attributes"].get("assetDeliveryState", {}).get("state") != "FAILED":
-                print("    review screenshot: set")
+                print(f"    review screenshot: set ({shot['attributes'].get('assetDeliveryState', {}).get('state')})")
             elif not os.path.exists(picture):
                 print(f"    review screenshot: missing, and no {conf['reviewScreenshot']} (screenshots_run)")
             else:
