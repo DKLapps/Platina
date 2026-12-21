@@ -574,6 +574,36 @@ def main():
                                     "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": points[territory]}},
                                     "territory": {"data": {"type": "territories", "id": territory}}}}})
 
+            # App Review's picture of the subscription: Platina Pro's screen from a Screenshots run.
+            try:
+                shot = asc.get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot").get("data")
+            except RuntimeError as error:
+                if "404" not in str(error):
+                    raise
+                shot = None
+            picture = os.path.join(ROOT, conf["reviewScreenshot"])
+            if shot and shot["attributes"].get("assetDeliveryState", {}).get("state") != "FAILED":
+                print("    review screenshot: set")
+            elif not os.path.exists(picture):
+                print(f"    review screenshot: missing, and no {conf['reviewScreenshot']} (screenshots_run)")
+            else:
+                print(f"    {'→' if asc.apply else '(would)'} review screenshot {conf['reviewScreenshot']}")
+                if asc.apply:
+                    data = open(picture, "rb").read()
+                    made = asc.request("POST", "/v1/subscriptionAppStoreReviewScreenshots", {"data": {
+                        "type": "subscriptionAppStoreReviewScreenshots",
+                        "attributes": {"fileName": os.path.basename(picture), "fileSize": len(data)},
+                        "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sub["id"]}}}}})["data"]
+                    for op in made["attributes"]["uploadOperations"]:
+                        chunk = data[op["offset"]:op["offset"] + op["length"]]
+                        headers = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
+                        r = requests.request(op["method"], op["url"], headers=headers, data=chunk, timeout=120)
+                        if r.status_code >= 300:
+                            raise RuntimeError(f"upload {os.path.basename(picture)}: {r.status_code}")
+                    asc.request("PATCH", f"/v1/subscriptionAppStoreReviewScreenshots/{made['id']}", {"data": {
+                        "type": "subscriptionAppStoreReviewScreenshots", "id": made["id"],
+                        "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+
             # The free trial for new subscribers, everywhere.
             trial = product.get("freeTrial")
             if trial:

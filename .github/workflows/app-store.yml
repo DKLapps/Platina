@@ -22,6 +22,10 @@ on:
         description: "With the submit part: the build number to pick and send to App Review"
         required: false
         default: ""
+      screenshots_run:
+        description: "Screenshots run id whose raw pictures to read (Platina Pro's review screenshot)"
+        required: false
+        default: ""
       frames_runs:
         description: "Screenshots run ids whose store-frames to upload, space-separated (later ones win)"
         required: false
@@ -61,6 +65,15 @@ jobs:
             cp -R "$dir"/. screenshots/store/
           done
           find screenshots/store -name '*.png' | sort
+
+      - name: Raw screenshots
+        if: inputs.screenshots_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.screenshots_run }}
+        run: |
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name screenshots --dir screenshots/raw
+          find screenshots/raw -name '*pro.png'
 
       - name: App Store Connect API key
         env:

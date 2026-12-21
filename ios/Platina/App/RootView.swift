@@ -44,6 +44,8 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = ScreenshotDemo.screen?.tab ?? .path
+    /// The demo's picture of Platina Pro for App Review.
+    @State private var isShowingDemoPro = ScreenshotDemo.screen == .pro
 
     var body: some View {
         @Bindable var app = app
@@ -77,6 +79,7 @@ struct MainTabView: View {
                 }
             }
         }
+        .proSheet(isPresented: $isShowingDemoPro)
         .sheet(isPresented: $app.isShowingSession) {
             SessionView()
         }

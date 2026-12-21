@@ -20,7 +20,7 @@ on:
         required: false
         default: "ru en"
       screens:
-        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library); empty: all"
+        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library,pro); empty: all but pro"
         required: false
         default: ""
 

@@ -84,7 +84,16 @@ struct ProView: View {
 
     @ViewBuilder
     private var plans: some View {
-        if app.pro.products.isEmpty {
+        if ScreenshotDemo.isOn {
+            // The demo has no App Store: the plans as the store shows them in the USA.
+            VStack(spacing: AppSpacing.md) {
+                DSButton(String(localized: "pro.plan.yearly \("$34.99")"), fullWidth: true) {}
+                Text(verbatim: String(localized: "pro.trial \(7)"))
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+                DSButton(String(localized: "pro.plan.monthly \("$4.99")"), appearance: .secondary, fullWidth: true) {}
+            }
+        } else if app.pro.products.isEmpty {
             if app.pro.failedToLoad {
                 StatusBanner(String(localized: "pro.unavailable"), status: .warning) {
                     Task { await app.pro.loadProducts() }

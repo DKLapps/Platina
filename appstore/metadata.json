@@ -84,6 +84,7 @@
   "subscriptions": {
     "_about": "Platina Pro (docs/decisions/2026-12-21-platina-pro.md): the subscriptions part of scripts/asc_metadata.py. Product ids are in ios/Platina/Features/Pro/ProStore.swift too.",
     "baseTerritory": "USA",
+    "reviewScreenshot": "screenshots/raw/iphone/en/10-pro.png",
     "group": {
       "referenceName": "Platina Pro",
       "localizations": {
