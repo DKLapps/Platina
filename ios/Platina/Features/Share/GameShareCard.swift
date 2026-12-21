@@ -84,7 +84,7 @@ private struct GameShareCard: View {
                         Label {
                             Text(verbatim: "\(model.earned[type])/\(model.defined[type])")
                         } icon: {
-                            Image(symbol: type.systemImage).foregroundStyle(type.color)
+                            Icon(type.systemImage, size: AppIconSize.sm)
                         }
                     }
                 }

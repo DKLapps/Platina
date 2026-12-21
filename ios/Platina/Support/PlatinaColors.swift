@@ -13,7 +13,9 @@ enum PlatinaColors {
 extension TrophyType {
     var color: Color { PlatinaPalette.metal(rawValue) }
 
-    var systemImage: String { "trophy.fill" }
+    /// PlayStation's own cup of this metal (PlatinaPalette.cup), drawn by DesignKit in place of
+    /// a symbol: every `systemImage:` and `Icon` takes it.
+    var systemImage: String { PlatinaPalette.cup(rawValue) }
 
     var title: String {
         switch self {

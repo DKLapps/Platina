@@ -29,6 +29,17 @@ public enum PlatinaPalette {
     public static let silver = Color(red: 150 / 255, green: 158 / 255, blue: 168 / 255)
     public static let bronze = Color(red: 176 / 255, green: 112 / 255, blue: 64 / 255)
 
+    /// PlayStation's own cup of a metal, by its PSN name: an image of the shared asset catalog
+    /// (ios/Shared/TrophyCups.xcassets, in the app and the widgets), drawn wherever DesignKit asks
+    /// for this symbol name once `DesignKitSymbols.images` knows it.
+    public static func cup(_ type: String) -> String { "psn.trophy.\(type)" }
+
+    /// PlayStation's dark cup of a hidden trophy, in place of its icon until it is shown.
+    public static let hiddenCup = cup("hidden")
+
+    /// Every cup's name, for `DesignKitSymbols.images`.
+    public static let cups = ["platinum", "gold", "silver", "bronze", "hidden"].map(cup)
+
     /// A metal by its PSN name (`platinum`, `gold`, `silver`, `bronze`).
     public static func metal(_ type: String) -> Color {
         switch type {

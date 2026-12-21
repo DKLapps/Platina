@@ -156,7 +156,7 @@ struct ProfileView: View {
     @ViewBuilder
     private func platinumShelf(_ stats: LibraryStats) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            SectionHeader(String(localized: "profile.platinums.header"), systemImage: "trophy.fill", tint: TrophyType.platinum.color)
+            SectionHeader(String(localized: "profile.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color)
             if stats.platinums.isEmpty {
                 EmptyState(
                     icon: "trophy",
