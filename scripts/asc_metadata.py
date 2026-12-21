@@ -137,13 +137,13 @@ def main():
         v["attributes"].get("appStoreState") in RELEASED or v["attributes"].get("appVersionState") in RELEASED
         for v in versions
     )
-    if version and version["attributes"]["versionString"] != meta["versionString"]:
+    if version and version["attributes"]["versionString"] != meta["versionString"] and set(parts) - {"subscriptions"}:
         # A version not sent yet takes the number of the builds: a build of 1.1 cannot go with 1.0.
         asc.write("PATCH", f"/v1/appStoreVersions/{version['id']}", {"data": {
             "type": "appStoreVersions", "id": version["id"],
             "attributes": {"versionString": meta["versionString"]},
         }}, f"version {version['attributes']['versionString']} → {meta['versionString']}")
-    if version is None:
+    if version is None and set(parts) - {"subscriptions"}:  # subscriptions need no new version
         version = asc.write("POST", "/v1/appStoreVersions", {"data": {
             "type": "appStoreVersions",
             "attributes": {"platform": "IOS", "versionString": meta["versionString"]},
