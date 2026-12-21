@@ -39,6 +39,7 @@ RU_OVERRIDES = {
     "checklist.progress %lld %lld": "%1$lld из %2$lld",
     "common.hide": "Скрыть",
     "common.locked": "Закрыто",
+    "common.stop": "Остановить",
     "download.pause": "Пауза",
     "download.start": "Скачать",
     "iconStyle.tint.inherit": "Цвет текста",
@@ -54,6 +55,11 @@ RU_OVERRIDES = {
     "section.expanded": "Развёрнуто",
     "thumbnail.saved": "Сохранено",
     "thumbnail.verified": "Проверено",
+    "trophyShelf.locked": "Не получено",
+    "trophyShelf.new": "Новое",
+    "voiceConversation.listening": "Слушаю",
+    "voiceConversation.speaking": "Говорю",
+    "voiceConversation.thinking": "Думаю",
 }
 
 
