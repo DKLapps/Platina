@@ -7,6 +7,7 @@ import { readConfig, type Config, type Env } from "./config";
 import { equalBytes } from "./der";
 import { buildGuide, GUIDE_PROMPT_VERSION, GuideError, readGuide, storeGuide, type ModelCall } from "./guide";
 import { PROMPT_VERSION, type Language } from "./prompt";
+import { allowFreeGame, tierOf } from "./pro";
 import { consumeCall, consumeGuide, refund, type QuotaStatus } from "./quota";
 import { eventStream } from "./sse";
 import {
@@ -163,7 +164,20 @@ async function authenticate(request: Request, env: Env, config: Config, bytes: U
   return `key:${keyId}`;
 }
 
-const quotaRefusal = (quota: QuotaStatus) => fail(429, "quota", { reason: quota.reason, used: quota.used, limit: quota.limit });
+const quotaRefusal = (quota: QuotaStatus) =>
+  quota.reason === "free"
+    ? fail(402, "pro", { reason: "calls", used: quota.used, limit: quota.limit })
+    : fail(429, "quota", { reason: quota.reason, used: quota.used, limit: quota.limit });
+
+/** The caller's tier from `x-platina-pro` (pro.ts). */
+const tier = (request: Request, env: Env, caller: string, config: Config) => tierOf(env.QUOTA, caller, request.headers.get("x-platina-pro"), config);
+
+/** A build on the free tier: only for the games it already has, up to FREE_GAMES. */
+async function freeBuildRefusal(request: Request, env: Env, caller: string, gameId: string, config: Config): Promise<Response | undefined> {
+  if ((await tier(request, env, caller, config)) === "pro") return undefined;
+  const game = await allowFreeGame(env.QUOTA, caller, gameId, config);
+  return game.allowed ? undefined : fail(402, "pro", { reason: "games", limit: game.limit });
+}
 
 async function readBody<T>(request: Request, parse: (raw: string) => T): Promise<{ bytes: Uint8Array; body: T } | Response> {
   const bytes = new Uint8Array(await request.arrayBuffer());
@@ -192,7 +206,7 @@ async function turn(request: Request, env: Env, ctx: ExecutionContext, config: C
 
   const caller = await authenticate(request, env, config, bytes);
   if (caller instanceof Response) return caller;
-  const quota = await consumeCall(env.QUOTA, caller, config);
+  const quota = await consumeCall(env.QUOTA, caller, config, new Date(), await tier(request, env, caller, config));
   if (!quota.allowed) return quotaRefusal(quota);
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
@@ -276,6 +290,8 @@ async function guide(request: Request, env: Env, ctx: ExecutionContext, config: 
     }
   }
 
+  const free = await freeBuildRefusal(request, env, caller, body.game.npCommunicationId, config);
+  if (free) return free;
   const quota = await consumeGuide(env.QUOTA, caller, config);
   if (!quota.allowed) return quotaRefusal(quota);
 
@@ -361,7 +377,7 @@ async function catalogLookup(env: Env, params: URLSearchParams): Promise<Respons
 type BuildOutcome<T> = { result: T; calls: number; usage: { web_search_requests: number } };
 
 /** The common part of the two builds: authenticate, the cache, the quota, the SSE stream. */
-async function walkthroughBuild<Body extends { refresh: boolean }, T>(
+async function walkthroughBuild<Body extends { refresh: boolean; game: { npCommunicationId: string } }, T>(
   request: Request,
   env: Env,
   ctx: ExecutionContext,
@@ -389,6 +405,8 @@ async function walkthroughBuild<Body extends { refresh: boolean }, T>(
     }
   }
 
+  const free = await freeBuildRefusal(request, env, caller, body.game.npCommunicationId, config);
+  if (free) return free;
   const quota = await consumeGuide(env.QUOTA, caller, config);
   if (!quota.allowed) return quotaRefusal(quota);
 

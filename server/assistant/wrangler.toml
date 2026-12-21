@@ -48,6 +48,17 @@ GUIDE_CALL_WEIGHT = "50"
 BLOCKED_COUNTRIES = "RU,BY"
 # The app App Attest assertions must come from: Team ID + bundle id.
 APP_ID = "SY2L2VMQP7.dakacom.Platina"
+# Platina Pro (docs/assistant.md §2). The free tier's limits apply only to app versions that
+# send `x-platina-pro` (older ones cannot sell Pro); "false" lifts them for everyone.
+PRO_ENABLED = "true"
+# The subscription's product ids in App Store Connect.
+PRO_PRODUCTS = "dakacom.Platina.pro.monthly,dakacom.Platina.pro.yearly"
+# Installs one subscription opens Plati on.
+PRO_DEVICES = "10"
+# The free tier: chat model calls per install per month (one question is 2 to 4), and games
+# Plati builds guides and walkthroughs for, per install, for good.
+FREE_MONTHLY_CALLS = "60"
+FREE_GAMES = "1"
 
 # The KV namespaces. Create them once with Actions → Assistant server → setup (or
 # `npx wrangler kv namespace create ...`, server/assistant/README.md) and put their ids here.

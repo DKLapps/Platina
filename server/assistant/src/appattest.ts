@@ -106,7 +106,9 @@ const HASHES: Record<string, string> = {
   [OID.ecdsaSHA384]: "SHA-384",
 };
 
-async function signedBy(child: Certificate, issuer: Certificate): Promise<boolean> {
+/** Whether `issuer`'s key signed `child` (ECDSA on P-256 or P-384). Shared with StoreKit's chain
+ * (pro.ts). */
+export async function signedBy(child: Certificate, issuer: Certificate): Promise<boolean> {
   const curve = CURVES[issuer.curve];
   const hash = HASHES[child.signatureAlgorithm];
   if (!curve || !hash || !equalBytes(child.issuer, issuer.subject)) return false;
@@ -114,7 +116,7 @@ async function signedBy(child: Certificate, issuer: Certificate): Promise<boolea
   return crypto.subtle.verify({ name: "ECDSA", hash }, key, ecdsaRaw(child.signature, curve.size), child.tbs);
 }
 
-const current = (certificate: Certificate, now: Date) => certificate.notBefore <= now && now <= certificate.notAfter;
+export const current = (certificate: Certificate, now: Date) => certificate.notBefore <= now && now <= certificate.notAfter;
 
 async function verifyChain(leaf: Certificate, intermediate: Certificate, roots: Certificate[], now: Date): Promise<void> {
   if (!current(leaf, now) || !current(intermediate, now)) throw new AttestError("certificate_expired");

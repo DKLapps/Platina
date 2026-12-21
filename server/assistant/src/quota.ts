@@ -1,5 +1,6 @@
 import type { Config } from "./config";
 import type { KVLike } from "./kv";
+import type { Tier } from "./pro";
 
 // Soft quotas in Workers KV (docs/assistant.md §2). KV is eventually consistent, so two calls
 // from different locations in the same second can both pass the last slot: acceptable for a
@@ -10,7 +11,7 @@ import type { KVLike } from "./kv";
 //   guides:<key>:<YYYY-MM-DD> guide builds of one key today                  DAILY_GUIDES
 //   calls:all:<YYYY-MM-DD>    every model call today, a guide weighing more  GLOBAL_DAILY_CALLS
 
-export type QuotaReason = "monthly" | "daily" | "global";
+export type QuotaReason = "monthly" | "daily" | "global" | "free";
 
 export interface QuotaStatus {
   allowed: boolean;
@@ -42,9 +43,18 @@ async function read(kv: KVLike, key: string): Promise<number> {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-/** One model call of the chat (POST /v1/turn). `caller` is `key:<App Attest key id>` or `dev`. */
-export async function consumeCall(kv: KVLike, caller: string, config: Config, now = new Date()): Promise<QuotaStatus> {
-  return consume(kv, { key: `calls:${caller}:${month(now)}`, ttl: MONTH_TTL, limit: config.monthlyCalls, reason: "monthly" }, 1, config, now);
+/** One model call of the chat (POST /v1/turn). `caller` is `key:<App Attest key id>` or `dev`.
+ * The free tier has its own, smaller month (FREE_MONTHLY_CALLS, reason "free": the app offers Pro);
+ * both count on the same key, so a person who subscribes mid-month keeps what they used. */
+export async function consumeCall(kv: KVLike, caller: string, config: Config, now = new Date(), tier: Tier = "pro"): Promise<QuotaStatus> {
+  const free = tier === "free";
+  return consume(
+    kv,
+    { key: `calls:${caller}:${month(now)}`, ttl: MONTH_TTL, limit: free ? config.freeMonthlyCalls : config.monthlyCalls, reason: free ? "free" : "monthly" },
+    1,
+    config,
+    now,
+  );
 }
 
 /** One guide build (POST /v1/guide): its own daily count, and `guideCallWeight` calls of the
