@@ -80,5 +80,60 @@
       "CHN"
     ]
   },
-  "copyright": "2026 Daulet Kydrali"
+  "copyright": "2026 Daulet Kydrali",
+  "subscriptions": {
+    "_about": "Platina Pro (docs/decisions/2026-12-21-platina-pro.md): the subscriptions part of scripts/asc_metadata.py. Product ids are in ios/Platina/Features/Pro/ProStore.swift too.",
+    "baseTerritory": "USA",
+    "group": {
+      "referenceName": "Platina Pro",
+      "localizations": {
+        "ru": {
+          "name": "Platina Pro"
+        },
+        "en-US": {
+          "name": "Platina Pro"
+        }
+      }
+    },
+    "products": [
+      {
+        "productId": "dakacom.Platina.pro.yearly",
+        "referenceName": "Platina Pro Yearly",
+        "period": "ONE_YEAR",
+        "groupLevel": 1,
+        "price": "34.99",
+        "freeTrial": "ONE_WEEK",
+        "reviewNote": "Platina Pro lifts the free limits of Plati, the AI assistant: free users get 60 questions a month and a guide and walkthrough for one game; Pro gives up to 3,000 questions a month and guides for every game. The trophy tracker itself is free. Open Settings (gear on the Profile tab) → Platina Pro.",
+        "localizations": {
+          "ru": {
+            "name": "Platina Pro на год",
+            "description": "Плати без ограничений во всех играх"
+          },
+          "en-US": {
+            "name": "Platina Pro, 1 year",
+            "description": "Plati with no limits, in all your games"
+          }
+        }
+      },
+      {
+        "productId": "dakacom.Platina.pro.monthly",
+        "referenceName": "Platina Pro Monthly",
+        "period": "ONE_MONTH",
+        "groupLevel": 1,
+        "price": "4.99",
+        "freeTrial": "ONE_WEEK",
+        "reviewNote": "Platina Pro lifts the free limits of Plati, the AI assistant: free users get 60 questions a month and a guide and walkthrough for one game; Pro gives up to 3,000 questions a month and guides for every game. The trophy tracker itself is free. Open Settings (gear on the Profile tab) → Platina Pro.",
+        "localizations": {
+          "ru": {
+            "name": "Platina Pro на месяц",
+            "description": "Плати без ограничений во всех играх"
+          },
+          "en-US": {
+            "name": "Platina Pro, 1 month",
+            "description": "Plati with no limits, in all your games"
+          }
+        }
+      }
+    ]
+  }
 }

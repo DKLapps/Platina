@@ -5,7 +5,7 @@ Through the App Store Connect API with the repository's key (Actions → App Sto
 subtitle and privacy policy of each language, the categories, the version's description, keywords,
 promotional text and links, the screenshots (scripts/store_frames.py's frames), the age rating
 answers, the notes for App Review, the copyright, the content rights answer, the price and the
-countries. Without --apply it only reads App Store Connect and prints what it would change.
+countries, and Platina Pro's subscriptions (the subscriptions part). Without --apply it only reads App Store Connect and prints what it would change.
 
 What the API cannot do stays in App Store Connect's web pages: App Privacy. The review contact and
 the test account are typed there by the owner (the repository is public), and the build to submit
@@ -37,6 +37,7 @@ RELEASED = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSI
 WHATS_NEW_LIMIT = 4000
 ALL_PARTS = ["info", "texts", "screenshots", "age", "review", "rights", "price", "availability"]
 # "submit" is never in the default: it picks --build for the version and sends it to App Review.
+# "subscriptions" is not either: Platina Pro's group, products, prices and free trial (made once).
 
 
 class ASC:
@@ -443,6 +444,157 @@ def main():
         }, f"countries: {len(chosen)}")
 
 
+    # MARK: Subscriptions (Platina Pro)
+
+    def pages(url, **params):
+        """Every item of a paged list."""
+        items, params = [], {"limit": 200, **params}
+        while url:
+            page = asc.request("GET", url, params=params)
+            items += page["data"]
+            url, params = page.get("links", {}).get("next"), None
+        return items
+
+    def subscriptions_part():
+        conf = meta["subscriptions"]
+        excluded = set(meta["availability"]["excludedTerritories"])
+        groups = pages(f"/v1/apps/{app['id']}/subscriptionGroups")
+        group = next((g for g in groups if g["attributes"]["referenceName"] == conf["group"]["referenceName"]), None)
+        if group:
+            print(f"  group {conf['group']['referenceName']}: {group['id']}")
+        else:
+            made = asc.write("POST", "/v1/subscriptionGroups", {"data": {
+                "type": "subscriptionGroups", "attributes": {"referenceName": conf["group"]["referenceName"]},
+                "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}},
+                f"create group {conf['group']['referenceName']}")
+            if not made:
+                print("  (the rest needs the group: run with apply)")
+                return
+            group = made["data"]
+        have = {l["attributes"]["locale"]: l for l in pages(f"/v1/subscriptionGroups/{group['id']}/subscriptionGroupLocalizations")}
+        for locale, texts in conf["group"]["localizations"].items():
+            if locale in have:
+                wanted = changed(have[locale]["attributes"], texts)
+                if wanted:
+                    asc.write("PATCH", f"/v1/subscriptionGroupLocalizations/{have[locale]['id']}", {"data": {
+                        "type": "subscriptionGroupLocalizations", "id": have[locale]["id"], "attributes": wanted}},
+                        f"group name {locale}: {show(wanted)}")
+            else:
+                asc.write("POST", "/v1/subscriptionGroupLocalizations", {"data": {
+                    "type": "subscriptionGroupLocalizations", "attributes": {"locale": locale, **texts},
+                    "relationships": {"subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": group["id"]}}}}},
+                    f"group name {locale}: {texts['name']}")
+
+        territories = [t["id"] for t in pages("/v1/territories")]
+        chosen = [t for t in territories if t not in excluded]
+        existing = {s["attributes"]["productId"]: s for s in pages(f"/v1/subscriptionGroups/{group['id']}/subscriptions")}
+        for product in conf["products"]:
+            pid = product["productId"]
+            print(f"\n  {pid}")
+            sub = existing.get(pid)
+            if sub:
+                print(f"    exists: {sub['id']} ({sub['attributes'].get('state')})")
+                wanted = changed(sub["attributes"], {"name": product["referenceName"], "reviewNote": product["reviewNote"]})
+                if wanted:
+                    asc.write("PATCH", f"/v1/subscriptions/{sub['id']}", {"data": {
+                        "type": "subscriptions", "id": sub["id"], "attributes": wanted}}, f"update {show(wanted)}")
+            else:
+                made = asc.write("POST", "/v1/subscriptions", {"data": {
+                    "type": "subscriptions",
+                    "attributes": {"name": product["referenceName"], "productId": pid,
+                                   "subscriptionPeriod": product["period"], "groupLevel": product["groupLevel"],
+                                   "familySharable": False, "reviewNote": product["reviewNote"]},
+                    "relationships": {"group": {"data": {"type": "subscriptionGroups", "id": group["id"]}}}}},
+                    f"create {pid} ({product['period']})")
+                if not made:
+                    continue
+                sub = made["data"]
+
+            have = {l["attributes"]["locale"]: l for l in pages(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")}
+            for locale, texts in product["localizations"].items():
+                if locale in have:
+                    wanted = changed(have[locale]["attributes"], texts)
+                    if wanted:
+                        asc.write("PATCH", f"/v1/subscriptionLocalizations/{have[locale]['id']}", {"data": {
+                            "type": "subscriptionLocalizations", "id": have[locale]["id"], "attributes": wanted}},
+                            f"{locale}: {show(wanted)}")
+                else:
+                    asc.write("POST", "/v1/subscriptionLocalizations", {"data": {
+                        "type": "subscriptionLocalizations", "attributes": {"locale": locale, **texts},
+                        "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sub["id"]}}}}},
+                        f"{locale}: {texts['name']}")
+
+            # Countries: the app's own.
+            try:
+                availability = asc.get(f"/v1/subscriptions/{sub['id']}/subscriptionAvailability").get("data")
+            except RuntimeError as error:
+                if "404" not in str(error):
+                    raise
+                availability = None
+            if availability:
+                print("    countries: set")
+            else:
+                asc.write("POST", "/v1/subscriptionAvailabilities", {"data": {
+                    "type": "subscriptionAvailabilities", "attributes": {"availableInNewTerritories": True},
+                    "relationships": {
+                        "subscription": {"data": {"type": "subscriptions", "id": sub["id"]}},
+                        "availableTerritories": {"data": [{"type": "territories", "id": t} for t in chosen]}}}},
+                    f"countries: {len(chosen)}")
+
+            # Prices: the base price in the USA and Apple's equal prices everywhere else.
+            priced = set()
+            for price in pages(f"/v1/subscriptions/{sub['id']}/prices", include="territory"):
+                territory = (price["relationships"].get("territory", {}).get("data") or {}).get("id")
+                if territory:
+                    priced.add(territory)
+            todo = [t for t in chosen if t not in priced]
+            print(f"    prices: {len(priced)} countries set, {len(todo)} to set")
+            if todo:
+                base = conf["baseTerritory"]
+                point = next((p for p in pages(f"/v1/subscriptions/{sub['id']}/pricePoints", **{"filter[territory]": base})
+                              if float(p["attributes"]["customerPrice"]) == float(product["price"])), None)
+                if not point:
+                    raise RuntimeError(f"no price point {product['price']} in {base}")
+                points = {base: point["id"]}
+                for eq in pages(f"/v1/subscriptionPricePoints/{point['id']}/equalizations", include="territory"):
+                    territory = (eq["relationships"].get("territory", {}).get("data") or {}).get("id")
+                    if territory:
+                        points.setdefault(territory, eq["id"])
+                missing = [t for t in todo if t not in points]
+                if missing:
+                    print(f"    no equal price in: {', '.join(missing)}")
+                print(f"    {'→' if asc.apply else '(would)'} price {product['price']} {base} and equal prices in {len(todo) - len(missing)} countries")
+                if asc.apply:
+                    for territory in todo:
+                        if territory in points:
+                            asc.request("POST", "/v1/subscriptionPrices", {"data": {
+                                "type": "subscriptionPrices", "attributes": {"startDate": None, "preserveCurrentPrice": False},
+                                "relationships": {
+                                    "subscription": {"data": {"type": "subscriptions", "id": sub["id"]}},
+                                    "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": points[territory]}},
+                                    "territory": {"data": {"type": "territories", "id": territory}}}}})
+
+            # The free trial for new subscribers, everywhere.
+            trial = product.get("freeTrial")
+            if trial:
+                offered = set()
+                for offer in pages(f"/v1/subscriptions/{sub['id']}/introductoryOffers", include="territory"):
+                    territory = (offer["relationships"].get("territory", {}).get("data") or {}).get("id")
+                    if territory:
+                        offered.add(territory)
+                todo = [t for t in chosen if t not in offered]
+                print(f"    {'→' if asc.apply else '(would)'} free trial {trial} in {len(todo)} countries ({len(offered)} have it)")
+                if asc.apply:
+                    for territory in todo:
+                        asc.request("POST", "/v1/subscriptionIntroductoryOffers", {"data": {
+                            "type": "subscriptionIntroductoryOffers",
+                            "attributes": {"duration": trial, "offerMode": "FREE_TRIAL", "numberOfPeriods": 1,
+                                           "startDate": None, "endDate": None},
+                            "relationships": {
+                                "subscription": {"data": {"type": "subscriptions", "id": sub["id"]}},
+                                "territory": {"data": {"type": "territories", "id": territory}}}}})
+
+
     # MARK: Build and App Review submission
 
     def submit_part():
@@ -482,6 +634,7 @@ def main():
              "screenshots": ("Screenshots", screenshots_part), "age": ("Age rating", age_part), "review": ("App Review", review_part),
              "rights": ("Copyright, content rights", rights_part), "price": ("Price", price_part),
              "availability": ("Countries", availability_part),
+             "subscriptions": ("Subscriptions", subscriptions_part),
              "submit": ("Build and App Review", submit_part)}
     for part in parts:
         asc.step(*steps[part])
