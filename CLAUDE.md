@@ -214,6 +214,11 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   отмечает предупреждением.
 - Цвета металлов трофеев — `TrophyType.color` в `Support/PlatinaColors.swift` (кандидат в
   токены DesignKit).
+- Кубки трофеев — картинки PlayStation (PS5), не символ: `ios/Shared/TrophyCups.xcassets` (в
+  приложении и виджетах), имена `PlatinaPalette.cup(_:)`, `hiddenCup` — тёмный кубок скрытого
+  трофея. `TrophyType.systemImage` — имя кубка: DesignKit рисует его картинкой везде, где берёт
+  символ (`DesignKitSymbols.images`, задаётся в `PlatinaApp` и `PlatinaWidgets`). На экране
+  блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется.
 - DesignKit не несёт строк: его ключи в `Localizable.xcstrings` пишет
   `scripts/designkit_strings.py` (английский — из Gallery DesignKit, русский — из Dalada и Tenra
   или `RU_OVERRIDES` в скрипте). Workflow запускает его при каждом подъёме версии; ключ без

@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaShared
 import PlatinaCore
 import PlatinaStore
 
@@ -626,7 +627,7 @@ struct TrophyRow: View {
     var body: some View {
         ThumbnailRow(title: isSpoilerHidden ? String(localized: "trophy.hidden.title") : trophy.name) {
             if isSpoilerHidden {
-                AchievementMedal(systemImage: "questionmark", color: trophy.type.color, isEarned: false, size: 64)
+                AchievementMedal(systemImage: PlatinaPalette.hiddenCup, color: trophy.type.color, isEarned: false, size: 64)
             } else {
                 RemotePhoto(key: "trophy-row-\(trophy.key)", url: trophy.iconURL)
                     .saturation(trophy.isEarned ? 1 : 0)

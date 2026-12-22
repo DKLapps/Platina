@@ -189,9 +189,7 @@ private struct LatestTrophyView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Header(title: snapshot.title("latest"))
                     Spacer(minLength: 0)
-                    Image(symbol: "trophy.fill")
-                        .font(AppTypography.h2)
-                        .foregroundStyle(PlatinaPalette.metal(trophy.type))
+                    Icon(PlatinaPalette.cup(trophy.type), size: AppIconSize.lg)
                     Text(verbatim: trophy.name)
                         .font(AppTypography.caption)
                         .fontWeight(.semibold)
