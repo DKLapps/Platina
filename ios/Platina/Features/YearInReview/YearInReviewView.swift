@@ -173,7 +173,7 @@ struct YearInReviewView: View {
 
         if !review.platinums.isEmpty {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                SectionHeader(String(localized: "year.platinums.header"), systemImage: "trophy.fill", tint: TrophyType.platinum.color)
+                SectionHeader(String(localized: "year.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color)
                 CardList(review.platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
                     ThumbnailRow(title: trophy.gameName) {
                         RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)

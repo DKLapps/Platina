@@ -1494,6 +1494,24 @@
         }
       }
     },
+    "common.stop": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить"
+          }
+        }
+      }
+    },
     "composer.cancelQuote": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -9878,6 +9896,42 @@
         }
       }
     },
+    "trophyShelf.locked": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не получено"
+          }
+        }
+      }
+    },
+    "trophyShelf.new": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новое"
+          }
+        }
+      }
+    },
     "trophySort.earned": {
       "extractionState": "manual",
       "localizations": {
@@ -9943,6 +9997,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печатает"
+          }
+        }
+      }
+    },
+    "voiceConversation.listening": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушаю"
+          }
+        }
+      }
+    },
+    "voiceConversation.speaking": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaking"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорю"
+          }
+        }
+      }
+    },
+    "voiceConversation.thinking": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinking"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Думаю"
           }
         }
       }

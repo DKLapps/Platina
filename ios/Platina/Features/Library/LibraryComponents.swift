@@ -99,8 +99,7 @@ struct TrophyCountsLine: View {
         HStack(spacing: AppSpacing.sm) {
             ForEach(TrophyType.allCases.filter { defined[$0] > 0 }, id: \.self) { type in
                 HStack(spacing: AppSpacing.xxs) {
-                    Image(symbol: type.systemImage)
-                        .foregroundStyle(type.color)
+                    Icon(type.systemImage, size: AppIconSize.sm)
                     Text(verbatim: "\(earned[type])/\(defined[type])")
                         .monospacedDigit()
                 }

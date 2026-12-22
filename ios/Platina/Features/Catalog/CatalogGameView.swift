@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaShared
 import PlatinaAssistant
 import PlatinaStore
 
@@ -303,8 +304,7 @@ struct TrophyTotalsLine: View {
         HStack(spacing: AppSpacing.md) {
             ForEach(TrophyType.allCases.filter { counts[$0] > 0 }, id: \.self) { type in
                 HStack(spacing: AppSpacing.xxs) {
-                    Image(symbol: type.systemImage)
-                        .foregroundStyle(type.color)
+                    Icon(type.systemImage, size: AppIconSize.sm)
                     Text(verbatim: "\(counts[type])")
                         .monospacedDigit()
                 }
@@ -330,7 +330,7 @@ private struct CatalogTrophyRow: View {
     var body: some View {
         ThumbnailRow(title: isSpoilerHidden ? String(localized: "trophy.hidden.title") : trophy.name) {
             if isSpoilerHidden {
-                AchievementMedal(systemImage: "questionmark", color: trophy.type.color, isEarned: false, size: 64)
+                AchievementMedal(systemImage: PlatinaPalette.hiddenCup, color: trophy.type.color, isEarned: false, size: 64)
             } else {
                 RemotePhoto(key: "trophy-row-\(gameId)-\(trophy.id)", url: trophy.iconURL)
             }

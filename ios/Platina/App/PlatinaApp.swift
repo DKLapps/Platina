@@ -4,6 +4,7 @@ import CoreSpotlight
 import DesignTokens
 import DesignSupport
 import PlatinaStore
+import PlatinaShared
 
 @main
 struct PlatinaApp: App {
@@ -22,6 +23,9 @@ struct PlatinaApp: App {
         // extension sets the same in PlatinaWidgets.
         DesignKitTheme.symbols = .phosphor
         DesignKitFonts.registerIfNeeded()
+        // PlayStation's own trophy cups in place of a symbol (DesignKit's DesignKitSymbols.images):
+        // TrophyType.systemImage names them, the asset catalog is ios/Shared/TrophyCups.xcassets.
+        for cup in PlatinaPalette.cups { DesignKitSymbols.images[cup] = .main }
         // Every RemotePhoto loads through the app's cache: a picture seen before shows at once,
         // from memory or disk, and is downloaded only once (PhotoCache).
         DesignKitPhotoLoader.loader = { key, url in await PhotoCache.shared.image(key: key, url: url) }
