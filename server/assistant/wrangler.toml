@@ -3,12 +3,13 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# No request bodies or responses are logged. Workers observability keeps only the metadata
-# Cloudflare records itself (status, duration, colo) and the server's own lines, which carry
-# status and error codes only.
-[observability]
+# Only the server's own lines and uncaught errors are logged; the lines carry status and error
+# codes only. Cloudflare's invocation logs are off: they keep every request's URL, and
+# /v1/catalog/stratege carries a game's name there (the privacy policy says it is not logged).
+[observability.logs]
 enabled = true
 head_sampling_rate = 1
+invocation_logs = false
 
 [vars]
 # Off switch: "false" answers every turn and guide with 503 `disabled`, calling no model.
