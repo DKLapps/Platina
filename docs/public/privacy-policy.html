@@ -11,7 +11,7 @@
 
     <!-- ENGLISH -->
     <h1 id="en">Privacy Policy</h1>
-    <p class="updated">Last updated: December 15, 2026</p>
+    <p class="updated">Last updated: December 22, 2026</p>
 
     <p>Platina is an unofficial companion app for PlayStation trophy hunters. It is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. This policy explains what stays on your device, what leaves it and why.</p>
 
@@ -19,10 +19,18 @@
     <p>You sign in on Sony's own PlayStation Store page inside the app; the app never sees your password. The keys Sony issues after sign-in are kept only in this device's keychain and are never sent to us. The app asks Sony for your games, trophies and profile directly from your device, as any PlayStation client does. To compare your progress with friends, it reads your PSN friends list and the trophy lists your friends let others see the same way, and keeps them on the device.</p>
 
     <h2>2. Your own data</h2>
-    <p>Your game statuses, play sessions, notes, conversations with Plati and walkthrough progress are stored on your device and, if iCloud is on, in your private iCloud database, which Apple holds under your Apple Account. We cannot read them.</p>
+    <p>Your game statuses, play sessions, notes, the games you want the platinum in, conversations with Plati and walkthrough progress are stored on your device and, if iCloud is on, in your private iCloud database, which Apple holds under your Apple Account. We cannot read them.</p>
+
+    <h2>2a. Game information from our server</h2>
+    <p>Some of what the app shows about a game comes from Platina's server (on Cloudflare), so the app asks it about that game on its own, without Plati:</p>
+    <ul>
+        <li><strong>How hard a platinum is and how long it takes:</strong> after your games update, the app asks about those whose platinum you have not earned yet, up to 20 at a time. It asks about the same game again after 14 days, or after 3 if nothing was found. It also asks about a game you open from the PlayStation Store search. It sends the game's name, PS5 or PS4 and, for a game of yours, the number of its public trophy list. The server looks the game up on Stratege.ru by its name.</li>
+        <li><strong>A guide or walkthrough someone already built:</strong> when you open a game, the app asks whether one is ready. It sends the number of the game's trophy list and your language.</li>
+        <li><strong>What is kept:</strong> only the answer about the game, the same for everyone, for up to 30 days. These requests carry no name, PlayStation ID or installation number, and the server does not write them to its logs. Like any web request, they show your network address; the server uses it only to tell the country and does not keep it.</li>
+    </ul>
 
     <h2>3. Plati, the assistant</h2>
-    <p>Plati is optional: nothing is sent until you write to it, start a session it plans, or ask it to build a guide or a walkthrough.</p>
+    <p>Plati is optional: nothing is sent to it until you write to it, start a session it plans, or ask it to build a guide or a walkthrough.</p>
     <ul>
         <li><strong>What is sent:</strong> your message, a photo of your screen if you attach one, and what Plati looks up on your device to answer: the games, trophies, sessions and walkthrough steps it needs, and whether you chose to see hidden trophies and spoilers.</li>
         <li><strong>Who processes it:</strong> the request goes through Platina's server (on Cloudflare) to Anthropic, which answers with its Claude model. Under its commercial terms Anthropic does not use it to train models and deletes it within 30 days, unless it is flagged for breaking Anthropic's usage policy (then kept up to 2 years) or the law requires otherwise.</li>
@@ -66,7 +74,7 @@
     <!-- РУССКИЙ -->
     <h1 id="ru" lang="ru">Политика конфиденциальности</h1>
     <div lang="ru">
-    <p class="updated">Обновлено: 15 декабря 2026</p>
+    <p class="updated">Обновлено: 22 декабря 2026</p>
 
     <p>Platina — неофициальное приложение для охотников за трофеями PlayStation. Оно не связано с Sony Interactive Entertainment и не одобрено ею. Здесь написано, что остаётся на устройстве, что его покидает и зачем.</p>
 
@@ -74,10 +82,18 @@
     <p>Вы входите на странице PlayStation Store самой Sony внутри приложения; приложение не видит пароль. Ключи, которые Sony выдаёт после входа, хранятся только в связке ключей этого устройства и нам не отправляются. Игры, трофеи и профиль приложение запрашивает у Sony прямо с устройства, как любой клиент PlayStation. Чтобы сравнивать прогресс с друзьями, оно так же читает ваш список друзей PSN и списки трофеев, которые друзья открыли другим, и хранит их на устройстве.</p>
 
     <h2>2. Ваши данные</h2>
-    <p>Статусы игр, игровые сессии, заметки, разговоры с Плати и прогресс прохождений хранятся на устройстве и, если включён iCloud, в вашей личной базе iCloud, которую Apple хранит под вашим Apple Account. Мы их прочитать не можем.</p>
+    <p>Статусы игр, игровые сессии, заметки, список «Хочу платину», разговоры с Плати и прогресс прохождений хранятся на устройстве и, если включён iCloud, в вашей личной базе iCloud, которую Apple хранит под вашим Apple Account. Мы их прочитать не можем.</p>
+
+    <h2>2a. Сведения об играх с нашего сервера</h2>
+    <p>Часть сведений об игре приложение берёт с сервера Platina (на Cloudflare) и спрашивает о ней само, без Плати:</p>
+    <ul>
+        <li><strong>Насколько сложна платина и сколько часов займёт:</strong> после обновления игр приложение спрашивает о тех, где платина ещё не получена, не больше 20 за раз. О той же игре оно спросит снова через 14 дней или через 3, если ничего не нашлось. Ещё оно спрашивает об игре, которую вы открыли из поиска по PlayStation Store. Отправляются название игры, PS5 или PS4 и, если игра ваша, номер её открытого списка трофеев. Сервер ищет игру на Stratege.ru по названию.</li>
+        <li><strong>Гайд или прохождение, которые уже собраны:</strong> когда вы открываете игру, приложение спрашивает, есть ли готовые. Отправляются номер списка трофеев игры и язык.</li>
+        <li><strong>Что хранится:</strong> только ответ об игре, одинаковый для всех, до 30 дней. В этих запросах нет ни имени, ни PlayStation ID, ни номера установки, и сервер не пишет их в журналы. Как при любом запросе в интернете, виден сетевой адрес устройства: по нему сервер определяет только страну и не хранит его.</li>
+    </ul>
 
     <h2>3. Ассистент Плати</h2>
-    <p>Плати — по желанию: ничего не отправляется, пока вы ему не напишете, не начнёте сессию, которую он планирует, или не попросите собрать гайд или прохождение.</p>
+    <p>Плати — по желанию: ему ничего не отправляется, пока вы ему не напишете, не начнёте сессию, которую он планирует, или не попросите собрать гайд или прохождение.</p>
     <ul>
         <li><strong>Что отправляется:</strong> ваше сообщение, фото экрана, если вы его прикрепили, и то, что Плати смотрит на устройстве для ответа: нужные ему игры, трофеи, сессии и шаги прохождения, а также включены ли у вас скрытые трофеи и спойлеры.</li>
         <li><strong>Кто обрабатывает:</strong> запрос идёт через сервер Platina (на Cloudflare) в Anthropic, который отвечает моделью Claude. По своим коммерческим условиям Anthropic не обучает на этом модели и удаляет данные в течение 30 дней, кроме случаев, когда запрос отмечен как нарушающий правила использования Anthropic (тогда хранится до 2 лет) или иное требует закон.</li>
