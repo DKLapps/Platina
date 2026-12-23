@@ -22,6 +22,9 @@ struct PlatinaApp: App {
         // with no Phosphor pair stays Apple's. Siri's App Shortcuts keep Apple symbols. The widget
         // extension sets the same in PlatinaWidgets.
         DesignKitTheme.symbols = .phosphor
+        // Plati is a slime: a dome of jelly with a light in it (DesignKit 9.18.0, the owner's
+        // choice of 2026-12-23). The tab's glyph takes the same shape.
+        DesignKitTheme.creature = .slime
         // A Mac draws the iPad app at 77 %, and Dynamic Type does not reach the text there: every
         // text style a quarter larger on a Mac (DesignKit 9.5.0). An iPad grows by
         // .largeScreenTypeSize() in RootView.
