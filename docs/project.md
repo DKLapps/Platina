@@ -8,6 +8,8 @@ links:
   site: https://dklapps.github.io/Platina/
   store: https://apps.apple.com/app/id6838333805
   testflight: true
+next:
+  title: "1.3 в App Store"
 ---
 # Platina
 
@@ -26,5 +28,7 @@ iPhone и iPad, iOS 26+, на Mac — приложение для iPad; SwiftUI,
 Attest, квоты ассистента, вход без ручных токенов, чужие картинки только со ссылкой на источник и
 с выключателем, без чужих текстов целиком.
 
-Сейчас: Platina в [App Store](https://apps.apple.com/app/id6838333805) с версии 1.1. Дальше:
-проверить iCloud на двух устройствах и выбрать содержание 1.2 ([roadmap.md](roadmap.md)). Открытое — [backlog/](backlog/).
+Сейчас: Platina в [App Store](https://apps.apple.com/app/id6838333805) с версии 1.1, в
+магазине версия 1.2. Дальше: выпустить 1.3 ([задача](backlog/2026-12-22-release-1-3.md)) и проверить
+iCloud на двух устройствах. Что в какой версии — [roadmap.md](roadmap.md), открытое —
+[backlog/](backlog/).
