@@ -171,7 +171,7 @@ struct ChapterView: View {
                 case .building(let step):
                     WalkthroughBuildingCard(step: step)
                 case .failed(let code):
-                    StatusBanner(WalkthroughText.failure(code, steps: true), status: .warning) {
+                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: true), code: code) {
                         Task { await walkthroughs.buildChapter(gameId: gameId, chapterId: chapter.id) }
                     }
                 case .idle:

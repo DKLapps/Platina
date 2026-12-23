@@ -28,6 +28,11 @@ export interface Env {
   GUIDE_CALL_WEIGHT?: string;
   BLOCKED_COUNTRIES?: string;
   APP_ID?: string;
+  PRO_ENABLED?: string;
+  PRO_PRODUCTS?: string;
+  PRO_DEVICES?: string;
+  FREE_MONTHLY_CALLS?: string;
+  FREE_GAMES?: string;
   /** Trophy watchers, one per install (docs/assistant.md §9). */
   WATCHERS?: DurableObjectNamespace;
   /** Secret: 32 bytes in Base64 sealing the watchers' PSN tokens (made once by the deploy). */
@@ -76,6 +81,18 @@ export interface Config {
   blockedCountries: Set<string>;
   /** TEAMID.bundle-id, the app App Attest assertions must come from. */
   appId: string;
+  /** The bundle id StoreKit transactions must carry (appId without the team). */
+  bundleId: string;
+  /** The free tier's limits apply (to apps that send `x-platina-pro`). */
+  proEnabled: boolean;
+  /** Product ids of the Pro subscription. */
+  proProducts: Set<string>;
+  /** Installs one subscription opens Plati on. */
+  proDevices: number;
+  /** Model calls of the chat per install per calendar month (UTC) on the free tier. */
+  freeMonthlyCalls: number;
+  /** Games the free tier builds guides and walkthroughs for, per install, for good. */
+  freeGames: number;
 }
 
 function int(value: string | undefined, fallback: number): number {
@@ -113,5 +130,16 @@ export function readConfig(env: Partial<Env>): Config {
         .filter(Boolean),
     ),
     appId: env.APP_ID || "SY2L2VMQP7.dakacom.Platina",
+    bundleId: (env.APP_ID || "SY2L2VMQP7.dakacom.Platina").replace(/^[^.]+\./, ""),
+    proEnabled: env.PRO_ENABLED !== "false",
+    proProducts: new Set(
+      (env.PRO_PRODUCTS ?? "dakacom.Platina.pro.monthly,dakacom.Platina.pro.yearly")
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean),
+    ),
+    proDevices: Math.max(1, int(env.PRO_DEVICES, 10)),
+    freeMonthlyCalls: int(env.FREE_MONTHLY_CALLS, 60),
+    freeGames: int(env.FREE_GAMES, 1),
   };
 }

@@ -16,10 +16,20 @@ struct SettingsView: View {
     @State private var isConfirmingSignOut = false
     /// Turning trophy notifications on: Sony's sign-in once more, for the server's own code.
     @State private var isShowingAlertsSignIn = false
+    @State private var isShowingPro = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                FormSection {
+                    UniversalRow(
+                        String(localized: "pro.name"),
+                        icon: "crown",
+                        value: app.pro.isPro ? String(localized: "pro.status.active") : nil,
+                        hint: app.pro.isPro ? nil : String(localized: "pro.settings.hint"),
+                        accessory: .action { isShowingPro = true }
+                    )
+                }
                 FormSection(header: String(localized: "profile.account.header")) {
                     UniversalRow(
                         String(localized: "profile.account.synced"),
@@ -80,6 +90,7 @@ struct SettingsView: View {
         .background(AppColors.Background.page)
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .proSheet(isPresented: $isShowingPro)
         .sheet(isPresented: $isShowingAlertsSignIn) {
             SonyLoginSheet { result in
                 isShowingAlertsSignIn = false

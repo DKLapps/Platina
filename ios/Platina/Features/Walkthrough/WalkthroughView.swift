@@ -36,7 +36,7 @@ struct WalkthroughSection: View {
                 case .building(let step):
                     WalkthroughBuildingCard(step: step)
                 case .failed(let code):
-                    StatusBanner(WalkthroughText.failure(code, steps: false), status: .warning) {
+                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: false), code: code) {
                         Task { await walkthroughs.build(gameId: game.id) }
                     }
                 case .idle:

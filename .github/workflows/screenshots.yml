@@ -20,7 +20,7 @@ on:
         required: false
         default: "ru en"
       screens:
-        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library); empty: all"
+        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library,pro); empty: all but pro"
         required: false
         default: ""
 
@@ -68,6 +68,8 @@ jobs:
       # The store's frames (scripts/store_frames.py): each picture under its headline in Inter on
       # a dark page; Inter is DesignKit's, at the version the app builds with.
       - name: Store frames
+        # Platina Pro's picture is for App Review, not the store: no frame.
+        if: inputs.screens != 'pro'
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"DesignKit:\s*\n\s*url:.*\n\s*exactVersion:\s*\"([^\"]+)\"", open("ios/project.yml").read()).group(1))')
           git clone --depth 1 --branch "$VERSION" https://github.com/DKLapps/DesignKit "$RUNNER_TEMP/DesignKit"

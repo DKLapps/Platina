@@ -159,7 +159,7 @@ struct WalkthroughRebuildControl: View {
         case .building(let step):
             WalkthroughBuildingCard(step: step)
         case .failed(let code):
-            StatusBanner(WalkthroughText.failure(code, steps: steps), status: .warning) { start() }
+            BuildFailureBanner(text: WalkthroughText.failure(code, steps: steps), code: code) { start() }
         case .idle:
             DSButton(title, systemImage: "arrow.clockwise", appearance: .flat, size: .small) {
                 isConfirming = true

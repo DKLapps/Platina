@@ -135,6 +135,28 @@ describe("App Attest", () => {
   });
 });
 
+describe("the free tier", () => {
+  it("offers Pro when a free install runs out of chat calls or games", async () => {
+    const attest = await registered();
+    const quota = new MemoryKV();
+    const config = { FREE_MONTHLY_CALLS: "0", FREE_GAMES: "0" };
+
+    const payload = body([userTurn("hi")]);
+    const turn = await worker.fetch(post("/v1/turn", { ...(await signedHeaders(payload, 1)), "x-platina-pro": "" }, payload), env(config, { attest, quota }), ctx);
+    expect(turn.status).toBe(402);
+    expect(await turn.json()).toEqual({ error: "pro", reason: "calls", used: 0, limit: 0 });
+
+    const guide = guideBody();
+    const build = await worker.fetch(post("/v1/guide", { ...(await signedHeaders(guide, 2)), "x-platina-pro": "" }, guide), env(config, { attest, quota }), ctx);
+    expect(build.status).toBe(402);
+    expect(await build.json()).toEqual({ error: "pro", reason: "games", limit: 0 });
+
+    // An app that cannot sell Pro yet (no header) keeps the old limits.
+    const old = await worker.fetch(post("/v1/turn", await signedHeaders(payload, 3), payload), env({ ...config, MONTHLY_CALLS: "0" }, { attest, quota }), ctx);
+    expect(await old.json()).toMatchObject({ error: "quota", reason: "monthly" });
+  });
+});
+
 describe("the developer token", () => {
   it("lets the simulator past App Attest only while DEV_TOKEN is set", async () => {
     const payload = body([userTurn("hi")]);

@@ -113,6 +113,8 @@ enum ProductEvent: String, Sendable {
     case sessionStarted = "session_started"
     /// A message to Plati.
     case platiMessage = "plati_message"
+    /// Platina Pro bought (a trial counts).
+    case proPurchased = "pro_purchased"
 }
 
 /// Where an error happened, from a fixed list.
