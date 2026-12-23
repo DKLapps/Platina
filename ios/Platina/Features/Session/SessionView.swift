@@ -73,9 +73,10 @@ struct SessionView: View {
             }
             .onChange(of: app.celebration) { _, celebration in
                 guard let celebration else { return }
-                banner = celebration.isPlatinum
-                    ? String(localized: "session.platinum")
-                    : String(localized: "session.newTrophies \(celebration.trophyNames.joined(separator: ", "))")
+                // A platinum has a moment of its own over the whole app (PlatinumMoment.swift).
+                if !celebration.isPlatinum {
+                    banner = String(localized: "session.newTrophies \(celebration.trophyNames.joined(separator: ", "))")
+                }
                 app.celebrationShown()
             }
         }

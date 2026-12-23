@@ -25,6 +25,9 @@ enum ScreenshotDemo {
         /// Not in the store's frames: Platina Pro's screen, the subscriptions' picture for App
         /// Review (asc_metadata.py, the subscriptions part).
         case pro
+        /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
+        /// at on a simulator.
+        case trophy, platinum, year
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -34,7 +37,7 @@ enum ScreenshotDemo {
             case .path, .session, .pathGame: .path
             case .library, .game, .guide, .walkthrough, .chapter: .games
             case .plati: .plati
-            case .profile, .pro: .profile
+            case .profile, .pro, .trophy, .platinum, .year: .profile
             }
         }
 
@@ -117,6 +120,10 @@ enum ScreenshotDemo {
 
         // Plati's answer, with its cards, in the Plati tab.
         await app.assistant.thread(gameId: nil).send(AssistantDemoTransport.question(language: AppLanguage.code))
+
+        if screen == .platinum, let game = (try? store.games())?.first(where: \.isPlatinumEarned) {
+            app.celebratePlatinum(gameId: game.id)
+        }
     }
 
     private static let plans: [(String, GamePlanStatus)] = [

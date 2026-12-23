@@ -9,7 +9,8 @@ import PlatinaStore
 
 /// One year of trophies (docs/domains/screens.md §3.7, "Итоги года"): the platinums, the
 /// trophies, the games, the hours in new games, the best month, the rarest trophy, the longest
-/// game; a picture of it for Stories. Opens from the profile.
+/// game; a picture of it for Stories. Opens from the end of the year's story (`YearStoryView`), which
+/// plays again from here, any year of them.
 struct YearInReviewView: View {
     @Environment(AppModel.self) private var app
     @Query private var games: [GameRecord]
@@ -17,6 +18,7 @@ struct YearInReviewView: View {
     @State private var year = YearInReviewCalculator.defaultYear()
     @State private var trophies: [EarnedTrophy]?
     @State private var isSharing = false
+    @State private var isShowingStory = false
     @State private var openedGame: String?
 
     /// What the review depends on: the earned trophies of each game and its time.
@@ -34,9 +36,7 @@ struct YearInReviewView: View {
         guard let trophies else { return nil }
         return YearInReviewCalculator.compute(
             year: year,
-            games: games.map {
-                YearReviewGame(id: $0.id, name: $0.name, playTime: $0.playSeconds, firstPlayed: $0.firstPlayed, iconURL: $0.iconURL)
-            },
+            games: games.map(\.yearReview),
             trophies: trophies
         )
     }
@@ -103,10 +103,16 @@ struct YearInReviewView: View {
                 YearShareSheet(review: review, onlineId: profiles.first?.onlineId)
             }
         }
+        .fullScreenCover(isPresented: $isShowingStory) {
+            YearStoryView(year: year)
+        }
     }
 
     @ViewBuilder
     private func content(_ review: YearInReview) -> some View {
+        DSButton(String(localized: "year.story.play"), systemImage: "play.fill", appearance: .secondary, fullWidth: true) {
+            isShowingStory = true
+        }
         StatsStrip(items: [
             .init(value: review.earned.platinum.formatted(), title: String(localized: "profile.stat.platinums")),
             .init(value: review.earned.total.formatted(), title: String(localized: "profile.stat.trophies")),

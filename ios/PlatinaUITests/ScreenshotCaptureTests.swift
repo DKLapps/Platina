@@ -17,8 +17,10 @@ import XCTest
 
 final class ScreenshotCaptureTests: XCTestCase {
     /// In the store's order: what Platina is first.
-    /// "pro" last and only when asked: Platina Pro's screen for App Review, not the store.
-    private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library", "pro"]
+    /// The `extras` last and only when asked: Platina Pro's screen for App Review and the screens
+    /// the store does not show.
+    private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library"] + extras
+    private static let extras = ["pro", "trophy", "platinum", "year"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -34,7 +36,7 @@ final class ScreenshotCaptureTests: XCTestCase {
             .map { Set($0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }) }
             .flatMap { $0.isEmpty ? nil : $0 }
 
-        for (index, screen) in Self.screens.enumerated() where only?.contains(screen) ?? (screen != "pro") {
+        for (index, screen) in Self.screens.enumerated() where only?.contains(screen) ?? !Self.extras.contains(screen) {
             let app = XCUIApplication()
             app.launchArguments = [
                 "-ScreenshotDemo",

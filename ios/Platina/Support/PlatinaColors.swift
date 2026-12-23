@@ -1,4 +1,5 @@
 import SwiftUI
+import DesignComponents
 import PSNKit
 import PlatinaShared
 
@@ -23,6 +24,24 @@ extension TrophyType {
         case .gold: String(localized: "trophy.type.gold")
         case .silver: String(localized: "trophy.type.silver")
         case .bronze: String(localized: "trophy.type.bronze")
+        }
+    }
+}
+
+/// DesignKit's 3D cups (TrophyCup, TrophyShelf) as the app draws them.
+enum TrophyCupStyle {
+    /// The symbol on every cup: a real symbol, since a cup's picture cannot be struck on metal.
+    static let symbol = "trophy.fill"
+}
+
+extension TrophyType {
+    /// The metal of its 3D cup.
+    var tier: UnlockMedal.Tier {
+        switch self {
+        case .platinum: .platinum
+        case .gold: .gold
+        case .silver: .silver
+        case .bronze: .bronze
         }
     }
 }
