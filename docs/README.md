@@ -16,7 +16,7 @@
 | [domains/analytics.md](domains/analytics.md) | Анонимная статистика в PostHog: события, выключатель |
 | [assistant.md](assistant.md) | Контракт приложения и сервера Плати |
 | [testflight.md](testflight.md) | Сборка, TestFlight, схема CloudKit |
-| [app-store.md](app-store.md) | App Store: политика, App Privacy, заметки для ревью, письма, чек-лист |
+| [app-store.md](app-store.md) | App Store: политика, App Privacy, заметки для ревью, источники гайдов, чек-лист |
 | [release.md](release.md) | Как выпускать версию: шаги, что делает владелец, подводные камни |
 | [backlog/](backlog/) | Открытые задачи |
 | [plans/](plans/) | Дизайн-документы и планы в работе (сейчас нет) |
