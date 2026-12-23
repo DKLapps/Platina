@@ -46,3 +46,42 @@ Tenra, зелёный Dalada, малиновый Platina — три прилож
 `UIImage.symbol(_:)`; DesignKit подставляет пару Phosphor, имя без пары остаётся символом
 Apple. `Image(systemName:)` и `systemImage:` у системных вью линт DesignKit отмечает
 (`system-symbol`). Иконки App Shortcuts (`systemImageName:`) остаются символами Apple.
+
+## DesignKit в приложении
+
+- Версию двигает workflow **DesignKit update** (`.github/workflows/designkit.yml`), как в Tenra
+  и Dalada, а не человек. Раз в сутки (03:41 UTC) и вручную (Actions → DesignKit update) он
+  смотрит последний релиз DesignKit (тег `X.Y.Z`, его заметки — GitHub Release тега). Если тот
+  новее, workflow меняет `exactVersion` в `ios/project.yml`, проверяет код линтом DesignKit новой
+  версии, переносит её строки (`scripts/designkit_strings.py`) и блок DesignKit в `CLAUDE.md`,
+  собирает приложение, гоняет тесты PlatinaKit на симуляторе и коммитит «Update DesignKit to
+  X.Y.Z» в `main` от `github-actions[bot]`. Красный прогон `main` не трогает: причина — в его
+  логе. Версия уже последняя — в сводке прогона «is the latest release». Коммит бота не запускает
+  `ios.yml` (коммиты `GITHUB_TOKEN` других workflow не запускают): те же проверки идут в нём
+  самом. Новый компонент, которого ещё нет в релизе, — PR в DesignKit; после релиза workflow
+  поднимет версию сам (или запусти его вручную).
+- Акцент: `DesignKitTheme.accent = PlatinaColors.accent` в `PlatinaApp.init()`, тот же цвет в
+  `AccentColor`.
+- Поверхности — серая заливка, не стекло: `DesignKitTheme.surface = .fill` там же (DesignKit
+  8.12.0, решение владельца 2026-11-23: меньше Liquid Glass). Карточки, секции, чипы, плитки и
+  плашки иконок — серые на белой странице; кнопки, таб-бар и поле чата остаются стеклом. Фон
+  экранов — `AppColors.Background.page` (белый): на сером фоне карточки
+  сольются. Своя серая фигура внутри карточки — `AppColors.Background.container` /
+  `.containerStrong`, не `Background.card`.
+- Обновить потягиванием — `.dsRefreshable { … }` (DesignKit 8.21.0): то же замыкание, что у
+  `.refreshable`, но над экраном из Dynamic Island вытекает ртуть и становится акцентом. Ставится
+  на сам `ScrollView` или `List` (читает его прокрутку), не на `NavigationStack` или контейнер
+  вокруг него (`ScrollViewReader` в `GameView`); системный `.refreshable` линт DesignKit
+  считает ошибкой.
+- Цвета металлов трофеев — `TrophyType.color` в `Support/PlatinaColors.swift` (кандидат в
+  токены DesignKit).
+- Кубки трофеев — картинки PlayStation (PS5), не символ: `ios/Shared/TrophyCups.xcassets` (в
+  приложении и виджетах), имена `PlatinaPalette.cup(_:)`, `hiddenCup` — тёмный кубок скрытого
+  трофея. `TrophyType.systemImage` — имя кубка: DesignKit рисует его картинкой везде, где берёт
+  символ (`DesignKitSymbols.images`, задаётся в `PlatinaApp` и `PlatinaWidgets`). На экране
+  блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется.
+- DesignKit не несёт строк: его ключи в `Localizable.xcstrings` пишет
+  `scripts/designkit_strings.py` (английский — из Gallery DesignKit, русский — из Dalada и Tenra
+  или `RU_OVERRIDES` в скрипте). Workflow запускает его при каждом подъёме версии; ключ без
+  русского останавливает подъём — добавь перевод в `RU_OVERRIDES` и запусти workflow снова.
+  Вручную: `python3 scripts/designkit_strings.py --designkit <DesignKit> --ru <Dalada>/ios/Dalada/Localizable.xcstrings --ru <Tenra>/Tenra/ru.lproj/Localizable.strings`.

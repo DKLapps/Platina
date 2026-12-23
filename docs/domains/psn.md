@@ -44,6 +44,64 @@ Stratege ([assistant.md §10](../assistant.md)).
 Чего в PSN нет: подсказок, сложности, времени до платины, списка пропускаемых трофеев,
 дорожной карты. Это делает ИИ с веб-поиском ([§5](plati.md)).
 
+## В приложении (`PSNKit`)
+
+- API неофициальный (как у psn-api, PSNAWP); всё обращение к нему — только в `PSNKit`.
+- Вход (`SonyLoginSheet`): вход PlayStation Store в `WKWebView` (`PSNAuth.storeSignInURL`,
+  веб-клиент Sony, UA Safari, данные не сохраняются). Когда Sony возвращает на
+  `web.np.playstation.com/api/session/v1/session`, приложение отменяет переход и берёт `npsso`
+  из cookie (или со страницы `ssocookie`), затем меняет его на код клиента PlayStation App
+  (`authorize` с cookie `npsso` → редирект `com.scee.psxandroid.scecompcall://redirect?code=…`)
+  и токены. Запасной путь — токен NPSSO вручную. URL-scheme PlayStation App приложение **не
+  регистрирует**.
+- Токены — в Keychain (`KeychainTokenStore`), на наш сервер они не уходят. Исключение — только
+  уведомления о трофеях (1.1, их включает сам человек): приложение просит у Sony из `npsso` входа
+  второй код авторизации и отдаёт серверу его, а сервер меняет код на **свои** токены
+  ([assistant.md](../assistant.md) §9). Токены телефона и тогда остаются на телефоне.
+- Страница входа клиента PlayStation App (`/sonyacct/signin` с нашим `client_id`) у части людей
+  не грузится нигде, даже в Safari («Время соединения с сервером истекло»; у пользователей GOG
+  Galaxy то же). Вход на store.playstation.com (веб-клиент) у них работает, и после него
+  `ssocookie` отдаёт `npsso`: поэтому вход приложения идёт через Store. На playstation.com
+  Safari может не оставить `npsso`. Сервис входа Store возвращает только на playstation.com
+  (другой `redirect_uri` — `400`), поэтому системное окно Safari (`webAuthenticationSession`)
+  для него не годится: ему некуда вернуться.
+- Где-то DNS подменяет адрес `m.np.playstation.com` (адреса не Akamai, TLS обрывается,
+  `URLError -1200`): у владельца на Wi-Fi, на сотовой сети всё работает. Поэтому
+  `URLSessionTransport` при таком сбое переключает приложение на свой зашифрованный DNS
+  (`NameResolution`: DNS-over-HTTPS Google, для всего приложения) и повторяет запрос один раз;
+  сработавший режим запоминается.
+- Тесты `PSNKit` идут на JSON-фикстурах (`Tests/PSNKitTests/Fixtures`) через `MockTransport`;
+  сеть в тестах не трогается. Фикстуры собраны по моделям psn-api и сверены с настоящими
+  ответами из [andshrew/PlayStation-Trophies](https://github.com/andshrew/PlayStation-Trophies/blob/master/docs/APIv2.md)
+  (psn-api ошибается: `trophyLevel` — число, не строка). Модели читают поля терпимо там, где
+  PSN и библиотеки расходятся.
+- Game Help (подсказки PlayStation к трофеям): `PSNGameHelp.swift`, GraphQL
+  `graphql/v1/op` с сохранёнными хэшами приложения PlayStation и заголовком
+  `apollographql-client-name`; `GameHelpService` в PlatinaStore (кэш на запуск) — для
+  `GameHelpSection` на экране трофея, метки в списке трофеев и инструмента Плати
+  `get_game_help`. Ошибка (например, Sony сменила хэш) — раздел молча не
+  показывается.
+- Арт игры: список сыгранного (`gamelist/v2`) несёт `concept.media.images` — картинки магазина
+  с типом: `GAMEHUB_COVER_ART` (16:9, обложка страницы игры на PS5, без названия),
+  `BACKGROUND_LAYER_ART`/`BACKGROUND`, `PORTRAIT_BANNER` (2:3 постер, название обычно на нём),
+  `LOGO` (название, прозрачный PNG), `MASTER`, скриншоты, у многих игр PS5 — `HERO_CHARACTER`
+  (персонаж, прозрачный квадрат: консоль рисует его во всю высоту поверх `BACKGROUND_LAYER_ART`,
+  так получается обложка хаба). `PlayedGame.keyArtURL` (обложка хаба, фон, постер) и `logoURL` →
+  `GameRecord.artURL`/`logoURL`; `heroLayers` (фон и персонаж, только парой из одного издания) →
+  `GameRecord.backdropURL`/`characterURL`: шапка экрана игры из двух слоёв, где они есть
+  (персонаж целиком под панелью, а не плечо из обрезанной обложки), иначе обложка.
+- Картинки (арт, логотипы, иконки трофеев, аватары) грузит `RemotePhoto` DesignKit через
+  `PhotoCache` (`DesignKitPhotoLoader`, настроен в `PlatinaApp`): память, пока приложение
+  открыто, и диск (Caches, до 300 МБ, в HEIC) между запусками; каждая качается один раз, в
+  размере своего места на экране (`PhotoCache.pixelSize` по ключу). Серверы картинок PSN
+  (`image.api`, `psnobj`) сами отдают копию нужного размера по `?w=` (`PSNImageURL.sized`):
+  иконка трофея PS5 в списке 90 КБ вместо 400. Ключ картинки не меняют без нужды: со старым
+  ключом всё скачивается заново. Не грузить картинки в обход него.
+- Сбои запросов PSN и синхронизации пишутся в системный журнал (`PSNLog`, категория `PSN` и
+  `Sync`): пути и коды ошибок, без токенов. Первым делом проси у владельца эти строки из
+  консоли Xcode.
+- Запросы PSN бережём: у Sony неопубликованные лимиты. Без лишних повторов и опросов.
+
 ## Риски
 
 - API неофициальный: Sony может его поменять. Весь доступ к PSN живёт в одном модуле (`PSNKit`),
