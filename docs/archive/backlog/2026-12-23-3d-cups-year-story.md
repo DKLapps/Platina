@@ -6,6 +6,7 @@ size: m
 created: 2026-12-23
 updated: 2026-12-23
 branch: claude/project-thread-l6xk86
+pr: 69
 ---
 # Объёмные кубки и итоги года историей
 
