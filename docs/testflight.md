@@ -82,5 +82,8 @@ Workflow `.github/workflows/testflight.yml`, запуск вручную (Action
   `CLOUDKIT_MANAGEMENT_TOKEN` — токен управления из CloudKit Console): `export` печатает схемы
   Development и Production, `import` заливает `ios/CloudKit/schema.ckdb` в Development. В
   Production схему переносит только кнопка Deploy Schema Changes в CloudKit Console.
+- Символы для отчётов о сбоях (dSYM) сборка выгружает в PostHog; ушли ли они, говорит сводка
+  прогона. Секрета нет, нужен trusted workload в PostHog ([domains/analytics.md](domains/analytics.md),
+  «Сбои»). Без него сборка идёт как обычно.
 - Плати: хост сервера — в `ios/Config/Platina.xcconfig`; переменная репозитория
   `PLATINA_ASSISTANT_HOST`, если задана, его заменяет (пустая — нет).

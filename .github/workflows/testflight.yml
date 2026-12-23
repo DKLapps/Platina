@@ -9,6 +9,10 @@ name: TestFlight
 #   - optional repository variable PLATINA_ASSISTANT_HOST: Plati's server (docs/assistant.md §7).
 # The first archive is easiest from Xcode on a Mac (it registers the App Group and the iCloud
 # container); after that this workflow signs automatically with the API key.
+#
+# The archive's dSYMs also go to PostHog error tracking (docs/domains/analytics.md): no secret, hog
+# logs in with the job's OIDC token once PostHog trusts this repository. Without that the build
+# goes on, and the run's summary says that the symbols did not go.
 
 on:
   workflow_dispatch:
@@ -27,6 +31,10 @@ jobs:
     # Connect requires from April 2027.
     runs-on: xcode-27
     timeout-minutes: 60
+    # id-token: hog (PostHog's CLI) logs in with the job's OIDC token to upload the dSYMs.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
 
@@ -53,6 +61,16 @@ jobs:
         run: |
           xcodebuild -version
           echo "iOS SDK $(xcrun --sdk iphoneos --show-sdk-version)"
+
+      # hog on PATH for the app's "PostHog dSYMs" build phase (scripts/posthog-upload-dsyms.sh). The
+      # same pin as Tenra's testflight.yml: unpinned, the action once picked a version whose GitHub
+      # release did not exist yet. Raise it together with the darwin-arm64 line of the new version's
+      # SHA256SUMS.
+      - uses: PostHog/setup-hog@v1
+        continue-on-error: true
+        with:
+          version: 1.2.1
+          sha256: 32dd0ffbf48b876d290a7e4f569633275316f38774bd677e0d41239028c8f6ae
 
       - name: Generate Xcode project
         working-directory: ios
@@ -81,6 +99,10 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          # PostHog project "Platina" (US Cloud) for the dSYM upload.
+          HOG_HOST: https://us.posthog.com
+          HOG_PROJECT_ID: "806320"
+          DSYM_RESULT_FILE: ${{ runner.temp }}/dsym-result
         run: |
           BUILD_NUMBER=$((10 + GITHUB_RUN_NUMBER))
           echo "Build number: $BUILD_NUMBER"
@@ -97,6 +119,17 @@ jobs:
             -quiet \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             DEVELOPMENT_TEAM="$TEAM_ID"
+
+      - name: Symbols in the summary
+        env:
+          DSYM_RESULT_FILE: ${{ runner.temp }}/dsym-result
+        run: |
+          if [ "$(cat "$DSYM_RESULT_FILE" 2>/dev/null)" = "uploaded" ]; then
+            echo "Crash symbols (dSYMs) are in PostHog." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Crash symbols did not go to PostHog: this build's crashes will show addresses, not function names. PostHog has to trust DKLapps/Platina (docs/domains/analytics.md); the reason is in the Archive step's warnings."
+            echo "⚠️ Crash symbols (dSYMs) did not go to PostHog: see docs/domains/analytics.md." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload to App Store Connect
         env:
