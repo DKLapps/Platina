@@ -117,6 +117,14 @@ jobs:
             exit 1
           fi
 
+      # The script above copies the keys DesignKit lists; this one asks the other way round: every
+      # string the code needs through DesignKit is in our catalog (DesignKit 9.17.1 and later).
+      - name: Every DesignKit string the code needs is there
+        run: |
+          python3 "$DESIGNKIT/scripts/designkit_strings.py" --source ios/Platina --source ios/Shared \
+            --source ios/Packages/PlatinaKit/Sources \
+            --catalog ios/Platina/Localizable.xcstrings --language ru --language en
+
       # The block from docs/agents.md of the new version, so it never lags behind the pin.
       - name: Update the DesignKit block in CLAUDE.md
         run: python3 "$DESIGNKIT/scripts/sync_agents_block.py" CLAUDE.md
