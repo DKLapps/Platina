@@ -82,10 +82,14 @@ struct MainTabView: View {
         .proSheet(isPresented: $isShowingDemoPro)
         .sheet(isPresented: $app.isShowingSession) {
             SessionView()
+                .platinumShareSheet(on: .session)
         }
         .sheet(item: $app.endedSession) { session in
             SessionSummaryView(session: session)
+                .platinumShareSheet(on: .summary)
         }
+        .platinumMoment()
+        .platinumShareSheet(on: .tabs)
         // A tap on a trophy notification: the games tab, where the library opens the game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             if let request, request.isFresh { selection = .games }

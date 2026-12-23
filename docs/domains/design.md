@@ -6,7 +6,7 @@
 | Кнопки, формы, настройки | `DSButton`, `FormSection` + `UniversalRow` |
 | Библиотека игр | `CardList`, `ThumbnailCard`, `RemotePhoto`, `ChipPicker`, `UniversalFilterButton`, `.dsSearchSuggestions` |
 | Прогресс | `ProgressRing`, `LinearProgressBar`, `ProgressRingTileGrid`, `ProportionBar` (доли типов трофеев) |
-| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `.holographic` + `.interactiveTilt` для платины; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
+| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `TrophyCup` на экране трофея и `TrophyShelf(style: .cup)` в профиле (символ и металл — `TrophyCupStyle`, `TrophyType.tier`); тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
 | Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `ScoreCard` (сложность), `InfoTip` (откуда цифра) |
 | Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
@@ -15,7 +15,9 @@
 | Статистика | `BarChart`, `LineChart`, `ChartSwitcher`, `MetricCard`, `InsightsStatCard` |
 | Чат | `ParticleCreature`, `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
-| Платина | `ShareCardSheet`, `.holographic`, `AuroraBackground` |
+| Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCup`, `ShareCardSheet`, `AuroraBackground` |
+| Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
+| Все трофеи в профиле | `HeroValueChart` |
 | Первый запуск | `OnboardingPager`, `NotificationPermissionPrompt` |
 
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR

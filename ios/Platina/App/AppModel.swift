@@ -52,6 +52,11 @@ final class AppModel {
         let isPlatinum: Bool
     }
 
+    /// A platinum just earned, until its moment is on the screen (PlatinumMoment.swift).
+    private(set) var platinumMoment: PlatinumMoment?
+    /// The game whose picture to share, chosen on its platinum's moment.
+    var sharedGame: GameRecord?
+
     private let liveActivity = SessionLiveActivityController()
 
     init(container: ModelContainer, client: PSNClient? = nil) {
@@ -302,6 +307,20 @@ final class AppModel {
             trophyNames: trophies.map(\.name),
             isPlatinum: trophies.contains { $0.type == .platinum }
         )
+        if let platinum = trophies.first(where: { $0.type == .platinum }) {
+            celebratePlatinum(gameId: platinum.gameId)
+        }
+    }
+
+    /// The platinum's moment over the whole app.
+    func celebratePlatinum(gameId: String) {
+        guard let game = try? store.game(gameId) else { return }
+        let platinums = (try? store.games())?.filter(\.isPlatinumEarned).count ?? 0
+        platinumMoment = PlatinumMoment(gameId: gameId, gameName: game.name, count: max(1, platinums))
+    }
+
+    func platinumMomentShown() {
+        platinumMoment = nil
     }
 
     private func updateLiveActivity(_ session: PlaySessionRecord?) {

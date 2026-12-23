@@ -7,18 +7,31 @@ import PSNKit
 import PlatinaCore
 import PlatinaStore
 
-/// The person and their numbers (docs/domains/screens.md §3.7): level, platinums, months, activity, the
-/// platinum shelf with each platinum's hours against its guide, the rarest trophies. Friends are behind the people button; the account and the
+/// The person and their numbers (docs/domains/screens.md §3.7): level, the line of
+/// all the trophies, platinums, months, activity, the shelf of platinum cups, the rarest trophies. Friends are behind the people button; the account and the
 /// rest are in Settings (the gear).
 struct ProfileView: View {
     @Environment(AppModel.self) private var app
     @Query private var profiles: [ProfileRecord]
     @Query private var games: [GameRecord]
     @Query private var plans: [GamePlanRecord]
-    @State private var openedGame: String?
+    @State private var route: Route?
+    @State private var isShowingYear = false
     /// The numbers, worked out when what they count changes, not on every pass of the screen:
     /// they read every earned trophy.
     @State private var stats: LibraryStats?
+    @State private var growth: [TrophyGrowth.Period: [TrophyGrowth.Point]] = [:]
+
+    /// The screens the profile opens.
+    private enum Route: Hashable {
+        case game(String)
+        case trophy(String)
+        case platinums
+        case year
+    }
+
+    /// The latest platinums on the profile; all of them are behind the shelf's button.
+    private static let shelfCount = 6
 
     /// What the numbers depend on: each game's earned trophies, progress and time, and the plans.
     /// A sync that changes none of them leaves the numbers as they are.
@@ -37,13 +50,18 @@ struct ProfileView: View {
         return hasher.finalize()
     }
 
-    private func computeStats() -> LibraryStats? {
-        guard let earned = try? app.store.earnedTrophies() else { return nil }
+    private func computeStats() {
+        guard let earned = try? app.store.earnedTrophies() else { return }
         let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
-        return StatsCalculator.compute(
+        let stats = StatsCalculator.compute(
             games: games.map { $0.summary(status: statuses[$0.id] ?? .none) },
             trophies: earned
         )
+        let dates = earned.map(\.earnedAt)
+        growth = Dictionary(uniqueKeysWithValues: TrophyGrowth.Period.allCases.map {
+            ($0, TrophyGrowth.points(earnedAt: dates, total: stats.earned.total, period: $0))
+        })
+        self.stats = stats
     }
 
     var body: some View {
@@ -53,6 +71,9 @@ struct ProfileView: View {
                     SyncStatusBanner()
                     if let profile = profiles.first, let stats {
                         ProfileHeader(profile: profile)
+                        if stats.earned.total > 0 {
+                            TrophyGrowthCard(growth: growth)
+                        }
                         StatsStrip(items: [
                             .init(value: stats.platinumCount.formatted(), title: String(localized: "profile.stat.platinums")),
                             .init(value: stats.completedCount.formatted(), title: String(localized: "profile.stat.completed")),
@@ -75,7 +96,7 @@ struct ProfileView: View {
                                 String(localized: "year.title \(String(YearInReviewCalculator.defaultYear()))"),
                                 icon: "sparkles",
                                 hint: String(localized: "year.row.hint"),
-                                accessory: .navigation { YearInReviewView() }
+                                accessory: .action { openYear(stats) }
                             )
                         }
                         // Two in a row where they fit (an iPad, a Mac window), one on a phone.
@@ -98,9 +119,25 @@ struct ProfileView: View {
             .background(AppColors.Background.page)
             .navigationTitle(Text("profile.title"))
             .dsRefreshable { await app.sync.sync(force: true) }
-            .task(id: statsKey) { stats = computeStats() }
-            .navigationDestination(item: $openedGame) { gameId in
-                GameView(gameId: gameId)
+            .task(id: statsKey) {
+                computeStats()
+                openDemoScreen()
+            }
+            // The cups' meshes and light, worked out before the shelf and a trophy's screen need them.
+            .task { await TrophyModels.prepare(systemImages: [TrophyCupStyle.symbol]) }
+            .navigationDestination(item: $route) { route in
+                switch route {
+                case .game(let gameId): GameView(gameId: gameId)
+                case .trophy(let key): TrophyView(trophyKey: key)
+                case .platinums: PlatinumsView(platinums: stats?.platinums ?? [])
+                case .year: YearInReviewView()
+                }
+            }
+            .fullScreenCover(isPresented: $isShowingYear) {
+                YearStoryView(year: YearInReviewCalculator.defaultYear()) {
+                    isShowingYear = false
+                    route = .year
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -118,6 +155,26 @@ struct ProfileView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The year as a story; a year with nothing earned goes to its screen, which says so.
+    private func openYear(_ stats: LibraryStats) {
+        let year = YearInReviewCalculator.defaultYear()
+        if stats.days.keys.contains(where: { Calendar.current.component(.year, from: $0) == year }) {
+            isShowingYear = true
+        } else {
+            route = .year
+        }
+    }
+
+    /// The screenshots' demo opens a trophy or the year by itself.
+    private func openDemoScreen() {
+        guard let stats, !stats.platinums.isEmpty else { return }
+        switch ScreenshotDemo.screen {
+        case .trophy: route = stats.platinums.first.map { .trophy($0.id) }
+        case .year: isShowingYear = true
+        default: break
         }
     }
 
@@ -156,7 +213,13 @@ struct ProfileView: View {
     @ViewBuilder
     private func platinumShelf(_ stats: LibraryStats) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            SectionHeader(String(localized: "profile.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color)
+            SectionHeader(String(localized: "profile.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color) {
+                if !stats.platinums.isEmpty {
+                    DSButton(String(localized: "profile.platinums.all \(stats.platinums.count)"), appearance: .flat, size: .small) {
+                        route = .platinums
+                    }
+                }
+            }
             if stats.platinums.isEmpty {
                 EmptyState(
                     icon: "trophy",
@@ -165,29 +228,16 @@ struct ProfileView: View {
                     style: .compact
                 )
             } else {
-                let playTimes = Dictionary(games.map { ($0.id, $0.playSeconds) }, uniquingKeysWith: { first, _ in first })
-                CardList(stats.platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
-                    EarnedTrophyRow(
-                        trophy: trophy,
-                        title: trophy.gameName,
-                        detail: trophy.earnedAt.formatted(date: .long, time: .omitted),
-                        note: pace(of: trophy.gameId, playTime: playTimes[trophy.gameId] ?? nil).map(PlatinumPaceText.line)
-                    )
-                }
+                TrophyShelf(
+                    stats.platinums.prefix(Self.shelfCount).map(TrophyShelf.Item.init(platinum:)),
+                    style: .cup,
+                    onOpen: { route = .trophy($0.id) }
+                )
+                .padding(AppSpacing.lg)
+                .cardStyle()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// A platinum's hours against its guide: the stored guide's range, else Stratege's average.
-    private func pace(of gameId: String, playTime: Double?) -> PlatinumPace? {
-        let guide = app.assistant.guides.guide(for: gameId)
-        return PlatinumPace.make(
-            playTime: playTime,
-            guideMin: guide?.summary.hoursMin,
-            guideMax: guide?.summary.hoursMax,
-            averageHours: guide?.stratege?.averagePlatinumHours
-        )
     }
 
     @ViewBuilder
@@ -197,7 +247,7 @@ struct ProfileView: View {
                 // The rows show each trophy's share of players; the header says once what it is.
                 SectionHeader(String(localized: "profile.rarest.header"), systemImage: "sparkles")
                     .infoTip(TrophyMeta.rateInfoMessage, title: TrophyMeta.rateInfoTitle)
-                CardList(stats.rarest, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
+                CardList(stats.rarest, layout: .section, onOpen: { route = .game($0.gameId) }) { (trophy: EarnedTrophy) in
                     EarnedTrophyRow(
                         trophy: trophy,
                         title: trophy.name,
@@ -237,7 +287,7 @@ private struct ProfileHeader: View {
 }
 
 /// An earned trophy in a list: its icon, a title and a line under it (two with a note).
-private struct EarnedTrophyRow: View {
+struct EarnedTrophyRow: View {
     let trophy: EarnedTrophy
     let title: String
     let detail: String

@@ -6,8 +6,8 @@ import DesignComponents
 import PSNKit
 import PlatinaStore
 
-/// One trophy (docs/domains/screens.md §3.4): the icon (a holographic foil for the platinum), how rare it
-/// is, when it was earned, its progress, PlayStation's Game Help, Plati's tip and the person's note.
+/// One trophy (docs/domains/screens.md §3.4): its cup in 3D once earned (the icon until
+/// then), how rare it is, when it was earned, its progress, PlayStation's Game Help, Plati's tip and the person's note.
 struct TrophyView: View {
     @Environment(AppModel.self) private var app
     @Query private var trophies: [TrophyRecord]
@@ -27,6 +27,10 @@ struct TrophyView: View {
                     VStack(spacing: AppSpacing.xl) {
                         TrophyHero(trophy: trophy)
                         VStack(spacing: AppSpacing.sm) {
+                            if trophy.isEarned {
+                                TrophyIcon(trophy: trophy, size: AppIconSize.Tile.xl, radius: AppRadius.md)
+                                    .accessibilityHidden(true)
+                            }
                             Text(verbatim: trophy.name)
                                 .font(AppTypography.h3)
                                 .foregroundStyle(AppColors.Text.primary)
@@ -120,28 +124,37 @@ struct TrophyView: View {
     }
 }
 
-/// The trophy's icon, large. The platinum, once earned, is a foil that follows the finger.
+/// An earned trophy's cup in its metal: a finger turns it, a tap spins it. Until then, its icon in grey.
 private struct TrophyHero: View {
     let trophy: TrophyRecord
 
-    private let size: CGFloat = 180
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous) }
+    private static let cupSize: CGFloat = 200
+    private static let iconSize: CGFloat = 180
 
     var body: some View {
-        let icon = RemotePhoto(key: "trophy-\(trophy.key)", url: trophy.iconURL)
-            .frame(width: size, height: size)
-            .clipShape(shape)
-            .saturation(trophy.isEarned ? 1 : 0)
-            .opacity(trophy.isEarned ? 1 : 0.7)
-            .accessibilityLabel(Text(verbatim: trophy.name))
-
-        if trophy.type == .platinum, trophy.isEarned {
-            icon
-                .holographic()
-                .interactiveTilt(in: shape)
+        if trophy.isEarned {
+            TrophyCup(systemImage: TrophyCupStyle.symbol, tier: trophy.type.tier, size: Self.cupSize)
+                // The room for the glow round the cup overlaps the page's own spacing.
+                .padding(.vertical, -AppSpacing.xl)
         } else {
-            icon
+            TrophyIcon(trophy: trophy, size: Self.iconSize, radius: AppRadius.xl)
+                .saturation(0)
+                .opacity(0.7)
+                .accessibilityLabel(Text(verbatim: trophy.name))
         }
+    }
+}
+
+/// The trophy's own picture from PlayStation.
+private struct TrophyIcon: View {
+    let trophy: TrophyRecord
+    let size: CGFloat
+    let radius: CGFloat
+
+    var body: some View {
+        RemotePhoto(key: "trophy-\(trophy.key)", url: trophy.iconURL)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
 
