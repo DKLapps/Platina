@@ -8,7 +8,7 @@
 - Плати (приложение ↔ сервер): [docs/assistant.md](docs/assistant.md)
 - Сборка и TestFlight: [docs/testflight.md](docs/testflight.md)
 - Выпуск: [docs/release.md](docs/release.md); App Store: политика, App Privacy, заметки для ревью и
-  письма — [docs/app-store.md](docs/app-store.md)
+  источники гайдов — [docs/app-store.md](docs/app-store.md)
 
 Сейчас: Platina в [App Store](https://apps.apple.com/app/id6838333805) с версии 1.1.
 Приложение для iPhone и iPad (на Mac — приложение для iPad), игры PS5 и PS4: библиотека, сессии

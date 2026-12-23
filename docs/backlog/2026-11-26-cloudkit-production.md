@@ -4,8 +4,8 @@ type: chore
 priority: 2
 size: s
 created: 2026-11-26
-updated: 2026-12-11
-needs-owner: "на сборке из TestFlight создать заметку и добавить игру в «Хочу платину» на одном устройстве, увидеть их на втором"
+updated: 2026-12-23
+needs-owner: "в приложении из App Store или TestFlight создать заметку и добавить игру в «Хочу платину» на одном устройстве, увидеть их на втором"
 ---
 # Проверить iCloud между устройствами в продакшене
 
@@ -14,9 +14,9 @@ needs-owner: "на сборке из TestFlight создать заметку и
 
 Готово, когда:
 - текущая схема в Production (2026-12-11: владелец выкатил `CD_WishlistRecord`, `export`
-  workflow CloudKit schema показал Production = Development = `ios/CloudKit/schema.ckdb`);
+  workflow CloudKit schema показал Production = Development = `ios/CloudKit/schema.ckdb`): готово;
 - заметка и игра в «Хочу платину», созданные на одном устройстве, появляются на втором (обе
   сборки из TestFlight или App Store, один Apple ID).
 
-Заметки: Новая модель данных человека потребует снова выкатить схему (это изменение продакшена:
+Заметки: подходит версия 1.2 и новее. Новая модель данных человека потребует снова выкатить схему (это изменение продакшена:
 только с согласия владельца). Из раздела «Этапы» плана приложения ([архив](../archive/plans/2026-11-20-stages.md)), дословно: «Выкатить схему CloudKit в продакшен (iCloud в TestFlight).» Как: [testflight.md](../testflight.md).
