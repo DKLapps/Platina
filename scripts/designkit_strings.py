@@ -48,11 +48,24 @@ RU_OVERRIDES = {
     "message.read": "Прочитано",
     "message.sending": "Отправляется…",
     "message.sent": "Отправлено",
+    "paymentCard.cvv": "CVV",
+    "paymentCard.endingIn": "Карта, последние цифры %@",
+    "paymentCard.expiry": "Действует до",
+    "paymentCard.frozen": "Заморожена",
+    "paymentCard.locked": "Заблокирована",
     "picker.create": "Создать «%@»",
     "picker.noResults": "Ничего не найдено",
     "picker.search": "Поиск",
     "section.collapsed": "Свёрнуто",
     "section.expanded": "Развёрнуто",
+    "spendPace.daysLeft": "Осталось дней: %lld",
+    "spendPace.left": "осталось",
+    "spendPace.ofLimit": "из",
+    "spendPace.onTrack": "В пределах плана",
+    "spendPace.over": "сверх",
+    "spendPace.overLimit": "Лимит превышен",
+    "spendPace.perDay": "в день",
+    "spendPace.tooFast": "Траты идут слишком быстро",
     "thumbnail.saved": "Сохранено",
     "thumbnail.verified": "Проверено",
     "trophyShelf.locked": "Не получено",
@@ -76,7 +89,9 @@ def catalog_values(path: Path, language: str) -> dict[str, str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     values = {}
     for key, entry in data.get("strings", {}).items():
-        unit = entry.get("localizations", {}).get(language, {}).get("stringUnit")
+        text = entry.get("localizations", {}).get(language, {})
+        # A key with plural forms gives its general one: "%lld days left".
+        unit = text.get("stringUnit") or text.get("variations", {}).get("plural", {}).get("other", {}).get("stringUnit")
         if unit and unit.get("value"):
             values[key] = unit["value"]
     return values

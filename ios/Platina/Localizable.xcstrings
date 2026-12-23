@@ -32,7 +32,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово"
+            "value": "Выполнено"
           }
         }
       }
@@ -351,7 +351,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить (%d)"
+            "value": "Удалить (%lld)"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово"
+            "value": "Собрано"
           }
         }
       }
@@ -5631,6 +5631,96 @@
         }
       }
     },
+    "paymentCard.cvv": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CVV"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CVV"
+          }
+        }
+      }
+    },
+    "paymentCard.endingIn": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ending in %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта, последние цифры %@"
+          }
+        }
+      }
+    },
+    "paymentCard.expiry": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expires"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действует до"
+          }
+        }
+      }
+    },
+    "paymentCard.frozen": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frozen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заморожена"
+          }
+        }
+      }
+    },
+    "paymentCard.locked": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокирована"
+          }
+        }
+      }
+    },
     "pending.discard": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -8459,6 +8549,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Недавние"
+          }
+        }
+      }
+    },
+    "spendPace.daysLeft": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days left"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось дней: %lld"
+          }
+        }
+      }
+    },
+    "spendPace.left": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "left"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "осталось"
+          }
+        }
+      }
+    },
+    "spendPace.ofLimit": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из"
+          }
+        }
+      }
+    },
+    "spendPace.onTrack": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On track"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В пределах плана"
+          }
+        }
+      }
+    },
+    "spendPace.over": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "over"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сверх"
+          }
+        }
+      }
+    },
+    "spendPace.overLimit": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over the limit"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит превышен"
+          }
+        }
+      }
+    },
+    "spendPace.perDay": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a day"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в день"
+          }
+        }
+      }
+    },
+    "spendPace.tooFast": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending too fast"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Траты идут слишком быстро"
           }
         }
       }
