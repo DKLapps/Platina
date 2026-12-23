@@ -1,8 +1,8 @@
 # Platina — руководство для Claude
 
 iOS-приложение: трекер трофеев PlayStation (PS5 и PS4) с ИИ-ассистентом Плати, который
-ведёт к платине и 100% «за руку», по главам и шагам прохождения. Цель — App Store (этап 11),
-потом iPad и macOS (этап 10). Паспорт проекта — [docs/project.md](docs/project.md),
+ведёт к платине и 100% «за руку», по главам и шагам прохождения. В App Store с версии 1.1, работает
+на iPhone и iPad, на Mac — приложение для iPad. Паспорт проекта — [docs/project.md](docs/project.md),
 открытые задачи — `docs/backlog/`, решения владельца — `docs/decisions/`, оглавление документов —
 [docs/README.md](docs/README.md); перед работой прочитай паспорт и задачу.
 
@@ -33,197 +33,72 @@ Store Connect уже в репозитории). Запускай его на `m
 просит сборку или когда в `main` пришло то, что ему нужно проверить на телефоне; затем читай
 логи загрузки. Подробности и подводные камни — [docs/testflight.md](docs/testflight.md).
 
-## Устройство
+## Что прочитать
 
-```
-ios/
-├── project.yml                 XcodeGen; Platina.xcodeproj генерируется и не хранится в git
-├── Config/Platina.xcconfig     хост сервера Плати; локальные значения — Config/Local.xcconfig (не в git)
-├── Platina/                    приложение
-│   ├── App/                    точка входа, AppModel (сессия PSN, синхронизация, сессии, Плати),
-│   │                           RootView и вкладки, фоновое обновление, Siri (StepShortcuts,
-│   │                           фразы — AppShortcuts.xcstrings), Spotlight (`SpotlightIndex`:
-│   │                           игры и трофеи в поиске iPhone, переход в игру или трофей)
-│   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
-│   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
-│   │                           Trophy, Session, Plati, Profile, Settings (шестерёнка в профиле:
-│   │                           аккаунт, спойлеры), Onboarding, Share, Widgets
-│   ├── Support/                цвета приложения, тексты, кэш картинок (`PhotoCache`)
-│   ├── Localizable.xcstrings   строки: русский (основной) и английский, плюс ключи DesignKit
-│   └── Platina.entitlements    App Group (виджеты), iCloud (данные человека), пуши CloudKit
-├── PlatinaWidgets/             расширение: Live Activity сессии (с шагом и ✓), виджеты «Путь к
-│                               платине», «Последний трофей», «Следующий шаг» (экран блокировки,
-│                               с ✓), кнопка сессии в Пункте управления (читают снимок из App
-│                               Group); свой `Localizable.xcstrings` для имени кнопки
-├── Shared/                     в обоих таргетах: `CompleteStepIntent` — ✓ на Live Activity и
-│                               виджете (LiveActivityIntent выполняется в приложении),
-│                               `StartSessionIntent` — кнопка сессии (открывает приложение)
-└── Packages/PlatinaKit/
-    ├── PSNKit                  единственная дверь в PSN: вход, токены (Keychain), клиент, модели
-    ├── PlatinaCore             логика без UI и SwiftData: план синхронизации, время в играх,
-    │                           статистика, фильтры библиотеки
-    ├── PlatinaAssistant        клиент Плати: протокол, цикл разговора, сервер, App Attest, гайд,
-    │                           прохождение (модели, где человек — `WalkthroughPosition`)
-    ├── PlatinaShared           общее с расширением: атрибуты Live Activity, снимок виджетов
-    └── PlatinaStore            SwiftData (кэш PSN + данные человека), LibrarySync,
-                                SessionTracker, AssistantService, GuideService,
-                                WalkthroughService, AssistantToolkit
-                                (только Apple; на Linux файлы в `#if canImport(SwiftData)`)
-server/assistant/               сервер Плати: Cloudflare Worker (docs/assistant.md)
-scripts/designkit_strings.py    ключи строк DesignKit → каталог приложения
-scripts/setup.sh                один раз на Mac: XcodeGen, git-хуки, проект
-scripts/xcodegen-if-needed.sh   из .githooks: проект заново после pull, если изменился project.yml
-                                или список файлов (проект не в git)
-scripts/check-xcode-project.sh  фаза сборки обеих целей: старый проект (другая версия DesignKit,
-                                нет новых файлов) останавливает сборку с тем, что запустить
-```
+Подробности областей — в `docs/`, здесь только правила. Прежде чем менять область, прочитай её
+документ; изменил поведение — поправь его тем же PR.
 
-PSNKit, PlatinaCore, PlatinaAssistant и PlatinaShared тестируются и на Linux (`swift test`);
-PlatinaStore — на симуляторе в CI.
+| Работаешь над | Прочитай |
+|---|---|
+| Где что лежит, таргеты, модули, синхронизация, модель данных | [docs/architecture.md](docs/architecture.md) |
+| `@Model`, поле, iCloud, схема CloudKit | навык [schema-change](.claude/skills/schema-change/SKILL.md) |
+| `PSNKit`: вход, токены, запросы, DNS, Game Help, арт и картинки | [docs/domains/psn.md](docs/domains/psn.md) |
+| Экран: что на нём есть и почему | [docs/domains/screens.md](docs/domains/screens.md) |
+| Вид, цвета, иконки, кубки, версия и строки DesignKit | [docs/domains/design.md](docs/domains/design.md) |
+| Плати: поведение, источники гайдов, прохождение, деплой сервера и сбои | [docs/domains/plati.md](docs/domains/plati.md) |
+| Протокол приложения и сервера, уведомления о трофеях, каталог | [docs/assistant.md](docs/assistant.md), [server/assistant/README.md](server/assistant/README.md) |
+| События, статистика, сбои | [docs/domains/analytics.md](docs/domains/analytics.md) |
+| Сборка на телефон, TestFlight | [docs/testflight.md](docs/testflight.md) |
+| Выпуск, страница App Store, App Privacy, скриншоты | [docs/release.md](docs/release.md), [docs/app-store.md](docs/app-store.md) |
+
+Код: `ios/Platina` (приложение), `ios/PlatinaWidgets` (расширение), `ios/Shared` (в обоих),
+`ios/Packages/PlatinaKit` (PSNKit, PlatinaCore, PlatinaAssistant, PlatinaShared, PlatinaStore),
+`server/assistant` (Cloudflare Worker). Проект Xcode генерирует XcodeGen из `ios/project.yml`, в git
+его нет.
 
 ## PSN
 
-- API неофициальный (как у psn-api, PSNAWP); всё обращение к нему — только в `PSNKit`.
-- Вход (`SonyLoginSheet`): вход PlayStation Store в `WKWebView` (`PSNAuth.storeSignInURL`,
-  веб-клиент Sony, UA Safari, данные не сохраняются). Когда Sony возвращает на
-  `web.np.playstation.com/api/session/v1/session`, приложение отменяет переход и берёт `npsso`
-  из cookie (или со страницы `ssocookie`), затем меняет его на код клиента PlayStation App
-  (`authorize` с cookie `npsso` → редирект `com.scee.psxandroid.scecompcall://redirect?code=…`)
-  и токены. Запасной путь — токен NPSSO вручную. URL-scheme PlayStation App приложение **не
-  регистрирует**.
+- API неофициальный; всё обращение к нему — только в `PSNKit`.
 - Токены — в Keychain (`KeychainTokenStore`), на наш сервер они не уходят. Исключение — только
-  уведомления о трофеях (1.1, их включает сам человек): приложение просит у Sony из `npsso` входа
-  второй код авторизации и отдаёт серверу его, а сервер меняет код на **свои** токены
-  (docs/assistant.md §9). Токены телефона и тогда остаются на телефоне.
-- Страница входа клиента PlayStation App (`/sonyacct/signin` с нашим `client_id`) у части людей
-  не грузится нигде, даже в Safari («Время соединения с сервером истекло»; у пользователей GOG
-  Galaxy то же). Вход на store.playstation.com (веб-клиент) у них работает, и после него
-  `ssocookie` отдаёт `npsso`: поэтому вход приложения идёт через Store. На playstation.com
-  Safari может не оставить `npsso`. Сервис входа Store возвращает только на playstation.com
-  (другой `redirect_uri` — `400`), поэтому системное окно Safari (`webAuthenticationSession`)
-  для него не годится: ему некуда вернуться.
-- Где-то DNS подменяет адрес `m.np.playstation.com` (адреса не Akamai, TLS обрывается,
-  `URLError -1200`): у владельца на Wi-Fi, на сотовой сети всё работает. Поэтому
-  `URLSessionTransport` при таком сбое переключает приложение на свой зашифрованный DNS
-  (`NameResolution`: DNS-over-HTTPS Google, для всего приложения) и повторяет запрос один раз;
-  сработавший режим запоминается.
-- Тесты `PSNKit` идут на JSON-фикстурах (`Tests/PSNKitTests/Fixtures`) через `MockTransport`;
-  сеть в тестах не трогается. Фикстуры собраны по моделям psn-api и сверены с настоящими
-  ответами из [andshrew/PlayStation-Trophies](https://github.com/andshrew/PlayStation-Trophies/blob/master/docs/APIv2.md)
-  (psn-api ошибается: `trophyLevel` — число, не строка). Модели читают поля терпимо там, где
-  PSN и библиотеки расходятся.
-- Game Help (подсказки PlayStation к трофеям): `PSNGameHelp.swift`, GraphQL
-  `graphql/v1/op` с сохранёнными хэшами приложения PlayStation и заголовком
-  `apollographql-client-name`; `GameHelpService` в PlatinaStore (кэш на запуск) — для
-  `GameHelpSection` на экране трофея, метки в списке трофеев и инструмента Плати
-  `get_game_help`. Ошибка (например, Sony сменила хэш) — раздел молча не
-  показывается.
-- Арт игры: список сыгранного (`gamelist/v2`) несёт `concept.media.images` — картинки магазина
-  с типом: `GAMEHUB_COVER_ART` (16:9, обложка страницы игры на PS5, без названия),
-  `BACKGROUND_LAYER_ART`/`BACKGROUND`, `PORTRAIT_BANNER` (2:3 постер, название обычно на нём),
-  `LOGO` (название, прозрачный PNG), `MASTER`, скриншоты, у многих игр PS5 — `HERO_CHARACTER`
-  (персонаж, прозрачный квадрат: консоль рисует его во всю высоту поверх `BACKGROUND_LAYER_ART`,
-  так получается обложка хаба). `PlayedGame.keyArtURL` (обложка хаба, фон, постер) и `logoURL` →
-  `GameRecord.artURL`/`logoURL`; `heroLayers` (фон и персонаж, только парой из одного издания) →
-  `GameRecord.backdropURL`/`characterURL`: шапка экрана игры из двух слоёв, где они есть
-  (персонаж целиком под панелью, а не плечо из обрезанной обложки), иначе обложка.
-- Картинки (арт, логотипы, иконки трофеев, аватары) грузит `RemotePhoto` DesignKit через
-  `PhotoCache` (`DesignKitPhotoLoader`, настроен в `PlatinaApp`): память, пока приложение
-  открыто, и диск (Caches, до 300 МБ, в HEIC) между запусками; каждая качается один раз, в
-  размере своего места на экране (`PhotoCache.pixelSize` по ключу). Серверы картинок PSN
-  (`image.api`, `psnobj`) сами отдают копию нужного размера по `?w=` (`PSNImageURL.sized`):
-  иконка трофея PS5 в списке 90 КБ вместо 400. Ключ картинки не меняют без нужды: со старым
-  ключом всё скачивается заново. Не грузить картинки в обход него.
-- Сбои запросов PSN и синхронизации пишутся в системный журнал (`PSNLog`, категория `PSN` и
-  `Sync`): пути и коды ошибок, без токенов. Первым делом проси у владельца эти строки из
-  консоли Xcode.
+  уведомления о трофеях, их включает сам человек: сервер получает отдельный код авторизации и
+  меняет его на **свои** токены (docs/assistant.md §9), токены телефона остаются на телефоне.
 - Запросы PSN бережём: у Sony неопубликованные лимиты. Без лишних повторов и опросов.
+- Тесты — на JSON-фикстурах через `MockTransport`, сеть в тестах не трогается.
+- Картинки грузит только `RemotePhoto` через `PhotoCache`, не в обход; ключ картинки не меняют без
+  нужды: всё скачается заново.
+- В журнал (`PSNLog`) — пути и коды ошибок, без токенов. При сбое первым делом проси у владельца
+  строки категорий `PSN` и `Sync` из консоли Xcode.
 
 ## Данные
 
-- Два хранилища в одном `ModelContainer` (`LibraryStore.makeContainer`): **кэш** (игры, трофеи,
-  группы, профиль, связи «игра → список трофеев», гайды, планы и главы прохождений) — его можно
-  пересобрать синхронизацией, и версия, которая не может его открыть, создаёт его заново;
-  **данные человека** (`GamePlanRecord`, сессии, заметки, разговоры с Плати,
-  `WalkthroughProgressRecord`, «Хочу платину» `WishlistRecord`) — никогда не удаляются, готовы к iCloud: у всех полей значения по
-  умолчанию, нет `.unique`, на игры ссылаются по id. Новая модель данных человека — новый тип
-  записи CloudKit: схему из Development нужно снова выкатить в продакшен (docs/testflight.md).
+- Два хранилища (`LibraryStore.makeContainer`): **кэш** PSN и гайдов, его можно пересобрать, и
+  **данные человека** (планы игр, сессии, заметки, разговоры с Плати, прогресс прохождений, «Хочу
+  платину») — никогда не удаляются и синхронизируются через iCloud: у всех полей значения по
+  умолчанию, нет `.unique`, на игры ссылаются по id.
+- Новая модель или поле данных человека — схему CloudKit нужно снова выкатить в продакшен до
+  выпуска, с согласия владельца (навык schema-change).
 - Экраны читают через `@Query`; пишет только `LibraryStore` (главный контекст).
-- `LibrarySync`: каждая синхронизация — профиль и список игр (3 запроса), трофеи только
-  изменившихся игр в пределах бюджета (`SyncPlanner.defaultRequestBudget`), время в играх.
-  Сама — не чаще раза в 10 минут, если не ждут игры; открытая игра догружается сразу
-  (`refreshGame`).
 
 ## Плати
 
-Контракт приложения и сервера — [docs/assistant.md](docs/assistant.md). Инструменты на телефоне
-— `AssistantToolkit` (имена в `AssistantProtocol.Tool`, определения на сервере в
-`server/assistant/src/tools.ts`: менять вместе). История разговора только дописывается.
-Без хоста сервера (`PLATINA_ASSISTANT_HOST`) Плати выключен, остальное работает. Без App Attest
-(Mac с приложением для iPad; симулятор без `DEV_TOKEN`) Плати не пишет: чат, сборка гайда и
-прохождения и разговоры о сессии говорят, что на этом устройстве его нет (`PlatiAvailability`);
-уже собранные гайды и прохождения читаются (их GET без подписи).
-
-Плати ведёт «за руку» (docs/domains/plati.md, «Прохождение по главам»; docs/assistant.md §8): сервер
-собирает план игры по главам и шаги главы (`/v1/walkthrough`, поиск и чтение страниц PowerPyx,
-PSNProfiles, Stratege), телефон хранит их и прогресс человека (`WalkthroughProgressRecord`, в
-данных человека), Плати ведёт инструментами `get_walkthrough`, `get_chapter`,
-`set_walkthrough_progress`, показывает карточки в чате инструментами показа (`show_*`), шаг
-идёт в Live Activity с ✓ и в Siri, «Где я?» узнаёт место по фото.
-
-Сервер развёрнут (2026-11-23): `platina-assistant.dakacom.workers.dev`, хост — в
-`ios/Config/Platina.xcconfig`. Деплой — Actions → Assistant server → `deploy` (секреты
-Cloudflare и Anthropic уже в репозитории); запускай его на `main`, когда в `server/assistant`
-пришло изменение и его тесты зелёные, затем проверь `/v1/health` (в нём `prompt` — текущий
-`PROMPT_VERSION`). Только App Attest: `DEV_TOKEN` не задан, симулятор к серверу не пройдёт.
-Сборка прохождения падает — Actions → Assistant server → `smoke`: одна настоящая сборка (план и
-первая глава) вне Worker'а, с временем этапов и ошибкой API (стоит как одна сборка в приложении).
-В приложении причина — в плашке и в системном журнале (категория `Plati`). `web_fetch` читает
-только сайты, открытые для сборщика Anthropic: сайт, который его блокирует, в списке
-`GUIDE_SITES` роняет весь запрос (так было с ign.com и reddit.com).
+- Инструменты на телефоне (`AssistantToolkit`, имена в `AssistantProtocol.Tool`) и их определения на
+  сервере (`server/assistant/src/tools.ts`) меняй вместе. История разговора только дописывается.
+- Без хоста сервера (`PLATINA_ASSISTANT_HOST`) Плати выключен, остальное работает; без App Attest
+  Плати не пишет и говорит об этом (`PlatiAvailability`).
+- Изменение в `server/assistant` на `main` с зелёными тестами — запусти Actions → Assistant server →
+  `deploy`, затем проверь `/v1/health`.
 
 ## DesignKit
 
 Весь интерфейс — на DesignKit (`https://github.com/DKLapps/DesignKit`, точная версия в
-`ios/project.yml`). Правила — ниже, в блоке DesignKit, и в `docs/components.md` DesignKit.
-Чего не хватает — добавляется в DesignKit отдельным PR, а не рисуется в приложении.
+`ios/project.yml`). Правила — ниже, в блоке DesignKit, и в `docs/components.md` DesignKit; что своё у
+Platina — [docs/domains/design.md](docs/domains/design.md). Чего не хватает — добавляется в DesignKit
+отдельным PR, а не рисуется в приложении.
 
-- Версию двигает workflow **DesignKit update** (`.github/workflows/designkit.yml`), как в Tenra
-  и Dalada, а не человек. Раз в сутки (03:41 UTC) и вручную (Actions → DesignKit update) он
-  смотрит последний релиз DesignKit (тег `X.Y.Z`, его заметки — GitHub Release тега). Если тот
-  новее, workflow меняет `exactVersion` в `ios/project.yml`, проверяет код линтом DesignKit новой
-  версии, переносит её строки (`scripts/designkit_strings.py`) и блок DesignKit в этот файл,
-  собирает приложение, гоняет тесты PlatinaKit на симуляторе и коммитит «Update DesignKit to
-  X.Y.Z» в `main` от `github-actions[bot]`. Красный прогон `main` не трогает: причина — в его
-  логе. Версия уже последняя — в сводке прогона «is the latest release». Коммит бота не запускает
-  `ios.yml` (коммиты `GITHUB_TOKEN` других workflow не запускают): те же проверки идут в нём
-  самом. Новый компонент, которого ещё нет в релизе, — PR в DesignKit; после релиза workflow
-  поднимет версию сам (или запусти его вручную).
-- Акцент: `DesignKitTheme.accent = PlatinaColors.accent` в `PlatinaApp.init()`, тот же цвет в
-  `AccentColor`.
-- Поверхности — серая заливка, не стекло: `DesignKitTheme.surface = .fill` там же (DesignKit
-  8.12.0, решение владельца 2026-11-23: меньше Liquid Glass). Карточки, секции, чипы, плитки и
-  плашки иконок — серые на белой странице; кнопки, таб-бар и поле чата остаются стеклом. Фон
-  экранов — `AppColors.Background.page` (белый; до DesignKit 8.21.0 `base`): на сером фоне
-  карточки сольются. Своя серая фигура внутри карточки — `AppColors.Background.container` /
-  `.containerStrong` (8.21.0; до неё `.surfaceNeutral1` / `.surfaceNeutral2`), не `Background.card`.
-- Обновить потягиванием — `.dsRefreshable { … }` (DesignKit 8.21.0): то же замыкание, что у
-  `.refreshable`, но над экраном из Dynamic Island вытекает ртуть и становится акцентом. Ставится
-  на сам `ScrollView` или `List` (читает его прокрутку), не на `NavigationStack` или контейнер
-  вокруг него (`ScrollViewReader` в `GameView`); системный `.refreshable` линт DesignKit
-  отмечает предупреждением.
-- Цвета металлов трофеев — `TrophyType.color` в `Support/PlatinaColors.swift` (кандидат в
-  токены DesignKit).
-- Кубки трофеев — картинки PlayStation (PS5), не символ: `ios/Shared/TrophyCups.xcassets` (в
-  приложении и виджетах), имена `PlatinaPalette.cup(_:)`, `hiddenCup` — тёмный кубок скрытого
-  трофея. `TrophyType.systemImage` — имя кубка: DesignKit рисует его картинкой везде, где берёт
-  символ (`DesignKitSymbols.images`, задаётся в `PlatinaApp` и `PlatinaWidgets`). На экране
-  блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется.
-- DesignKit не несёт строк: его ключи в `Localizable.xcstrings` пишет
-  `scripts/designkit_strings.py` (английский — из Gallery DesignKit, русский — из Dalada и Tenra
-  или `RU_OVERRIDES` в скрипте). Workflow запускает его при каждом подъёме версии; ключ без
-  русского останавливает подъём — добавь перевод в `RU_OVERRIDES` и запусти workflow снова.
-  Вручную: `python3 scripts/designkit_strings.py --designkit <DesignKit> --ru <Dalada>/ios/Dalada/Localizable.xcstrings --ru <Tenra>/Tenra/ru.lproj/Localizable.strings`.
+- Версию двигает workflow **DesignKit update**, а не человек.
+- Поверхности — серая заливка, не стекло (`DesignKitTheme.surface = .fill`), на белой странице
+  (`AppColors.Background.page`).
+- Ключ DesignKit без русского перевода — в `RU_OVERRIDES` в `scripts/designkit_strings.py`.
 
 ## Правила кода
 
@@ -256,7 +131,7 @@ Cloudflare и Anthropic уже в репозитории); запускай ег
   чата, Live Activity, Siri), и Плати видит это в `<app_context>`.
 
 <!-- designkit:agents:start -->
-<!-- From DesignKit 9.14.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
+<!-- From DesignKit 9.18.0, docs/agents.md. Do not edit here: the DesignKit update workflow rewrites it. -->
 
 ## DesignKit for an app's agent
 
@@ -311,6 +186,12 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
    `.screenPadding()` (8.13.0); a detail screen puts its summaries beside the main column in
    `AdaptiveColumns`, the phone's layout in `narrow:` (8.15.0). No checks for the device or the
    screen size: the width the view gets decides.
+9. DesignKit ships no translations: the app adds the strings of DesignKit's own keys. A component
+   you start using, or a new DesignKit version, can bring keys: add each to the app's string
+   catalogue in every language the app ships (`docs/localization-keys.md` in the DesignKit
+   checkout: the key, where it is seen, its English). A missing one builds without a word and
+   shows English, or the raw key (`button.save`), on the screen; `designkit_strings.py` below
+   finds it.
 
 ### What a screen needs → the component
 
@@ -346,6 +227,8 @@ that moves its pin by hand runs the script with the bump. Do not edit the block 
 
 ```bash
 python3 <DesignKit>/scripts/designkit_lint.py all --source <the app's Swift folders>
+python3 <DesignKit>/scripts/designkit_strings.py --source <the app's Swift folders> \
+  --catalog <Localizable.xcstrings, or the folder of the .lproj folders> --language ru --language en
 ```
 
 `tokens` finds raw design values, swipe actions and the system `Form` (against the app's
@@ -353,7 +236,9 @@ python3 <DesignKit>/scripts/designkit_lint.py all --source <the app's Swift fold
 or divider inset; `system-symbol` finds the symbols drawn past DesignKit
 (`Image(systemName:)`, `systemImage:`) and `system-refreshable` the system's `.refreshable`
 (errors since 9.0.0), and `scripts/migrate.py --rules symbols --source … --apply` rewrites the
-symbols. A major DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
+symbols. `designkit_strings.py` lists DesignKit's string keys the
+app's code needs and its catalogue lacks (one `--language` for each the app ships). A major
+DesignKit version: `scripts/migrate.py --from <old> --to <new> --source …`
 rewrites what it can and leaves `TODO(DesignKit X.0)` where `docs/migration-X.0.md` needs a person.
 
 <!-- designkit:agents:end -->
@@ -371,7 +256,8 @@ rewrites what it can and leaves `TODO(DesignKit X.0)` where `docs/migration-X.0.
 ### Проекты
 
 - Работай в ветке `claude/…`; в `main` — только через PR с зелёным CI. Прямо в `main` пишут
-  только владелец и боты своих workflow (PRJ-3).
+  только владелец и боты своих workflow; документы и срочные починки — тоже через PR (PRJ-3).
+- Сообщения коммитов и заголовки PR — на английском (PRJ-5).
 
 ### Документы
 
@@ -513,7 +399,7 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 
 - Код, который не собирается в контейнере, проверяет CI: запушил — прочитай логи прогона (CI-1).
 - Раннеры macOS общие на все приложения: не запускай их зря, лишняя сборка задерживает чужую
-  (CI-2).
+  (CI-2). На macOS — только то, чему нужен Xcode; линты, документы и сайты — на ubuntu (CI-3).
 
 ### Секреты
 
@@ -521,22 +407,25 @@ dropped), `kind` (design | plan), `created`, `updated`, `approved` (дата о�
 - Секретов в репозитории нет: только имена переменных; попавший в коммит ключ отзывают (SEC-2).
 - Workflow не печатает в лог токены, ответы сервисов и личные данные (SEC-3).
 - Ключ API для облачной сессии — сетевой секрет окружения, не переменная и не чат (SEC-4).
+- Перед пушем проверь свои коммиты: `gitleaks git . --log-opts="origin/main..HEAD" --redact`; нет
+  gitleaks — просмотри `git diff origin/main...HEAD` (SEC-6).
 
 ### Выпуск приложений
 
 **Выпуск** (приложения). Версия поднята (REL-2). Заметки к выпуску на всех языках проекта
 (REL-3). Сборка в TestFlight из зелёного `main` (REL-1), Xcode 27 и новее: iOS 27 SDK (REL-7).
 На проверку и в выпуск — только после «да» владельца на эту версию и сборку; в TestFlight — без
-вопроса (REL-8). Шаги владельца перечислены в строке состояния (REL-4). Подробности проекта — в его
+вопроса (REL-8). Шаги владельца — списком в конце сообщения (REL-4). Подробности проекта — в его
 `docs/release.md`.
 
 ### Дизайн-системы
 
 - Интерфейс приложений — только из DesignKit; чего нет — PR в DesignKit, в приложении тонкий
   переходник (DES-1). Только токены, без сырых значений (DES-2). Версию DesignKit поднимает его
-  workflow, блок `designkit:agents` руками не правят (DES-3, DES-4).
+  workflow (срочно — запусти его вручную), блок `designkit:agents` руками не правят (DES-3, DES-4).
 - Сайты — на shadcn/ui, цвета только токенами темы (DES-7).
-- Каждая строка интерфейса приложения — ключ каталога строк на всех языках проекта (DES-8).
+- Каждая строка интерфейса приложения — ключ каталога строк на всех языках проекта (DES-8). Тексты
+  интерфейса и магазина — коротко и без длинных тире (DES-9).
 
 ### Аудит
 
