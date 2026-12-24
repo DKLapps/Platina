@@ -40,8 +40,8 @@ enum ScreenshotDemo {
         /// step on the full screen.
         case pathPlain, steps
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
-        /// it puts on by itself (`PlatiOutfit`), then its wardrobe on an open outfit and a closed one.
-        case bare, crown, hat, taqiya, wardrobe, closet
+        /// it puts on by itself (`PlatiOutfit`), in five things at once, then its wardrobe on an open outfit and a closed one.
+        case bare, crown, hat, taqiya, dressed, wardrobe, closet
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -50,7 +50,7 @@ enum ScreenshotDemo {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps: .path
             case .library, .game, .guide, .walkthrough, .chapter: .games
-            case .plati, .bare, .crown, .hat, .taqiya, .wardrobe, .closet: .plati
+            case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet: .plati
             case .profile, .pro, .trophy, .platinum, .year: .profile
             }
         }
@@ -62,11 +62,12 @@ enum ScreenshotDemo {
         var showsGameOnPhone: Bool { self != .library }
 
         /// What Plati wears on this picture, whatever the day.
-        var outfit: PlatiOutfit? {
+        var outfit: [PlatiOutfit]? {
             switch self {
-            case .crown: .crown
-            case .hat: .partyHat
-            case .taqiya: .taqiya
+            case .crown: [.crown]
+            case .hat: [.partyHat]
+            case .taqiya: [.taqiya]
+            case .dressed: [.beanie, .starGlasses, .scarf, .cape, .piggyBank]
             default: nil
             }
         }
@@ -75,13 +76,13 @@ enum ScreenshotDemo {
         var triesOn: PlatiOutfit? {
             switch self {
             case .wardrobe: .headphones
-            case .closet: .taqiya
+            case .closet: .cape
             default: nil
             }
         }
 
         /// Plati's own pictures: its chat stays empty.
-        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya, .wardrobe, .closet].contains(self) }
+        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet].contains(self) }
 
         var section: GameSection {
             switch self {
