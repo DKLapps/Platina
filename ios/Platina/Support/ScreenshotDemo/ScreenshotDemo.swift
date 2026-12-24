@@ -24,7 +24,7 @@ enum ScreenshotDemo {
         case path, library, game, guide, walkthrough, chapter, plati, session, profile
         /// Not in the store's frames: Platina Pro's screen, the subscriptions' picture for App
         /// Review (asc_metadata.py, the subscriptions part).
-        case pro, settings, names
+        case pro
         /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
         /// at on a simulator.
         case trophy, platinum, year
@@ -40,7 +40,7 @@ enum ScreenshotDemo {
             case .path, .session, .pathGame: .path
             case .library, .game, .guide, .walkthrough, .chapter: .games
             case .plati, .bare, .crown, .hat, .taqiya, .wardrobe, .closet: .plati
-            case .profile, .pro, .settings, .names, .trophy, .platinum, .year: .profile
+            case .profile, .pro, .trophy, .platinum, .year: .profile
             }
         }
 

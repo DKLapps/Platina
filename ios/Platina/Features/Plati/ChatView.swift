@@ -331,7 +331,7 @@ enum ChatPhoto {
 
 /// The month's free questions ran out: what happened, when new ones come, and Platina Pro. Not a
 /// failed message: trying again changes nothing until then.
-struct FreeLimitCard: View {
+private struct FreeLimitCard: View {
     let openPro: () -> Void
 
     /// "1 January", in the person's own time zone: the server's month starts by UTC.
