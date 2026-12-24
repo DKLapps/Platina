@@ -17,6 +17,10 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
     /// Bloodborne is a PS4 game (the fixtures' Vita list becomes PS4's) and was played on the
     /// console under its PS4 title, CUSA00207_00.
     var playsPS4 = false
+    /// The answer about the console: a title's id, "" for nothing running, nil for no answer (403).
+    var runningTitle: String?
+    /// Cult of the Lamb's time played and last play, instead of the fixture's.
+    var played: (seconds: Int, last: Date)?
 
     var requestedPaths: [String] { lock.withLock { paths } }
 
@@ -29,9 +33,9 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
         let path = url.path
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let offset = query.first { $0.name == "offset" }?.value
-        let (failsRefresh, isExpired, dice, ps4) = lock.withLock { () -> (Bool, Bool, Bool, Bool) in
+        let (failsRefresh, isExpired, dice, ps4, running, time) = lock.withLock { () -> (Bool, Bool, Bool, Bool, String?, (seconds: Int, last: Date)?) in
             paths.append(path)
-            return (refreshFails, refreshFails && request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer") == true, diceEarned, playsPS4)
+            return (refreshFails, refreshFails && request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer") == true, diceEarned, playsPS4, runningTitle, played)
         }
 
         let status: Int
@@ -78,12 +82,30 @@ final class FakePSN: HTTPTransport, @unchecked Sendable {
             let links = try fixture("trophyLinks")
             (status, body) = (200, try ps4 && asked.contains("CUSA00207_00") ? Self.addingBloodborneLink(links) : links)
         case path.contains("/gamelist/"):
-            let played = try fixture("playedGames")
+            let played = try Self.setting(time, in: try fixture("playedGames"))
             (status, body) = (200, try ps4 ? Self.addingBloodbornePlayed(played) : played)
+        case path.hasSuffix("/basicPresences"):
+            // Hidden from others, or no network: PSN says nothing.
+            (status, body) = running.map { (200, Self.presence($0)) } ?? (403, Data(#"{"error":{"code":2240526,"message":"Not permitted by access control"}}"#.utf8))
         default:
             (status, body) = (404, Data())
         }
         return (body, HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: [:])!)
+    }
+
+    static func presence(_ title: String) -> Data {
+        let games = title.isEmpty ? "" : #"{"npTitleId":"\#(title)","titleName":"Game","format":"PS5","launchPlatform":"PS5"}"#
+        return Data(#"{"basicPresence":{"availability":"availableToPlay","primaryPlatformInfo":{"onlineStatus":"online","platform":"PS5"},"gameTitleInfoList":[\#(games)]}}"#.utf8)
+    }
+
+    private static func setting(_ time: (seconds: Int, last: Date)?, in page: Data) throws -> Data {
+        guard let time else { return page }
+        var object = try json(page)
+        var titles = try #require(object["titles"] as? [[String: Any]])
+        titles[0]["playDuration"] = "PT\(time.seconds)S"
+        titles[0]["lastPlayedDateTime"] = time.last.formatted(.iso8601)
+        object["titles"] = titles
+        return try JSONSerialization.data(withJSONObject: object)
     }
 
     // MARK: PS4
@@ -155,6 +177,11 @@ private let validTokens = PSNTokens(
     refreshTokenExpiresAt: Date().addingTimeInterval(86_400)
 )
 
+/// Defaults of a test's own: what the tracker remembers does not go from one test to another.
+func testDefaults() throws -> UserDefaults {
+    try #require(UserDefaults(suiteName: "tests-\(UUID().uuidString)"))
+}
+
 /// A clock the tests move by hand.
 final class TestClock: @unchecked Sendable {
     var now = Date(timeIntervalSince1970: 2_000_000_000)
@@ -162,11 +189,11 @@ final class TestClock: @unchecked Sendable {
 }
 
 @MainActor
-private func makeSync(budget: Int = 60) throws -> (LibrarySync, LibraryStore, FakePSN) {
+private func makeSync(budget: Int = 60, now: @escaping @Sendable () -> Date = { Date() }) throws -> (LibrarySync, LibraryStore, FakePSN) {
     let store = LibraryStore(container: try LibraryStore.makeContainer(inMemory: true))
     let psn = FakePSN()
     let client = PSNClient(store: InMemoryTokenStore(validTokens), transport: psn, language: "ru-RU")
-    let sync = LibrarySync(client: client, store: store, requestBudget: budget, minimumInterval: 600)
+    let sync = LibrarySync(client: client, store: store, requestBudget: budget, minimumInterval: 600, now: now)
     return (sync, store, psn)
 }
 
@@ -392,7 +419,7 @@ struct StoreTests {
         let (sync, store, psn) = try makeSync()
         await sync.sync()
         let clock = TestClock()
-        let tracker = SessionTracker(store: store, sync: sync, now: { clock.now })
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults(), now: { clock.now })
         var changes = 0
         var celebrated: [Int] = []
         tracker.onChange = { _ in changes += 1 }
@@ -432,7 +459,7 @@ struct StoreTests {
     func goalsCarryOver() async throws {
         let (sync, store, _) = try makeSync()
         await sync.sync()
-        let tracker = SessionTracker(store: store, sync: sync)
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults())
         await tracker.start(gameId: "NPWR28536_00")
         tracker.setGoals([12, 0])
         tracker.toggleGoal(0)
@@ -447,7 +474,7 @@ struct StoreTests {
         let (sync, store, _) = try makeSync()
         await sync.sync()
         let clock = TestClock()
-        let tracker = SessionTracker(store: store, sync: sync, now: { clock.now })
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults(), now: { clock.now })
         await tracker.start(gameId: "NPWR28536_00")
         let first = try #require(tracker.current)
         clock.advance(300)
@@ -463,16 +490,200 @@ struct StoreTests {
         await tracker.start(gameId: "NPWR28536_00")
         #expect(tracker.current === first)
         #expect(first.endedAt == nil)
+        await tracker.observe(.game("NPWR28536_00"))
 
         var replaced: [String] = []
         var ended = 0
-        tracker.onReplaced = { replaced.append($0.sessionId) }
+        tracker.onEndedByItself = { replaced.append($0.sessionId) }
         tracker.onEnded = { _ in ended += 1 }
         await tracker.start(gameId: "NPWR20188_00")
         #expect(first.endedAt != nil)
         #expect(replaced == [first.sessionId])
         #expect(ended == 0)
         #expect(tracker.current?.gameId == "NPWR20188_00")
+    }
+
+    // MARK: Sessions by themselves
+
+    private static let lamb = "NPWR28536_00"
+    /// PSN's count of the fixtures: 38 h 12 min 5 s.
+    private static let lambSeconds = 137_525
+    /// An evening after the fixtures' last play.
+    private static let evening = Date(timeIntervalSince1970: 1_795_197_600) // 2026-11-20 18:00 UTC
+
+    @Test("The first sync journals nothing; time that grew becomes a finished session, once")
+    func journalsGrowth() async throws {
+        let clock = TestClock()
+        clock.now = Self.evening
+        let (sync, store, psn) = try makeSync(now: { clock.now })
+        await sync.sync()
+        #expect(try store.sessions().isEmpty)
+
+        // Two hours later: an hour and a half of play and the dice trophy (19:02).
+        clock.advance(2 * 3600)
+        let last = Self.evening.addingTimeInterval(70 * 60)
+        psn.played = (Self.lambSeconds + 5400, last)
+        psn.diceEarned = true
+        _ = try await sync.checkGame(Self.lamb)
+        var journaled = 0
+        sync.onJournaled = { journaled += $0.count }
+        await sync.sync(force: true)
+
+        let session = try #require(try store.sessions().first)
+        #expect(session.sessionId == "psn-\(Self.lamb)-\(Self.lambSeconds + 5400)")
+        #expect(session.endedAt == last)
+        #expect(abs(last.timeIntervalSince(session.startedAt) - 5400) <= 1)
+        #expect(session.playedSeconds == 5400)
+        #expect(session.earnedTrophyIds == [12])
+        #expect(journaled == 1)
+
+        await sync.sync(force: true)
+        await sync.refreshPlayTime()
+        #expect(try store.sessions().count == 1)
+        #expect(journaled == 1)
+    }
+
+    @Test("Another device's entry of the same evening goes; one with a note stays")
+    func tidiesTheJournal() async throws {
+        let (sync, store, _) = try makeSync()
+        await sync.sync()
+        func entry(_ id: String, at start: Date) -> PlaySessionRecord {
+            let session = PlaySessionRecord(
+                sessionId: id, gameId: Self.lamb, gameName: "", startedAt: start, startProgress: 0, startPlaySeconds: 1000
+            )
+            session.endPlaySeconds = 4600
+            session.endedAt = start.addingTimeInterval(3600)
+            store.container.mainContext.insert(session)
+            return session
+        }
+        _ = entry("psn-\(Self.lamb)-4600", at: Self.evening)
+        let noted = entry("psn-\(Self.lamb)-4600", at: Self.evening.addingTimeInterval(0.5))
+        noted.note = "The second boss"
+        try store.tidyJournal()
+        #expect(try store.sessions().map(\.note) == ["The second boss"])
+    }
+
+    @Test("What a session has is not journaled again; PSN's late count makes the session longer")
+    func growthOfATrackedSession() async throws {
+        let clock = TestClock()
+        clock.now = Self.evening
+        let (sync, store, psn) = try makeSync(now: { clock.now })
+        await sync.sync()
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults(), now: { clock.now })
+        await tracker.observe(.game(Self.lamb))
+        clock.advance(1800)
+        psn.played = (Self.lambSeconds + 1500, clock.now)
+        await sync.sync(force: true)
+        #expect(try store.sessions().isEmpty)
+        await tracker.end()
+        #expect(try store.sessions().count == 1)
+
+        clock.advance(600)
+        psn.played = (Self.lambSeconds + 1900, clock.now)
+        await sync.refreshPlayTime()
+        let session = try #require(try store.sessions().first)
+        #expect(try store.sessions().count == 1)
+        #expect(session.playedSeconds == 1900)
+        #expect(session.endedAt == clock.now)
+    }
+
+    @Test("The console runs a game: its session starts, and ends after two looks without it")
+    func sessionByItself() async throws {
+        let clock = TestClock()
+        clock.now = Self.evening
+        let (sync, store, psn) = try makeSync(now: { clock.now })
+        await sync.sync()
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults(), now: { clock.now })
+        var (started, ended, summaries) = (0, 0, 0)
+        tracker.onStarted = { _ in started += 1 }
+        tracker.onEndedByItself = { _ in ended += 1 }
+        tracker.onEnded = { _ in summaries += 1 }
+        func look() async {
+            let console = await sync.console()
+            if console.isFresh { await tracker.observe(console.state) }
+        }
+
+        // PSN does not say what runs: nothing starts.
+        await look()
+        #expect(tracker.current == nil)
+
+        clock.advance(180)
+        let start = clock.now
+        psn.runningTitle = "PPSA03224_00"
+        await look()
+        #expect(tracker.current?.gameId == Self.lamb)
+        #expect(started == 1)
+
+        // In between PSN is not asked.
+        psn.resetLog()
+        clock.advance(60)
+        await look()
+        #expect(psn.requestedPaths.isEmpty)
+
+        clock.advance(1740)
+        await look()
+
+        // No answer, then one miss: the session goes on.
+        psn.runningTitle = nil
+        clock.advance(180)
+        await look()
+        #expect(tracker.current != nil)
+        psn.runningTitle = ""
+        clock.advance(180)
+        await look()
+        #expect(tracker.current != nil)
+
+        // PSN: played until 35 minutes in.
+        let last = start.addingTimeInterval(2100)
+        psn.played = (Self.lambSeconds + 2100, last)
+        clock.advance(180)
+        await look()
+        #expect(tracker.current == nil)
+        let session = try #require(try store.sessions().first)
+        #expect(session.endedAt == last)
+        #expect(session.playedSeconds == 2100)
+        #expect(ended == 1)
+        #expect(summaries == 0)
+        #expect(try store.sessions().count == 1)
+    }
+
+    @Test("Ended by hand, a session does not start again until the game is closed")
+    func stoppedByHand() async throws {
+        let (sync, store, _) = try makeSync()
+        await sync.sync()
+        let tracker = SessionTracker(store: store, sync: sync, defaults: try testDefaults())
+        await tracker.observe(.game(Self.lamb))
+        #expect(tracker.current != nil)
+        await tracker.end()
+        await tracker.observe(.game(Self.lamb))
+        await tracker.observe(.unknown)
+        await tracker.observe(.game(Self.lamb))
+        #expect(tracker.current == nil)
+
+        await tracker.observe(.idle)
+        await tracker.observe(.game(Self.lamb))
+        #expect(tracker.current != nil)
+    }
+
+    @Test("A session found stale at the next launch ends at once, with the time really played")
+    func staleAtLaunch() async throws {
+        let clock = TestClock()
+        clock.now = Self.evening
+        let (sync, store, psn) = try makeSync(now: { clock.now })
+        await sync.sync()
+        let defaults = try testDefaults()
+        await SessionTracker(store: store, sync: sync, defaults: defaults, now: { clock.now }).observe(.game(Self.lamb))
+
+        let last = clock.now.addingTimeInterval(4500)
+        clock.advance(10 * 3600)
+        psn.played = (Self.lambSeconds + 4500, last)
+        let relaunched = SessionTracker(store: store, sync: sync, defaults: defaults, now: { clock.now })
+        #expect(relaunched.current != nil)
+        await relaunched.observe(.idle)
+        #expect(relaunched.current == nil)
+        let session = try #require(try store.sessions().first)
+        #expect(session.endedAt == last)
+        #expect(session.playedSeconds == 4500)
     }
 
     @Test("The way to the platinum: the base game, without the platinum itself and the DLC")

@@ -8,8 +8,7 @@ import PlatinaShared
 import PlatinaCore
 import PlatinaStore
 
-/// "The path" (docs/domains/screens.md §3.1): what is running on the console, the session, the games the
-/// person goes for, the trophies almost earned, the latest trophies and sessions.
+/// "The path" (docs/domains/screens.md §3.1): the games the person goes for, the trophies almost earned, the latest trophies and sessions.
 struct PathView: View {
     @Environment(AppModel.self) private var app
     @Query(sort: \GameRecord.lastUpdated, order: .reverse) private var games: [GameRecord]
@@ -19,7 +18,6 @@ struct PathView: View {
     /// The unearned trophies with a counter: a few dozen, where walking every game's trophies
     /// read the whole library on each pass of this screen.
     @Query(PathQueries.countedTrophies) private var countedTrophies: [TrophyRecord]
-    @State private var runningGameId: String?
     @State private var route: Route?
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
 
@@ -60,8 +58,6 @@ struct PathView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.xl) {
                     SyncStatusBanner()
-                    runningGameNotice
-                    currentSession
                     chasingSection
                     // Side by side on an iPad or a Mac window, one under another on a phone.
                     LazyVGrid(columns: AppLayout.cardColumns(), alignment: .leading, spacing: AppSpacing.xl) {
@@ -77,8 +73,8 @@ struct PathView: View {
             .background(AppColors.Background.page)
             .navigationTitle(Text("path.title"))
             .dsRefreshable {
+                await app.watchConsole(force: true)
                 await app.sync.sync(force: true)
-                runningGameId = await app.sync.runningGame(force: true)
             }
             .navigationDestination(item: $route) { route in
                 switch route {
@@ -87,7 +83,6 @@ struct PathView: View {
                 }
             }
             .task {
-                runningGameId = await app.sync.runningGame()
                 // CI's hang probe: the demo opens its game from here, as a tap on its card would.
                 if ScreenshotDemo.screen == .pathGame {
                     try? await Task.sleep(for: .seconds(8))
@@ -98,55 +93,6 @@ struct PathView: View {
     }
 
     // MARK: Sections
-
-    @ViewBuilder
-    private var runningGameNotice: some View {
-        if let runningGameId, app.sessions.current?.gameId != runningGameId,
-           let game = games.first(where: { $0.id == runningGameId }) {
-            NoticeCard(
-                title: String(localized: "path.running.title \(game.name)"),
-                message: String(localized: "path.running.message"),
-                actionTitle: String(localized: "path.running.start"),
-                actionSystemImage: "play.fill",
-                action: { Task { await app.openSession(gameId: game.id) } },
-                onHide: { self.runningGameId = nil }
-            ) {
-                RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
-                    .frame(width: NoticeCardMetrics.leadingSize, height: NoticeCardMetrics.leadingSize)
-                    .clipShape(.rect(cornerRadius: AppRadius.md))
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var currentSession: some View {
-        if let session = app.sessions.current {
-            Button {
-                app.isShowingSession = true
-            } label: {
-                HStack(spacing: AppSpacing.md) {
-                    Icon("record.circle", size: AppIconSize.lg, tint: .monochrome(AppColors.Status.negative))
-                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                        Text("path.session.title")
-                            .font(AppTypography.caption)
-                            .foregroundStyle(AppColors.Text.secondary)
-                        Text(verbatim: session.gameName)
-                            .font(AppTypography.bodyEmphasis)
-                            .foregroundStyle(AppColors.Text.primary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                    RelativeTime(session.clockStart, style: .clock)
-                        .font(AppTypography.numbers(AppTypography.h4))
-                        .foregroundStyle(AppColors.Text.primary)
-                }
-                .padding(AppSpacing.lg)
-                .cardStyle()
-            }
-            .buttonStyle(.plain)
-        }
-    }
 
     @ViewBuilder
     private var chasingSection: some View {
@@ -275,47 +221,17 @@ private struct AlmostEarnedRow: View {
     }
 }
 
-/// A game the person goes for: its progress and what is left, with a button to play.
+/// A game the person goes for: its progress and what is left.
 private struct ChasingGameCard: View {
-    @Environment(AppModel.self) private var app
     let game: GameRecord
-
-    private var isRunning: Bool { app.sessions.current?.gameId == game.id }
-    private var playTitle: String { String(localized: isRunning ? "path.play.open" : "path.play") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             GameRow(game: game, status: .none, showsLeft: false)
-            // One under the other where larger type does not let them stand side by side.
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    left
-                    Spacer()
-                    playButton
-                }
-                VStack(alignment: .leading, spacing: AppSpacing.md) {
-                    left
-                    playButton
-                }
-            }
+            Text(verbatim: TrophiesLeftText.line(game))
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
         }
-    }
-
-    private var left: some View {
-        Text(verbatim: TrophiesLeftText.line(game))
-            .font(AppTypography.caption)
-            .foregroundStyle(AppColors.Text.secondary)
-    }
-
-    private var playButton: some View {
-        DSButton(playTitle, systemImage: isRunning ? "record.circle" : "play.fill", size: .small, action: play)
-            // Several cards stand one under another: each button says which game it is for.
-            .accessibilityLabel(Text("path.play.accessibility \(playTitle) \(game.name)"))
-            .tapTarget(perform: play)
-    }
-
-    private func play() {
-        Task { await app.openSession(gameId: game.id) }
     }
 }
 
@@ -330,7 +246,7 @@ struct SessionRow: View {
             meta: [
                 MetaLine([
                     .text(session.startedAt.formatted(date: .abbreviated, time: .shortened)),
-                    .label(PlayTimeText.duration(session.elapsed(at: session.endedAt ?? Date())), systemImage: "clock"),
+                    .label(PlayTimeText.duration(session.playedSeconds), systemImage: "clock"),
                     .label(session.earnedTrophyIds.count.formatted(), systemImage: "trophy.fill"),
                 ]),
             ],

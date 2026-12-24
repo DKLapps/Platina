@@ -44,7 +44,7 @@ private struct NotificationQuestion: ViewModifier {
     private var isDue: Bool {
         !isAsked && !ScreenshotDemo.isOn && scenePhase == .active
             && app.sync.lastSyncedAt != nil
-            && !app.isShowingSession && app.endedSession == nil && app.sessionSwitch == nil
+            && !app.isShowingSession && app.endedSession == nil
             && app.platinumMoment == nil
     }
 

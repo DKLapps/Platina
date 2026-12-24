@@ -113,11 +113,7 @@ struct GameView: View {
                             GameHeader(
                                 game: game,
                                 status: status,
-                                isSessionRunning: app.sessions.current?.gameId == gameId,
-                                onPlan: { newStatus in _ = try? app.store.setPlan(newStatus, for: gameId) },
-                                onSession: {
-                                    Task { await app.openSession(gameId: gameId) }
-                                }
+                                onPlan: { newStatus in _ = try? app.store.setPlan(newStatus, for: gameId) }
                             )
                             .gameArt(game)
 
@@ -421,9 +417,7 @@ private extension View {
 private struct GameHeader: View {
     let game: GameRecord
     let status: GamePlanStatus
-    let isSessionRunning: Bool
     let onPlan: (GamePlanStatus) -> Void
-    let onSession: () -> Void
 
     /// The art's own room below the bars, sharp with nothing over it but the logo at its foot:
     /// tall, so the logo, the buttons and the card stand low and the card meets the page.
@@ -436,8 +430,7 @@ private struct GameHeader: View {
             GameTitleLogo(game: game)
                 .frame(maxWidth: .infinity, minHeight: Self.room - AppSpacing.lg, alignment: .bottom)
 
-            // The session and the plan side by side, one height; the plan keeps only its symbol
-            // where its name does not fit beside the button.
+            // The plan; only its symbol where its name does not fit.
             ViewThatFits(in: .horizontal) {
                 actions(showsPlanTitle: true)
                 actions(showsPlanTitle: false)
@@ -471,12 +464,6 @@ private struct GameHeader: View {
 
     private func actions(showsPlanTitle: Bool) -> some View {
         HStack(spacing: AppSpacing.sm) {
-            DSButton(
-                isSessionRunning ? String(localized: "game.session.open") : String(localized: "game.session.start"),
-                systemImage: isSessionRunning ? "record.circle" : "play.fill",
-                fullWidth: true,
-                action: onSession
-            )
             Menu {
                 ForEach(GamePlanStatus.allCases, id: \.self) { option in
                     Button {

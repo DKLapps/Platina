@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 import PSNKit
+import PlatinaCore
 import PlatinaStore
 import PlatinaAssistant
 import PlatinaShared
@@ -39,14 +40,27 @@ final class AppModel {
 
     /// The session screen is open.
     var isShowingSession = false
-    /// A session asked for while one runs in another game: the person confirms the switch.
-    var sessionSwitch: SessionSwitch?
+    /// The game of the library that runs on the console now, by the last look at it.
+    private(set) var runningGameId: String?
+    /// What was played since the person last had the journal on the screen, for the path's card.
+    private(set) var sinceLastTime: SinceLastTime?
+    // The full-screen steps of a game (path)
+    var stepsGameId: String?
     /// The app is on screen; when it is not, new trophies become notifications.
     var isActive = true
     /// A session that just ended, for its summary sheet.
     var endedSession: PlaySessionRecord?
     /// Trophies earned during the session that the screen has not celebrated yet.
     private(set) var celebration: Celebration?
+
+    /// The game played last since the last time: everything found in it, as one line.
+    struct SinceLastTime: Equatable {
+        /// The latest session, where the note "where I stopped" goes.
+        let sessionId: String
+        let gameId: String
+        let seconds: Double
+        let trophyNames: [String]
+    }
 
     struct Celebration: Equatable {
         let id = UUID()
@@ -120,13 +134,21 @@ final class AppModel {
         sessions.onEnded = { [weak self] session in
             guard let self else { return }
             endedSession = session
-            // Plati writes the summary into the journal; the summary sheet shows it when it comes.
-            guard PlatiAvailability.current.canWrite else { return }
-            Task { await self.assistant.summarizeSession(session) }
+            dismissSinceLastTime()
         }
-        sessions.onReplaced = { [weak self] session in
-            guard let self, PlatiAvailability.current.canWrite else { return }
-            Task { await self.assistant.summarizeSession(session) }
+        // By themselves, sessions start and end quietly: no sheet. Plati plans and sums up on a tap:
+        // a request for every evening would spend the person's free limit.
+        sessions.onStarted = { [weak self] _ in
+            ProductAnalytics.shared.capture(.sessionStarted)
+            // The last time gives way to the game that runs now.
+            self?.dismissSinceLastTime()
+        }
+        sessions.onEndedByItself = { [weak self] _ in
+            self?.isShowingSession = false
+            self?.refreshSinceLastTime()
+        }
+        sync.onJournaled = { [weak self] _ in
+            self?.refreshSinceLastTime()
         }
         // The walkthrough's step to do now follows every tick: on the Live Activity too.
         assistant.walkthroughs.onChange = { [weak self] in
@@ -138,10 +160,10 @@ final class AppModel {
         StepIntentHandler.complete = { [weak self] gameId, chapterId, stepId in
             self?.assistant.walkthroughs.setStep(stepId, done: true, gameId: gameId, chapterId: chapterId)
         }
-        // The Control Center's button, the lock screen's and the Action button's (1.2).
+        // The Control Center's button, the lock screen's and the Action button's: the step to do now.
         SessionIntentHandler.start = { [weak self] in
             guard let self else { return }
-            Task { await self.startQuickSession() }
+            stepsGameId = nextSessionGameId()
         }
         PlatiVoice.current = { [weak self] in
             guard let self, let found = stepToDo() else { return nil }
@@ -190,7 +212,7 @@ final class AppModel {
     // MARK: Widgets
 
     /// What the widgets and the Control Center's button show: the snapshot of the library, the
-    /// walkthrough's step to do now and the game a session is for.
+    /// walkthrough's step to do now and the game the button opens.
     func writeWidgets() {
         var step: WidgetSnapshot.Step?
         if let found = stepToDo(), let game = try? store.game(found.gameId) {
@@ -214,9 +236,10 @@ final class AppModel {
         WidgetSnapshotWriter.write(store: store, step: step, session: session)
     }
 
-    /// The game a session starts in from outside the app: the walkthrough's, then the one the
-    /// person goes for, then the one played last.
+    /// The game whose next step opens from outside the app: the running session's, the walkthrough's,
+    /// then the one the person goes for, then the one played last.
     func nextSessionGameId() -> String? {
+        if let running = sessions.current { return running.gameId }
         if let found = stepToDo() { return found.gameId }
         let games = (try? store.games()) ?? []
         let plans = (try? store.plans()) ?? [:]
@@ -231,16 +254,6 @@ final class AppModel {
             .id
     }
 
-    /// The Control Center's button: the running session, or a new one in the next game.
-    func startQuickSession() async {
-        if sessions.current != nil {
-            isShowingSession = true
-            return
-        }
-        guard let gameId = nextSessionGameId() else { return }
-        await startSession(gameId: gameId)
-    }
-
     /// A step as the lock screen and the Live Activity show it (a spoiler one says so instead).
     private static func stepText(_ step: ChapterSteps.Step) -> String {
         step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(step.text)
@@ -248,26 +261,79 @@ final class AppModel {
 
     // MARK: Sessions
 
-    /// The session screen for a game: the session running in it, or a new one. While a session
-    /// runs in another game, asks first: starting would end that one.
-    func openSession(gameId: String) async {
-        guard let running = sessions.current else { return await startSession(gameId: gameId) }
-        if running.gameId == gameId {
-            isShowingSession = true
-        } else {
-            sessionSwitch = SessionSwitch(gameId: gameId, runningGame: running.gameName)
-        }
+    /// The app opened or came back: first what runs on the console, so that time PSN has just added to
+    /// the running game starts its session and does not go into the journal as a finished one, then
+    /// the library.
+    func opened() async {
+        await watchConsole()
+        await sync.sync()
+        refreshSinceLastTime()
     }
 
-    /// Starts a session in a game and opens its screen; one in another game ends first.
-    func startSession(gameId: String) async {
-        await sessions.start(gameId: gameId)
-        isShowingSession = sessions.current != nil
-        if isShowingSession { ProductAnalytics.shared.capture(.sessionStarted) }
-        // Plati plans the session: goals for today, the missables nearby.
-        if let session = sessions.current, session.goalTrophyIds.isEmpty, PlatiAvailability.current.canWrite {
-            Task { await assistant.planSession(session) }
+    @ObservationIgnored private var watching: Task<Void, Never>?
+
+    /// A look at the console (PSN is asked at most every three minutes, or now with `force`): the
+    /// session of the game that runs starts by itself, and ends once the game is closed.
+    func watchConsole(force: Bool = false) async {
+        if let watching { return await watching.value }
+        guard isActive, phase == .signedIn, !ScreenshotDemo.isOn else { return }
+        let task = Task { await look(force: force) }
+        watching = task
+        await task.value
+        watching = nil
+    }
+
+    private func look(force: Bool) async {
+        let console = await sync.console(force: force)
+        guard phase == .signedIn else { return }
+        runningGameId = console.state.gameId
+        if console.isFresh { await sessions.observe(console.state) }
+    }
+
+    /// When the person last had the journal's news on the screen: later sessions are "since last time".
+    private static let journalSeenKey = "journal.seenAt"
+    /// Older than this it is no news.
+    private static let journalNewsDays = 7.0
+
+    private func refreshSinceLastTime() {
+        guard !ScreenshotDemo.isOn else { return }
+        let defaults = UserDefaults.standard
+        guard let seenAt = defaults.object(forKey: Self.journalSeenKey) as? Date else {
+            // The first launch: what is in the journal already is not new.
+            defaults.set(Date(), forKey: Self.journalSeenKey)
+            return
         }
+        let since = max(seenAt, Date().addingTimeInterval(-Self.journalNewsDays * 86_400))
+        let found = ((try? store.sessions(limit: 60)) ?? []).filter { ($0.endedAt ?? .distantPast) > since }
+        guard let latest = found.max(by: { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }) else {
+            sinceLastTime = nil
+            return
+        }
+        let same = found.filter { $0.gameId == latest.gameId }
+        let seconds = same.reduce(0) { $0 + $1.playedSeconds }
+        let earned = Set(same.flatMap(\.earnedTrophyIds))
+        guard seconds >= PlayJournal.minimum || !earned.isEmpty else {
+            sinceLastTime = nil
+            return
+        }
+        let names = ((try? store.game(latest.gameId))?.trophies ?? [])
+            .filter { earned.contains($0.trophyId) }
+            .sorted { ($0.earnedAt ?? .distantPast) < ($1.earnedAt ?? .distantPast) }
+            .map(\.name)
+        let news = SinceLastTime(sessionId: latest.sessionId, gameId: latest.gameId, seconds: seconds, trophyNames: names)
+        if news != sinceLastTime { sinceLastTime = news }
+    }
+
+    /// The person has seen it.
+    func dismissSinceLastTime() {
+        UserDefaults.standard.set(Date(), forKey: Self.journalSeenKey)
+        sinceLastTime = nil
+    }
+
+    /// The summary of the session played last, where "where I stopped" is written.
+    func openSinceLastTimeNote() {
+        guard let news = sinceLastTime else { return }
+        endedSession = try? store.session(news.sessionId)
     }
 
     /// The server's client: App Attest on a device, the dev token in the Simulator; nil without
@@ -369,6 +435,7 @@ final class AppModel {
             await sync.sync(force: true)
             await ScreenshotDemo.prepare(self)
             phase = .signedIn
+            runningGameId = sessions.current?.gameId
             isShowingSession = ScreenshotDemo.screen == .session
             return
         }
@@ -403,6 +470,10 @@ final class AppModel {
         SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()
+        runningGameId = nil
+        sinceLastTime = nil
+        stepsGameId = nil
+        endedSession = nil
         phase = .signedOut
     }
 
@@ -432,12 +503,4 @@ enum AppLanguage {
     static var psnLanguage: String {
         code == "en" ? "en-US" : "ru-RU"
     }
-}
-
-/// A session asked for in `gameId` while one runs in the game named `runningGame`.
-struct SessionSwitch: Identifiable, Equatable {
-    let gameId: String
-    let runningGame: String
-
-    var id: String { gameId }
 }

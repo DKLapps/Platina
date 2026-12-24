@@ -58,22 +58,6 @@ struct MainTabView: View {
         }
         // A tab bar on iPhone, a sidebar on iPad, tabs at the top on a Mac.
         .platinaTabStyle()
-        .liveSessionAccessory(isEnabled: app.sessions.current != nil) {
-            if let session = app.sessions.current {
-                LiveSessionBar(
-                    startedAt: session.clockStart,
-                    isPaused: session.isPaused,
-                    detail: session.gameName,
-                    accessibilityLabel: String(localized: "session.bar.accessibility \(session.gameName)")
-                ) {
-                    app.isShowingSession = true
-                }
-                // One line, as the bar is one line high: a long name ends in dots. The type stops
-                // growing where the clock would lose its seconds, as the tab bar's does.
-                .lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            }
-        }
         .proSheet(isPresented: $isShowingDemoPro)
         .sheet(isPresented: $app.isShowingSession) {
             SessionView()
@@ -83,18 +67,6 @@ struct MainTabView: View {
             SessionSummaryView(session: session)
                 .platinumShareSheet(on: .summary)
         }
-        .alert(
-            Text("session.switch.title"),
-            isPresented: Binding(get: { app.sessionSwitch != nil }, set: { if !$0 { app.sessionSwitch = nil } }),
-            presenting: app.sessionSwitch
-        ) { request in
-            Button(String(localized: "session.switch.confirm")) {
-                Task { await app.startSession(gameId: request.gameId) }
-            }
-            Button(String(localized: "session.switch.keep"), role: .cancel) {}
-        } message: { request in
-            Text("session.switch.message \(request.runningGame)")
-        }
         .platinumMoment()
         .platinumShareSheet(on: .tabs)
         .asksAboutNotifications()
@@ -102,15 +74,15 @@ struct MainTabView: View {
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             if let request, request.isFresh { selection = .games }
         }
-        .task { await app.sync.sync() }
-        .task(id: checkLoopKey) {
+        .task { await app.opened() }
+        .task(id: scenePhase == .active) {
             await runChecks()
         }
         .onChange(of: scenePhase) { _, phase in
             app.isActive = phase == .active
             switch phase {
             case .active:
-                Task { await app.sync.sync() }
+                Task { await app.opened() }
             case .background:
                 BackgroundRefresh.schedule()
             default:
@@ -122,21 +94,18 @@ struct MainTabView: View {
         .largeScreenTypeSize()
     }
 
-    /// The loop restarts when the session or the app's state changes.
-    private var checkLoopKey: String {
-        "\(app.sessions.current?.sessionId ?? "none")-\(scenePhase == .active)"
-    }
-
-    /// While a session runs and the app is open: a look for new trophies every couple of
-    /// minutes (one light request when nothing changed). In the background iOS stops it; the
-    /// next opening checks at once.
+    /// While the app is open: a look at the console every three minutes (the sync keeps the pace),
+    /// and while a session runs a look for new trophies every couple of minutes, one light request
+    /// when nothing changed. In the background iOS stops it; the next opening looks at once.
     private func runChecks() async {
-        guard scenePhase == .active, app.sessions.current != nil else { return }
-        while !Task.isCancelled, app.sessions.current != nil {
+        guard scenePhase == .active else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(20))
+            guard !Task.isCancelled else { return }
+            await app.watchConsole()
             if app.sessions.isCheckDue {
                 await app.sessions.check()
             }
-            try? await Task.sleep(for: .seconds(20))
         }
     }
 }

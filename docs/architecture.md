@@ -20,11 +20,11 @@ ios/
 │   └── Platina.entitlements    App Group (виджеты), iCloud (данные человека), пуши CloudKit
 ├── PlatinaWidgets/             расширение: Live Activity сессии (с шагом и ✓), виджеты «Путь к
 │                               платине», «Последний трофей», «Следующий шаг» (экран блокировки,
-│                               с ✓), кнопка сессии в Пункте управления (читают снимок из App
+│                               с ✓), кнопка «Что дальше» в Пункте управления (читают снимок из App
 │                               Group); свой `Localizable.xcstrings` для имени кнопки
 ├── Shared/                     в обоих таргетах: `CompleteStepIntent` — ✓ на Live Activity и
 │                               виджете (LiveActivityIntent выполняется в приложении),
-│                               `StartSessionIntent` — кнопка сессии (открывает приложение);
+│                               `StartSessionIntent` — кнопка «Что дальше» (открывает приложение);
 │                               `TrophyCups.xcassets` — кубки трофеев, `PercentText` — проценты
 └── Packages/PlatinaKit/
     ├── PSNKit                  единственная дверь в PSN: вход, токены (Keychain), клиент, модели,
