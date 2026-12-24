@@ -1,6 +1,7 @@
 import SwiftUI
 import DesignTokens
 import DesignSupport
+import DesignComponents
 import PlatinaStore
 
 /// A game's picture by the key `RemotePhoto` keeps it under.
