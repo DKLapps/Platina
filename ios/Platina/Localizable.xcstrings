@@ -1634,6 +1634,736 @@
         }
       }
     },
+    "count.chapters %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "chapter"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "chapters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "главы"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "глав"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "глава"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "главы"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.daysInARow %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "day in a row"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "days in a row"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дня подряд"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дней подряд"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "день подряд"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дня подряд"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.games %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "game"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "games"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "игры"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "игр"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "игра"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "игры"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.hours %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "hour"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "hours"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "часа"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "часов"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "час"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "часа"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.launches %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "launch"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "launches"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "запуска"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "запусков"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "запуск"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "запуска"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.missable %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "missable"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "missable"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "пропус­каемых"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "пропус­каемых"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "пропус­каемый"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "пропус­каемых"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.platinums %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "platinum"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "platinums"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "платины"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "платин"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "платина"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "платины"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.playthroughs %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "play­through"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "play­throughs"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "прохож­дения"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "прохож­дений"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "прохож­дение"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "прохож­дения"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.trophies %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "trophy"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "trophies"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "трофея"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "трофеев"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "трофей"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "трофея"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.trophyDays %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "day with trophies"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "days with trophies"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@count@"
+          },
+          "substitutions": {
+            "count": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дня с трофеями"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дней с трофеями"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "день с трофеями"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "дня с трофеями"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "currency.all": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -2550,19 +3280,19 @@
         }
       }
     },
-    "game.progress %lld": {
+    "game.progress %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld%% complete"
+            "value": "%@ complete"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пройдено на %lld%%"
+            "value": "Пройдено на %@"
           }
         }
       }
@@ -2771,23 +3501,6 @@
         }
       }
     },
-    "game.stat.launches": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "launches"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "запусков"
-          }
-        }
-      }
-    },
     "game.stat.played": {
       "extractionState": "manual",
       "localizations": {
@@ -2845,13 +3558,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "difficulty"
+            "value": "diffi­culty"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "сложность"
+            "value": "слож­ность"
           }
         }
       }
@@ -2941,40 +3654,6 @@
         }
       }
     },
-    "guide.hours": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hours"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "часов"
-          }
-        }
-      }
-    },
-    "guide.missable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "missable"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "пропус­каемых"
-          }
-        }
-      }
-    },
     "guide.missable.banner %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3041,23 +3720,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Онлайн: %lld"
-          }
-        }
-      }
-    },
-    "guide.playthroughs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "play­throughs"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "прохож­дений"
           }
         }
       }
@@ -4597,13 +5259,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina"
+            "value": "Games"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina"
+            "value": "Игры"
           }
         }
       }
@@ -5495,6 +6157,59 @@
         }
       }
     },
+    "path.left.platinum %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophy to platinum"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophies to platinum"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "До платины %lld трофея"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "До платины %lld трофеев"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "До платины %lld трофей"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "До платины %lld трофея"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "path.play": {
       "extractionState": "manual",
       "localizations": {
@@ -5508,6 +6223,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Играть"
+          }
+        }
+      }
+    },
+    "path.play.accessibility %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "path.play.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть"
           }
         }
       }
@@ -7421,13 +8170,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "6 months"
+            "value": "6 mo."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полгода"
+            "value": "6 мес."
           }
         }
       }
@@ -7483,19 +8232,19 @@
         }
       }
     },
-    "profile.level %lld %lld": {
+    "profile.level %lld %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Level %1$lld · %2$lld%% to the next"
+            "value": "Level %1$lld · %2$@ to the next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уровень %1$lld · %2$lld%% до следующего"
+            "value": "Уровень %1$lld · %2$@ до следующего"
           }
         }
       }
@@ -7699,58 +8448,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "на 100%"
-          }
-        }
-      }
-    },
-    "profile.stat.hours": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hours"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "часов"
-          }
-        }
-      }
-    },
-    "profile.stat.platinums": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "platinums"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "платин"
-          }
-        }
-      }
-    },
-    "profile.stat.trophies": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "trophies"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "трофеев"
+            "value": "на 100 %"
           }
         }
       }
@@ -8395,19 +9093,19 @@
         }
       }
     },
-    "session.progress %lld %lld": {
+    "session.progress %@ %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Progress: %1$lld%% → %2$lld%%"
+            "value": "Progress: %1$@ → %2$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прогресс: %1$lld%% → %2$lld%%"
+            "value": "Прогресс: %1$@ → %2$@"
           }
         }
       }
@@ -8531,19 +9229,70 @@
         }
       }
     },
-    "session.summary.trophies": {
+    "session.switch.confirm": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "trophies"
+            "value": "End it and start a new one"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "трофеев"
+            "value": "Завершить и начать новую"
+          }
+        }
+      }
+    },
+    "session.switch.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставить"
+          }
+        }
+      }
+    },
+    "session.switch.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session is running in %@. Its time and trophies are kept."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас идёт сессия в игре %@. Её время и трофеи сохранятся."
+          }
+        }
+      }
+    },
+    "session.switch.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the running session?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить идущую сессию?"
           }
         }
       }
@@ -8977,19 +9726,19 @@
         }
       }
     },
-    "share.message.progress %@ %lld": {
+    "share.message.progress %@ %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$lld%% on the road to platinum"
+            "value": "%1$@: %2$@ on the road to platinum"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$lld%% на пути к платине"
+            "value": "%1$@: %2$@ на пути к платине"
           }
         }
       }
@@ -9093,7 +9842,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "100%"
+            "value": "100 %"
           }
         }
       }
@@ -9515,19 +10264,19 @@
         }
       }
     },
-    "spotlight.game.detail %@ %lld": {
+    "spotlight.game.detail %@ %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$lld%% of trophies"
+            "value": "%1$@ · %2$@ of trophies"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$lld%% трофеев"
+            "value": "%1$@ · %2$@ трофеев"
           }
         }
       }
@@ -10232,6 +10981,74 @@
         }
       }
     },
+    "trophy.metal.bronze": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bronze"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "бронза"
+          }
+        }
+      }
+    },
+    "trophy.metal.gold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gold"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "золото"
+          }
+        }
+      }
+    },
+    "trophy.metal.platinum": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "platinum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "платина"
+          }
+        }
+      }
+    },
+    "trophy.metal.silver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silver"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "серебро"
+          }
+        }
+      }
+    },
     "trophy.missable %@": {
       "extractionState": "manual",
       "localizations": {
@@ -10391,13 +11208,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@%% of players"
+            "value": "%@ of players"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@%% игроков"
+            "value": "%@ игроков"
           }
         }
       }
@@ -11062,13 +11879,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An item counts as found when its step is ticked or its trophy is earned."
+            "value": "Counts ticked steps, earned trophies and PSN’s own counter."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предмет найден, если шаг отмечен или трофей получен."
+            "value": "Считаем отмеченные шаги, полученные трофеи и счётчик PSN."
           }
         }
       }
@@ -11649,23 +12466,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прочитать следующий шаг вслух"
-          }
-        }
-      }
-    },
-    "walkthrough.stat.chapters": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "chapters"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "глав"
           }
         }
       }
@@ -12537,23 +13337,6 @@
         }
       }
     },
-    "year.stat.activeDays": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "days with trophies"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "дней с трофеями"
-          }
-        }
-      }
-    },
     "year.stat.bestMonth": {
       "extractionState": "manual",
       "localizations": {
@@ -12567,40 +13350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "лучший месяц"
-          }
-        }
-      }
-    },
-    "year.stat.bestStreak": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "days in a row"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "дней подряд"
-          }
-        }
-      }
-    },
-    "year.stat.games": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "games"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "игр"
           }
         }
       }

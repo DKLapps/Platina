@@ -77,6 +77,10 @@ struct MainTabView: View {
                 ) {
                     app.isShowingSession = true
                 }
+                // One line, as the bar is one line high: a long name ends in dots. The type stops
+                // growing where the clock would lose its seconds, as the tab bar's does.
+                .lineLimit(1)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .proSheet(isPresented: $isShowingDemoPro)
@@ -87,6 +91,18 @@ struct MainTabView: View {
         .sheet(item: $app.endedSession) { session in
             SessionSummaryView(session: session)
                 .platinumShareSheet(on: .summary)
+        }
+        .alert(
+            Text("session.switch.title"),
+            isPresented: Binding(get: { app.sessionSwitch != nil }, set: { if !$0 { app.sessionSwitch = nil } }),
+            presenting: app.sessionSwitch
+        ) { request in
+            Button(String(localized: "session.switch.confirm")) {
+                Task { await app.startSession(gameId: request.gameId) }
+            }
+            Button(String(localized: "session.switch.keep"), role: .cancel) {}
+        } message: { request in
+            Text("session.switch.message \(request.runningGame)")
         }
         .platinumMoment()
         .platinumShareSheet(on: .tabs)

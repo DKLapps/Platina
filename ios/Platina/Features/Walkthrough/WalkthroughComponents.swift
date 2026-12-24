@@ -218,6 +218,26 @@ struct WalkthroughVideo: Identifiable, Hashable {
     var id: String { "\(youtubeId)@\(startSeconds)" }
 }
 
+/// "Show" under a step that spoils: a text button, 44 pt for a finger.
+struct RevealStepButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            HapticManager.light()
+            action()
+        } label: {
+            Label {
+                Text("walkthrough.step.reveal")
+            } icon: {
+                Icon("eye", size: AppIconSize.sm)
+            }
+            .tapTarget()
+        }
+        .dsButton(.flat, size: .small)
+    }
+}
+
 /// One step: a tick, its text (behind a tap when it spoils), and what goes with it: the
 /// collectible's number, the trophies, the picture of the spot, the video.
 struct WalkthroughStepRow: View {
@@ -258,7 +278,7 @@ struct WalkthroughStepRow: View {
     @ViewBuilder
     private var details: some View {
         if isHidden {
-            DSButton(String(localized: "walkthrough.step.reveal"), systemImage: "eye", appearance: .flat, size: .small, action: onReveal)
+            RevealStepButton(action: onReveal)
         } else {
             let badges = badgeItems
             if !badges.isEmpty {

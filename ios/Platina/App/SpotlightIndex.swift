@@ -102,7 +102,7 @@ enum SpotlightIndex {
         attributes.title = game.name
         attributes.displayName = game.name
         attributes.contentDescription = String(
-            localized: "spotlight.game.detail \(game.platform) \(game.progress)"
+            localized: "spotlight.game.detail \(game.platform) \(PercentText.whole(game.progress))"
         )
         attributes.keywords = ["PlayStation", game.platform, String(localized: "spotlight.keyword.trophies")]
         attributes.lastUsedDate = game.lastPlayed ?? game.lastUpdated

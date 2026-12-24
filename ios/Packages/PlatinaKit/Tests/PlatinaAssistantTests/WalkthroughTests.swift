@@ -151,4 +151,60 @@ struct WalkthroughTests {
             CollectibleTally(kind: "Карты таро", found: 1, total: 4),
         ])
     }
+
+    /// A plan of forty shards in two chapters and a tally of it with PSN's counters.
+    private func shards(
+        steps: [ChapterSteps.Step] = [], marks: WalkthroughMarks = .init(), feathers: Int = 0, counters: [TrophyCounter]
+    ) -> [CollectibleTally] {
+        var second: [Walkthrough.Collectibles] = [.init(kind: "Осколки углей", count: 25)]
+        if feathers > 0 { second.append(.init(kind: "Перья", count: feathers)) }
+        let plan = Walkthrough(
+            gameId: "NPWR12345_00", language: "ru", generatedAt: "x", overview: "", playthroughs: 1,
+            chapters: [
+                .init(id: "c1", title: "Пролог", summary: "", collectibles: [.init(kind: "Осколки углей", count: 15)]),
+                .init(id: "c2", title: "Замок", summary: "", collectibles: second),
+            ],
+            cleanup: "", sources: []
+        )
+        let chapter = ChapterSteps(
+            gameId: "NPWR12345_00", language: "ru", chapterId: "c1", walkthroughGeneratedAt: "x", generatedAt: "x",
+            steps: steps, sources: []
+        )
+        return CollectibleTally.tally(plan: plan, chapters: [chapter], earned: [], marks: marks, counters: counters)
+    }
+
+    private func shardStep(_ id: String, trophyIds: [Int]) -> ChapterSteps.Step {
+        .init(id: id, kind: .collectible, text: "Осколок", trophyIds: trophyIds, collectible: .init(kind: "Осколок углей", number: 1))
+    }
+
+    private let collector = TrophyCounter(trophyId: 8, text: "Собиратель. Соберите 40 осколков углей.", current: 31, target: 40)
+
+    @Test("PSN's counter of the kind's trophy shows where it is ahead of the ticks")
+    func countedCollectibles() {
+        let step = shardStep("s1", trophyIds: [8])
+        let duels = TrophyCounter(trophyId: 9, text: "Дуэлянт. Выиграйте 40 дуэлей.", current: 12, target: 40)
+        // The steps lead to one of the two trophies that count to forty.
+        #expect(shards(steps: [step], counters: [collector, duels]).first?.found == 31)
+        // More ticked than PSN knows: the ticks stay.
+        let behind = TrophyCounter(trophyId: 8, text: "", current: 0, target: 40)
+        #expect(shards(steps: [step], marks: .init(checkedSteps: ["c1/s1"]), counters: [behind]).first?.found == 1)
+        // No steps built: the only counter to forty, and it names the kind.
+        #expect(shards(counters: [collector]).first?.found == 31)
+    }
+
+    @Test("A counter that may be another thing's is left alone")
+    func uncertainCounters() {
+        let step = shardStep("s1", trophyIds: [8])
+        let duels = TrophyCounter(trophyId: 9, text: "Дуэлянт. Выиграйте 40 дуэлей.", current: 12, target: 40)
+        // Another target; a trophy the steps don't lead to; two counters of the kind's own.
+        #expect(shards(steps: [step], counters: [.init(trophyId: 8, text: "", current: 31, target: 50)]).first?.found == 0)
+        #expect(shards(steps: [step], counters: [duels]).first?.found == 0)
+        #expect(shards(steps: [shardStep("s1", trophyIds: [8, 9])], counters: [collector, duels]).first?.found == 0)
+        // Without steps: two counters to forty, or one that says nothing of shards.
+        #expect(shards(counters: [collector, duels]).first?.found == 0)
+        #expect(shards(counters: [duels]).first?.found == 0)
+        // One counter that fits two kinds.
+        let both = TrophyCounter(trophyId: 8, text: "Соберите осколки углей и перья.", current: 31, target: 40)
+        #expect(shards(feathers: 40, counters: [both]).map(\.found) == [0, 0])
+    }
 }
