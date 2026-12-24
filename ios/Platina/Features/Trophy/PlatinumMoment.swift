@@ -27,7 +27,7 @@ extension View {
 
 /// The screen on top once the moment closes: a sheet can only come up over it.
 enum PlatinumShareHost {
-    case tabs, session, summary
+    case tabs, session, summary, steps
 }
 
 private struct PlatinumMomentModifier: ViewModifier {
@@ -70,6 +70,7 @@ private struct PlatinumShareModifier: ViewModifier {
     @Environment(AppModel.self) private var app
 
     private var top: PlatinumShareHost {
+        if app.stepsGameId != nil { return .steps }
         if app.isShowingSession { return .session }
         return app.endedSession == nil ? .tabs : .summary
     }

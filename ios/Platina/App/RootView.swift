@@ -83,6 +83,13 @@ struct MainTabView: View {
             SessionSummaryView(session: session)
                 .platinumShareSheet(on: .summary)
         }
+        .fullScreenCover(item: Binding(
+            get: { app.stepsGameId.map(StepsGame.init) },
+            set: { app.stepsGameId = $0?.id }
+        )) { game in
+            StepsView(gameId: game.id)
+                .platinumShareSheet(on: .steps)
+        }
         .alert(
             Text("session.switch.title"),
             isPresented: Binding(get: { app.sessionSwitch != nil }, set: { if !$0 { app.sessionSwitch = nil } }),
@@ -139,6 +146,11 @@ struct MainTabView: View {
             try? await Task.sleep(for: .seconds(20))
         }
     }
+}
+
+/// The game whose steps are on the full screen, for `fullScreenCover(item:)`.
+private struct StepsGame: Identifiable {
+    let id: String
 }
 
 private extension View {

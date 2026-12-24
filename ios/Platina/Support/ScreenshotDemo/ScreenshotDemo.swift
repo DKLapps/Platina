@@ -18,6 +18,14 @@ enum ScreenshotDemo {
     static let gameId = AssistantDemoTransport.gameId
     static let chapterId = AssistantDemoTransport.currentChapterId
 
+    /// The path's game on its pictures: Emberfall, with its walkthrough, or Neon Rally Zero, which has
+    /// none. Outside the demo, the person's own.
+    static var pathGameId: String? {
+        guard isOn else { return nil }
+        return screen == .pathPlain ? plainGameId : gameId
+    }
+    private static let plainGameId = "NPWR90003_00"
+
     /// The screen a screenshot opens on (`-ScreenshotScreen game`): the app goes there itself,
     /// the same on a phone and an iPad, so the UI test only waits and takes the picture.
     enum Screen: String {
@@ -28,6 +36,9 @@ enum ScreenshotDemo {
         /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
         /// at on a simulator.
         case trophy, platinum, year
+        /// Not in the store's frames: the path of a game with no walkthrough, and a walkthrough's
+        /// step on the full screen.
+        case pathPlain, steps
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
         /// it puts on by itself (`PlatiOutfit`), then its wardrobe on an open outfit and a closed one.
         case bare, crown, hat, taqiya, wardrobe, closet
@@ -37,7 +48,7 @@ enum ScreenshotDemo {
 
         var tab: AppTab {
             switch self {
-            case .path, .session, .pathGame: .path
+            case .path, .session, .pathGame, .pathPlain, .steps: .path
             case .library, .game, .guide, .walkthrough, .chapter: .games
             case .plati, .bare, .crown, .hat, .taqiya, .wardrobe, .closet: .plati
             case .profile, .pro, .trophy, .platinum, .year: .profile
@@ -142,6 +153,7 @@ enum ScreenshotDemo {
             walkthroughs.setStep(step, done: true, gameId: gameId, chapterId: AssistantDemoTransport.currentChapterId)
         }
         await app.assistant.guides.fetchCached(gameId: gameId)
+        if screen == .steps { app.stepsGameId = gameId }
 
         if screen?.showsEmptyChat == true { return }
 
@@ -155,7 +167,7 @@ enum ScreenshotDemo {
 
     private static let plans: [(String, GamePlanStatus)] = [
         (gameId, .chasing),
-        ("NPWR90003_00", .chasing), // Neon Rally Zero
+        (plainGameId, .chasing), // Neon Rally Zero
         ("NPWR90005_00", .chasing), // Hollowmere
         ("NPWR90007_00", .later), // Ironclad Vanguard
     ]

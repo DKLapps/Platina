@@ -39,6 +39,8 @@ final class AppModel {
 
     /// The session screen is open.
     var isShowingSession = false
+    // The full-screen steps of a game (path)
+    var stepsGameId: String?
     /// A session asked for while one runs in another game: the person confirms the switch.
     var sessionSwitch: SessionSwitch?
     /// The app is on screen; when it is not, new trophies become notifications.
