@@ -356,7 +356,10 @@ struct PlatiView: View {
                 PlatiWardrobeView()
             }
             .task {
-                if ScreenshotDemo.screen?.triesOn != nil { isShowingWardrobe = true }
+                guard ScreenshotDemo.screen?.triesOn != nil else { return }
+                // As a person would: from the chat, once it is on the screen.
+                try? await Task.sleep(for: .seconds(2))
+                isShowingWardrobe = true
             }
         }
     }

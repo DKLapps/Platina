@@ -51,7 +51,8 @@ final class ScreenshotCaptureTests: XCTestCase {
                 XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60), "\(screen): the app did not start")
                 // The demo syncs its library and seeds the person's side in memory, then the
                 // screen draws its art and settles its entrances.
-                sleep(screen == "plati" || screen == "session" ? 10 : 8)
+                // The wardrobe opens over the chat and draws nine still Platis, slow without a GPU.
+                sleep(["wardrobe", "closet"].contains(screen) ? 20 : screen == "plati" || screen == "session" ? 10 : 8)
                 let onboarding = app.descendants(matching: .any).matching(identifier: "onboarding").firstMatch
                 guard onboarding.exists, attempt < 3 else { break }
                 print("\(screen): the onboarding, not the demo; launching again")

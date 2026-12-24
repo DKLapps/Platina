@@ -16,7 +16,8 @@ struct PlatiWardrobeView: View {
     @AppStorage(PlatiCreature.choiceKey) private var choice = ""
     /// The card in the middle, by `Option.id`; it starts on what Plati wears.
     @State private var focused: String?
-    /// Nil until counted: the cards wait for it, as a skeleton.
+    /// Nil until counted: the cards wait for it, as a skeleton. The first count comes once the
+    /// screen is in: nine still pictures of Plati drawn during the push would hold it up.
     @State private var earned: PlatiOutfit.Earned?
 
     /// An outfit, or none, as a card.
@@ -73,7 +74,11 @@ struct PlatiWardrobeView: View {
         .background(AppColors.Background.baseAlt)
         .navigationTitle(Text("plati.wardrobe.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: earnedKey) { count() }
+        .task(id: earnedKey) {
+            if earned == nil { try? await Task.sleep(for: .milliseconds(500)) }
+            guard !Task.isCancelled else { return }
+            count()
+        }
         .onChange(of: focused) { _, _ in HapticManager.selection() }
         // Not on every card that passes the middle: a swipe over to a closed one would leave
         // Plati in the last open one on the way.
