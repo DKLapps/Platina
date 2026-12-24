@@ -20,7 +20,7 @@
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
 | Все трофеи в профиле | `HeroValueChart` |
 | Platina Pro | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
-| Первый запуск | `OnboardingPager`, `NotificationPermissionPrompt` |
+| Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
 
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR
 (с общими названиями, страницей в Gallery и снапшотами):
