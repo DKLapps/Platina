@@ -40,9 +40,9 @@ public enum ProductEvent: Equatable, Sendable {
     /// A tap on a trophy notification.
     case notificationOpened
     /// A step of Platina Pro's screen: what opened it, and the plan once one is chosen.
-    case paywall(PaywallStep, source: PaywallSource, plan: ProPlan?)
+    case paywall(PaywallStep, source: PaywallSource, plan: PaywallPlan?)
     /// Platina Pro bought; `isTrial`: its free days started.
-    case proPurchased(ProPlan, isTrial: Bool)
+    case proPurchased(PaywallPlan, isTrial: Bool)
     /// A play session started.
     case sessionStarted
 
@@ -161,7 +161,7 @@ public enum PaywallSource: String, Sendable, CaseIterable {
 }
 
 /// Platina Pro's plans, by the App Store's product.
-public enum ProPlan: String, Sendable, CaseIterable {
+public enum PaywallPlan: String, Sendable, CaseIterable {
     case monthly
     case annual
 

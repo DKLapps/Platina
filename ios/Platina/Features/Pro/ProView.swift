@@ -262,14 +262,14 @@ struct ProView: View {
         await app.pro.loadProducts()
     }
 
-    private func count(_ step: ProductEvent.PaywallStep, _ plan: ProPlan? = nil) {
+    private func count(_ step: ProductEvent.PaywallStep, _ plan: PaywallPlan? = nil) {
         ProductAnalytics.shared.capture(.paywall(step, source: source, plan: plan))
     }
 
     private func buy(_ product: Product) async {
         busy = product.id
         defer { busy = nil }
-        let plan = ProPlan(productId: product.id)
+        let plan = PaywallPlan(productId: product.id)
         count(.purchaseStarted, plan)
         do {
             let result = try await purchase(product)

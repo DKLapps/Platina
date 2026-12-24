@@ -20,7 +20,7 @@ needs-owner: "создать проект Platina в RevenueCat и дать пу
 - [x] код RevenueCat в приложении, без ключа выключен, покупка идёт как раньше;
 - [ ] в `Info.plist` публичный ключ RevenueCat, покупка в песочнице из TestFlight видна в RevenueCat и
   в PostHog;
-- [ ] политика (разделы 1, 4 и 6) описывает новые шаги и RevenueCat, владелец текст одобрил;
+- [ ] политика (разделы 6 и 6a) описывает новые шаги и RevenueCat, владелец текст одобрил;
 - [ ] в App Privacy у Purchases → Purchase History добавлена цель Analytics;
 - [ ] с телефона проверены вход в PSN, `library_loaded` и ответ Плати.
 

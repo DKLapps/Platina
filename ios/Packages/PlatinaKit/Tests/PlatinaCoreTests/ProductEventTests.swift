@@ -34,8 +34,8 @@ import PSNKit
     }
 
     @Test func plansByProduct() {
-        #expect(ProPlan(productId: "dakacom.Platina.pro.monthly") == .monthly)
-        #expect(ProPlan(productId: "dakacom.Platina.pro.yearly") == .annual)
+        #expect(PaywallPlan(productId: "dakacom.Platina.pro.monthly") == .monthly)
+        #expect(PaywallPlan(productId: "dakacom.Platina.pro.yearly") == .annual)
     }
 
     @Test func psnErrorsWithoutTheirMessages() {
