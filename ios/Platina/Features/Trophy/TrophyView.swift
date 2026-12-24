@@ -7,7 +7,7 @@ import PSNKit
 import PlatinaCore
 import PlatinaStore
 
-/// One trophy (docs/domains/screens.md §3.4): its cup in 3D once earned (the icon until
+/// One trophy (docs/domains/screens.md §3.4): its cup once earned (the icon until
 /// then), how rare it is, when it was earned, its progress, PlayStation's Game Help, Plati's tip and the person's note.
 struct TrophyView: View {
     @Environment(AppModel.self) private var app
@@ -126,18 +126,16 @@ struct TrophyView: View {
     }
 }
 
-/// An earned trophy's cup in its metal: a finger turns it, a tap spins it. Until then, its icon in grey.
+/// An earned trophy's cup in its metal. Until then, its icon in grey.
 private struct TrophyHero: View {
     let trophy: TrophyRecord
 
-    private static let cupSize: CGFloat = 200
     private static let iconSize: CGFloat = 180
 
     var body: some View {
         if trophy.isEarned {
-            TrophyCup(systemImage: TrophyCupStyle.symbol, tier: trophy.type.tier, size: Self.cupSize)
-                // The room for the glow round the cup overlaps the page's own spacing.
-                .padding(.vertical, -AppSpacing.xl)
+            TrophyCupPicture(type: trophy.type)
+                .padding(.vertical, AppSpacing.lg)
         } else {
             TrophyIcon(trophy: trophy, size: Self.iconSize, radius: AppRadius.xl)
                 .saturation(0)

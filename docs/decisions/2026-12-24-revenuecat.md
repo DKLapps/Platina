@@ -3,7 +3,7 @@ status: active
 decided: 2026-12-24
 by: owner
 ---
-# Подписка Platina Pro видна в RevenueCat
+# Подписка Platina Plus видна в RevenueCat
 
 Решение: подключить Platina к RevenueCat в режиме наблюдателя. Покупает по-прежнему само приложение
 через StoreKit 2, подпись Apple проверяет сервер Плати, RevenueCat получает копию покупки. Подключить

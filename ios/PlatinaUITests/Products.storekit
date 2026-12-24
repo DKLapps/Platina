@@ -12,7 +12,7 @@
     {
       "id": "21900001",
       "localizations": [],
-      "name": "Platina Pro",
+      "name": "Platina Plus",
       "subscriptions": [
         {
           "adHocOffers": [],
@@ -29,13 +29,13 @@
           "localizations": [
             {
               "description": "Plati without limits",
-              "displayName": "Platina Pro, yearly",
+              "displayName": "Platina Plus, yearly",
               "locale": "en_US"
             }
           ],
           "productID": "dakacom.Platina.pro.yearly",
           "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Platina Pro, yearly",
+          "referenceName": "Platina Plus, yearly",
           "subscriptionGroupID": "21900001",
           "type": "RecurringSubscription"
         },
@@ -54,13 +54,13 @@
           "localizations": [
             {
               "description": "Plati without limits",
-              "displayName": "Platina Pro, monthly",
+              "displayName": "Platina Plus, monthly",
               "locale": "en_US"
             }
           ],
           "productID": "dakacom.Platina.pro.monthly",
           "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "Platina Pro, monthly",
+          "referenceName": "Platina Plus, monthly",
           "subscriptionGroupID": "21900001",
           "type": "RecurringSubscription"
         }

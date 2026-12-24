@@ -40,8 +40,8 @@
 | `year_review` | итоги года | `step`: `opened`, `share` |
 | `trophy_alerts` | уведомления о трофеях с сервера | `state`: `on`, `off`, `failed` |
 | `notification_opened` | нажали на уведомление о трофее | |
-| `paywall` | шаг экрана Platina Pro | `paywall_step`, `paywall_source`, `paywall_plan` |
-| `pro_purchased` | куплена Platina Pro | `plan`: `monthly`, `annual`; `trial` |
+| `paywall` | шаг экрана Platina Plus | `paywall_step`, `paywall_source`, `paywall_plan` |
+| `pro_purchased` | куплена Platina Plus | `plan`: `monthly`, `annual`; `trial` |
 | `session_started` | начата сессия | |
 | `app_error` | ошибка, без текста | `area`: `sign_in`, `session_expired`, `sync`, `plati`, `purchase`; `reason`, тип и код |
 | `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) | |
@@ -64,7 +64,7 @@
 - первый запуск: установка → вход в PSN → библиотека → первая игра, вход по способам;
 - игра → гайд → отмеченный шаг, сборка гайда;
 - Плати: вопрос → ответ, чем кончаются вопросы;
-- Platina Pro: экран → цены → покупка, по тому, что открыло экран;
+- Platina Plus: экран → цены → покупка, по тому, что открыло экран;
 - удержание по неделям, доля Pro среди открывших, ошибки, уведомления, итоги года.
 
 Переименовал событие или значение — поправь графики доски тем же днём.
@@ -83,7 +83,7 @@ Test users», а в ней установки из TestFlight и симулят�
 
 ## RevenueCat
 
-Пробные периоды, продления, отмены и выручка Platina Pro в графиках RevenueCat
+Пробные периоды, продления, отмены и выручка Platina Plus в графиках RevenueCat
 ([решение](../decisions/2026-12-24-revenuecat.md)).
 
 - [`SubscriptionReports`](../../ios/Platina/App/SubscriptionReports.swift) — единственный файл,
