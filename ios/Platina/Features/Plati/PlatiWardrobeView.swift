@@ -53,6 +53,8 @@ struct PlatiWardrobeView: View {
         Binding {
             place
         } set: { new in
+            // Picked a moment ago, not yet worn (the cards wait to settle).
+            wear(tryingOn)
             place = new
             focused = Self.id(chosen(in: new))
         }
