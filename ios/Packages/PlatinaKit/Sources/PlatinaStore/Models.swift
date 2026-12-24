@@ -127,6 +127,16 @@ public final class GameRecord {
         TrophyCounts(bronze: earnedBronze, silver: earnedSilver, gold: earnedGold, platinum: earnedPlatinum)
     }
 
+    /// The trophies between the person and the platinum: the base game's, without the platinum
+    /// itself and the DLC (the platinum asks for neither). Nil when there is nothing to count to:
+    /// no platinum, it is earned, or the game's trophies are not here yet. Reads the game's
+    /// trophies, so it is for a few games on a screen, not for the whole library.
+    public var trophiesToPlatinum: Int? {
+        guard definedPlatinum > 0, earnedPlatinum == 0, !trophies.isEmpty else { return nil }
+        let left = trophies.count { $0.groupId == "default" && $0.type != .platinum && !$0.isEarned }
+        return left > 0 ? left : nil
+    }
+
     public var iconURL: URL? { PSNImageURL.from(iconURLString) }
     public var coverURL: URL? { PSNImageURL.from(coverURLString) }
     public var artURL: URL? { PSNImageURL.from(artURLString) }

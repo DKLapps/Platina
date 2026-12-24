@@ -35,8 +35,7 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Run the checks
-        working-directory: ios
+      - name: Pick a simulator
         run: |
           DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c '
           import json, re, sys
@@ -45,13 +44,39 @@ jobs:
                    if ".iOS-" in runtime for d in items if re.fullmatch(r"iPhone \d+ Pro", d["name"])]
           print(max(found)[1])
           ')
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE_ID" || true
+
+      - name: Build
+        working-directory: ios
+        run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild build-for-testing \
+            -project Platina.xcodeproj \
+            -scheme Platina \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath build/analytics \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -aE "error:|FAILED" "$RUNNER_TEMP/build.log" | sort -u | head -40; exit 1; }
+
+      - name: Run the checks
+        working-directory: ios
+        run: |
+          xcrun simctl bootstatus "$DEVICE_ID" -b > /dev/null
+          set -o pipefail
+          xcodebuild test-without-building \
             -project Platina.xcodeproj \
             -scheme Platina \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -only-testing:PlatinaUITests/AnalyticsCheckTests \
             -parallel-testing-enabled NO \
             -derivedDataPath build/analytics \
+            -resultBundlePath "$RUNNER_TEMP/check.xcresult" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/check.log" \
             | grep -aE "Test [Cc]ase .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|error:|not on the screen"
+
+      - name: What failed
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/check.xcresult" 2>/dev/null | head -80 || true
+          tail -60 "$RUNNER_TEMP/check.log" 2>/dev/null | cut -c1-400 || true

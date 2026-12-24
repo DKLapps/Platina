@@ -184,6 +184,21 @@ struct AssistantStoreTests {
         #expect(places == [false, false, false])
     }
 
+    @Test("The free limit is not a failed message, and the question goes again with Pro")
+    func freeLimit() async throws {
+        let (assistant, _, _, _) = try await makeAssistant([
+            [.error(code: "pro", retryable: false)],
+            [answer("Привет!")],
+        ])
+        let thread = assistant.thread(gameId: nil)
+        await thread.send("Привет")
+        #expect(thread.failure == "pro")
+        #expect(thread.messages.map(\.failed) == [false])
+        await thread.retry()
+        #expect(thread.failure == nil)
+        #expect(thread.messages.map(\.role) == [.user, .assistant])
+    }
+
     @Test("A session's plan: Plati sets the goals through the tool")
     func sessionPlan() async throws {
         let (assistant, _, sessions, _) = try await makeAssistant([

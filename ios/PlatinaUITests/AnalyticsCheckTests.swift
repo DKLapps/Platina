@@ -18,15 +18,10 @@ final class AnalyticsCheckTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// The onboarding, "Not now" on notifications, Sony's page opened and closed.
+    /// The sign-in, Sony's page opened and closed.
     @MainActor
     func test1FirstLaunch() throws {
         let app = launch([])
-        for _ in 1...3 {
-            tap(app.buttons["Next"], "Next")
-            sleep(1)
-        }
-        tap(app.buttons["Not now"], "Not now")
         tap(app.buttons["Sign in with PlayStation Network"], "Sign in")
         tap(app.buttons["Cancel"], "Cancel")
         leave(app)
@@ -60,7 +55,8 @@ final class AnalyticsCheckTests: XCTestCase {
         leave(looked)
 
         let bought = launch(["-ScreenshotDemo", "-ScreenshotScreen", "pro"])
-        tap(bought.buttons.matching(NSPredicate(format: "label CONTAINS '34.99'")).firstMatch, "The yearly plan")
+        // The year is picked; the button names its trial once the store's prices are on the screen.
+        tap(bought.buttons["Try 7 days free"], "The yearly plan's button")
         sleep(8)
         XCTAssertEqual(store.allTransactions().map(\.productIdentifier), ["dakacom.Platina.pro.yearly"])
         leave(bought)

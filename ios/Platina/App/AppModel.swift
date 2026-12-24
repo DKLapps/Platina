@@ -40,6 +40,8 @@ final class AppModel {
 
     /// The session screen is open.
     var isShowingSession = false
+    /// A session asked for while one runs in another game: the person confirms the switch.
+    var sessionSwitch: SessionSwitch?
     /// The app is on screen; when it is not, new trophies become notifications.
     var isActive = true
     /// A session that just ended, for its summary sheet.
@@ -123,6 +125,10 @@ final class AppModel {
             endedSession = session
             // Plati writes the summary into the journal; the summary sheet shows it when it comes.
             guard PlatiAvailability.current.canWrite else { return }
+            Task { await self.assistant.summarizeSession(session) }
+        }
+        sessions.onReplaced = { [weak self] session in
+            guard let self, PlatiAvailability.current.canWrite else { return }
             Task { await self.assistant.summarizeSession(session) }
         }
         // The walkthrough's step to do now follows every tick: on the Live Activity too.
@@ -275,7 +281,18 @@ final class AppModel {
 
     // MARK: Sessions
 
-    /// Starts a session in a game and opens its screen.
+    /// The session screen for a game: the session running in it, or a new one. While a session
+    /// runs in another game, asks first: starting would end that one.
+    func openSession(gameId: String) async {
+        guard let running = sessions.current else { return await startSession(gameId: gameId) }
+        if running.gameId == gameId {
+            isShowingSession = true
+        } else {
+            sessionSwitch = SessionSwitch(gameId: gameId, runningGame: running.gameName)
+        }
+    }
+
+    /// Starts a session in a game and opens its screen; one in another game ends first.
     func startSession(gameId: String) async {
         await sessions.start(gameId: gameId)
         isShowingSession = sessions.current != nil
@@ -448,4 +465,12 @@ enum AppLanguage {
     static var psnLanguage: String {
         code == "en" ? "en-US" : "ru-RU"
     }
+}
+
+/// A session asked for in `gameId` while one runs in the game named `runningGame`.
+struct SessionSwitch: Identifiable, Equatable {
+    let gameId: String
+    let runningGame: String
+
+    var id: String { gameId }
 }

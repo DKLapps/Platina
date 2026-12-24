@@ -57,7 +57,9 @@ Markdown-текст, а не блоки `render_reply`.
   прохождения для `FREE_GAMES` (1) игр на ключ — 402 `{error: "pro", reason: "games", limit}`
   (собранное уже и из кэша бесплатно). Нет заголовка (старая версия приложения) или
   `x-platina-dev` — лимиты Pro. `PRO_ENABLED` ("false") выключает бесплатные лимиты. Приложение
-  показывает на 402 экран Platina Pro (`ProStore`, `ProView`).
+  показывает на 402 в чате карточку о лимите с кнопкой Platina Pro (`FreeLimitCard`), у гайда и
+  прохождения — плашку, которая открывает её (`ProStore`, `ProView`). Остаток месяца приложение берёт
+  из `quota` в `done` (§3) и показывает, когда осталось 10 или меньше.
 - Выключатель `ASSISTANT_ENABLED` ("false" → 503 `disabled`). Страны, где Anthropic не работает,
   `BLOCKED_COUNTRIES` ("RU,BY") → 451 `region_unavailable`. Оба касаются `/v1/turn`, `/v1/guide`
   и `/v1/walkthrough`; `/v1/attest*` и `/v1/health` отвечают всегда.

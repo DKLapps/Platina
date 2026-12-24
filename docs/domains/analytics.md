@@ -25,12 +25,11 @@
 | Событие | Когда | Свойства |
 |---|---|---|
 | `Application Installed`, `Application Opened`, `Application Backgrounded` | SDK сам | |
-| `onboarding_step` | показана страница знакомства | `step` |
-| `onboarding_done` | пройдена последняя страница знакомства | |
 | `notifications` | ответ на запрос уведомлений | `answer`: `granted`, `denied`, `later` |
 | `sign_in_started` | открыт вход в PSN | `method`: `sony`, `npsso` |
 | `psn_signed_in` | вход в PSN удался | `method` |
 | `library_loaded` | первая синхронизация закончилась, видны игры (раз на установку) | |
+| `onboarding_done` | первый запуск пройден: вход есть, библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); раз на установку | |
 | `game_opened` | открыт экран игры | `platform`: `ps5`, `ps4` |
 | `trophy_opened` | открыт трофей | |
 | `guide_opened` | открыт гайд, прохождение или глава | `kind`: `guide`, `walkthrough`, `chapter` |

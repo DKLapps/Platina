@@ -24,7 +24,7 @@ import PSNKit
     @Test func freeTextNeverRidesAlong() {
         let typed = "Как пройти Эльдена? me@example.com 100%"
         for event in [
-            ProductEvent.platiAnswer(.general, result: typed), .guideFailed(.guide, reason: typed), .onboardingStep(typed),
+            ProductEvent.platiAnswer(.general, result: typed), .guideFailed(.guide, reason: typed),
         ] {
             for value in event.properties.values {
                 let isPlain = value.utf8.allSatisfy { $0 > 32 && $0 < 127 } && !value.contains("@") && value.count <= 80

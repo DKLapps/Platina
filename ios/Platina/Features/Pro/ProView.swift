@@ -5,8 +5,8 @@ import DesignSupport
 import DesignComponents
 import PlatinaCore
 
-/// Platina Pro's screen: what it gives, the yearly and monthly plans, restore, the terms.
-/// Opens from Settings and from Plati's free limits (`.proSheet`).
+/// Platina Pro's screen: what is free and what Pro gives, the two plans, and one button, always on
+/// the screen, for the plan picked. Opens from Settings and from Plati's free limits (`.proSheet`).
 struct ProView: View {
     /// What opened the screen, for the statistics.
     let source: PaywallSource
@@ -15,9 +15,13 @@ struct ProView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.purchase) private var purchase
     @Environment(\.openURL) private var openURL
-    /// The product being bought, or "restore".
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The product being bought, "restore" or "load".
     @State private var busy: String?
-    @State private var trials: [String: String] = [:]
+    /// The plan the person tapped; the first one, the year, until then.
+    @State private var selection: String?
+    /// The free trials the person can still take, by product; nil until the App Store told.
+    @State private var trials: [String: Product.SubscriptionOffer]?
     @State private var message: String?
 
     private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
@@ -26,129 +30,236 @@ struct ProView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                VStack(spacing: AppSpacing.lg) {
                     header
-                    if let message {
-                        MessageBanner(message: message, type: .error)
-                    }
-                    FormSection {
-                        UniversalRow(String(localized: "pro.feature.chat"), icon: "bubble.left.and.text.bubble.right")
-                        UniversalRow(String(localized: "pro.feature.games"), icon: "map")
-                        UniversalRow(String(localized: "pro.feature.photo"), icon: "checklist")
-                    }
+                    ProComparison(isPro: app.pro.isPro)
+                    Text("pro.free")
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.Text.secondary)
+                        .multilineTextAlignment(.center)
                     if app.pro.isPro {
                         StatusBanner(String(localized: "pro.active"), status: .positive, systemImage: "checkmark.seal")
                     } else {
-                        plans
+                        plansSection
                     }
-                    DSButton(
-                        String(localized: "pro.restore"),
-                        appearance: .flat,
-                        fullWidth: true,
-                        isLoading: busy == "restore",
-                        isDisabled: busy != nil
-                    ) {
-                        Task { await restore() }
-                    }
-                    footer
+                    // At accessibility sizes only the button stays pinned: the rest would take
+                    // the screen.
+                    if isLargeText { smallPrint }
                 }
                 .screenPadding()
                 .readableWidth()
-                .padding(.vertical, AppSpacing.lg)
+                .padding(.bottom, AppSpacing.lg)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .background(AppColors.Background.page)
+            .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+            .navigationTitle(Text("pro.name"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "pro.close")) { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label(String(localized: "pro.close"), symbol: "xmark")
+                    }
                 }
             }
         }
+        .messageBanner($message, type: .error)
         .onAppear {
             SubscriptionReports.shared.paywallShown(from: source)
             count(.shown)
         }
         .onDisappear { count(.closed) }
-        .task {
-            if app.pro.products.isEmpty { await app.pro.loadProducts() }
-            if !app.pro.products.isEmpty { count(.ready) }
-            for product in app.pro.products {
-                if let offer = await app.pro.trial(of: product), let text = Self.trialText(offer.period) {
-                    trials[product.id] = text
+        // Again when the products come: their trials are asked then.
+        .task(id: app.pro.products.map(\.id)) { await prepare() }
+    }
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// The demo's prices instead of the App Store's; the check of the statistics buys for real from
+    /// a test store.
+    private var isDemoStore: Bool { ScreenshotDemo.isOn && !ProductAnalytics.isCheck }
+
+    private var header: some View {
+        VStack(spacing: 0) {
+            PlatiCreature(mood: .happy, style: .hero, isInteractive: true)
+                .frame(width: 160, height: 160)
+                // The hero keeps room round itself for its bursts: the text comes closer.
+                .padding(.top, -AppSpacing.lg)
+                .accessibilityHidden(true)
+            Text("pro.headline")
+                .font(AppTypography.h2)
+                .foregroundStyle(AppColors.Text.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Plans
+
+    private var plans: [ProPlan] {
+        if isDemoStore { return ProPlan.demo }
+        let monthly = app.pro.products.first { $0.subscription?.subscriptionPeriod.unit == .month }
+        return app.pro.products.map { ProPlan($0, trial: trials?[$0.id], monthlyPrice: monthly?.price) }
+    }
+
+    private var selected: ProPlan? {
+        plans.first { $0.id == selection } ?? plans.first
+    }
+
+    /// The App Store gave no products and is not being asked again.
+    private var isUnavailable: Bool { plans.isEmpty && app.pro.failedToLoad }
+
+    /// The products or their trials are still on the way.
+    private var isLoadingPlans: Bool { !isDemoStore && (plans.isEmpty || trials == nil) }
+
+    @ViewBuilder
+    private var plansSection: some View {
+        if isUnavailable {
+            StatusBanner(String(localized: "pro.unavailable"), status: .warning)
+        } else if plans.isEmpty {
+            StatusBannerSkeleton(lines: 2)
+            StatusBannerSkeleton(lines: 2)
+        } else {
+            VStack(spacing: AppSpacing.sm) {
+                ForEach(plans) { plan in
+                    ProPlanCard(plan: plan, isSelected: plan.id == selected?.id) {
+                        selection = plan.id
+                    }
+                    .disabled(busy != nil)
                 }
             }
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            Icon("crown.fill", size: AppIconSize.xxl, tint: .monochrome(AppColors.accent))
-                .accessibilityHidden(true)
-            Text("pro.title")
-                .font(AppTypography.h1)
-                .foregroundStyle(AppColors.Text.primary)
-            Text("pro.subtitle")
-                .font(AppTypography.body)
-                .foregroundStyle(AppColors.Text.secondary)
+    // MARK: The bottom
+
+    @ViewBuilder
+    private var bar: some View {
+        if !app.pro.isPro || !isLargeText {
+            PinnedBar {
+                if !app.pro.isPro { mainButton }
+                if !isLargeText { smallPrint }
+            }
         }
     }
 
     @ViewBuilder
-    private var plans: some View {
-        if ScreenshotDemo.isOn, !ProductAnalytics.isCheck {
-            // The demo has no App Store: the plans as the store shows them in the USA.
-            VStack(spacing: AppSpacing.md) {
-                DSButton(String(localized: "pro.plan.yearly \("$34.99")"), fullWidth: true) {}
-                Text(verbatim: String(localized: "pro.trial \(7)"))
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.Text.secondary)
-                DSButton(String(localized: "pro.plan.monthly \("$4.99")"), appearance: .secondary, fullWidth: true) {}
-            }
-        } else if app.pro.products.isEmpty {
-            if app.pro.failedToLoad {
-                StatusBanner(String(localized: "pro.unavailable"), status: .warning) {
-                    Task { await app.pro.loadProducts() }
-                }
-            } else {
-                StatusBannerSkeleton()
+    private var mainButton: some View {
+        if isUnavailable {
+            DSButton(String(localized: "common.retry"), fullWidth: true, isLoading: busy == "load", isDisabled: busy != nil) {
+                Task { await reload() }
             }
         } else {
-            VStack(spacing: AppSpacing.md) {
-                ForEach(app.pro.products, id: \.id) { product in
-                    VStack(spacing: AppSpacing.xs) {
-                        DSButton(
-                            Self.planTitle(product),
-                            appearance: product.id == app.pro.products.first?.id ? .primary : .secondary,
-                            fullWidth: true,
-                            isLoading: busy == product.id,
-                            isDisabled: busy != nil
-                        ) {
-                            Task { await buy(product) }
-                        }
-                        if let trial = trials[product.id] {
-                            Text(verbatim: trial)
-                                .font(AppTypography.caption)
-                                .foregroundStyle(AppColors.Text.secondary)
-                        }
-                    }
-                }
+            DSButton(
+                selected?.buttonTitle ?? String(localized: "pro.buy"),
+                fullWidth: true,
+                isLoading: isLoadingPlans || (busy != nil && busy == selected?.id),
+                isDisabled: busy != nil
+            ) {
+                guard let product = app.pro.products.first(where: { $0.id == selected?.id }) else { return }
+                Task { await buy(product) }
             }
         }
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
-            Text("pro.terms")
-                .font(AppTypography.caption)
-                .foregroundStyle(AppColors.Text.secondary)
-            HStack(spacing: AppSpacing.lg) {
-                DSButton(String(localized: "pro.termsOfUse"), appearance: .flat, size: .small) {
-                    openURL(Self.termsURL)
+    /// What is charged after the trial, then restore, the terms and the privacy policy.
+    private var smallPrint: some View {
+        VStack(spacing: 0) {
+            if let note {
+                Text(verbatim: note)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    restoreLink
+                    linkDot
+                    termsLink
+                    linkDot
+                    privacyLink
                 }
-                DSButton(String(localized: "pro.privacy"), appearance: .flat, size: .small) {
-                    openURL(Self.privacyURL)
+                VStack(spacing: 0) {
+                    restoreLink
+                    termsLink
+                    privacyLink
                 }
             }
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var note: String? {
+        if app.pro.isPro { return String(localized: "pro.terms") }
+        return isLoadingPlans ? nil : selected?.note
+    }
+
+    private var restoreLink: some View {
+        link(String(localized: "pro.restore.short"), isLoading: busy == "restore") {
+            Task { await restore() }
+        }
+        .disabled(busy != nil)
+        .accessibilityLabel(Text("pro.restore"))
+    }
+
+    private var termsLink: some View {
+        link(String(localized: "pro.termsOfUse")) { openURL(Self.termsURL) }
+    }
+
+    private var privacyLink: some View {
+        link(String(localized: "pro.privacy")) { openURL(Self.privacyURL) }
+    }
+
+    private var linkDot: some View {
+        Text(verbatim: "·")
+            .font(AppTypography.caption)
+            .foregroundStyle(AppColors.Text.secondary)
+            .accessibilityHidden(true)
+    }
+
+    /// A quiet line of text with a 44 pt tap area.
+    private func link(_ title: String, isLoading: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: title)
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
+                .opacity(isLoading ? 0 : 1)
+                .overlay {
+                    if isLoading { ProgressView().controlSize(.small) }
+                }
+                .padding(.horizontal, AppSpacing.xs)
+                .frame(minWidth: AppIconSize.Tile.sm, minHeight: AppIconSize.Tile.sm)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: The App Store
+
+    private func prepare() async {
+        guard !isDemoStore else { return }
+        guard !app.pro.products.isEmpty else {
+            // The products that come start this task again.
+            await app.pro.loadProducts()
+            return
+        }
+        var found: [String: Product.SubscriptionOffer] = [:]
+        for product in app.pro.products {
+            found[product.id] = await app.pro.trial(of: product)
+        }
+        guard !Task.isCancelled else { return }
+        if trials == nil { count(.ready) }
+        trials = found
+    }
+
+    private func reload() async {
+        busy = "load"
+        defer { busy = nil }
+        await app.pro.loadProducts()
     }
 
     private func count(_ step: ProductEvent.PaywallStep, _ plan: ProPlan? = nil) {
@@ -166,7 +277,7 @@ struct ProView: View {
             switch result {
             case .success(.verified):
                 count(.purchased, plan)
-                ProductAnalytics.shared.capture(.proPurchased(plan, isTrial: trials[product.id] != nil))
+                ProductAnalytics.shared.capture(.proPurchased(plan, isTrial: trials?[product.id] != nil))
             case .success(.unverified):
                 count(.failed, plan)
             case .userCancelled:
@@ -193,25 +304,6 @@ struct ProView: View {
         } else {
             message = String(localized: "pro.error.restore")
         }
-    }
-
-    /// "1 year: $34.99" or "1 month: $4.99", in the App Store's price for the person.
-    private static func planTitle(_ product: Product) -> String {
-        if product.subscription?.subscriptionPeriod.unit == .year {
-            return String(localized: "pro.plan.yearly \(product.displayPrice)")
-        }
-        return String(localized: "pro.plan.monthly \(product.displayPrice)")
-    }
-
-    /// "7 days free, then the price": a trial counted in days or weeks; another one says nothing.
-    private static func trialText(_ period: Product.SubscriptionPeriod) -> String? {
-        let days: Int
-        switch period.unit {
-        case .day: days = period.value
-        case .week: days = period.value * 7
-        default: return nil
-        }
-        return String(localized: "pro.trial \(days)")
     }
 }
 

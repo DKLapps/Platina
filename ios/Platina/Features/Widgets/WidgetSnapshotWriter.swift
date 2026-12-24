@@ -29,7 +29,7 @@ enum WidgetSnapshotWriter {
                 name: game.name,
                 progress: game.progress,
                 hasPlatinum: game.definedPlatinum > 0,
-                detail: String(localized: "path.left \(game.defined.total - game.earned.total)")
+                detail: TrophiesLeftText.line(game)
             )
         }
         let latest = try? store.latestEarnedTrophy()

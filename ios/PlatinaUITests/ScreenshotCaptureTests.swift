@@ -44,8 +44,8 @@ final class ScreenshotCaptureTests: XCTestCase {
                 "-AppleLanguages", "(\(language))",
                 "-AppleLocale", locale,
             ]
-            // Once in 36 (2026-11-25, the iPhone's English Path) the picture caught the app on its
-            // onboarding: an instance not in the demo, signed out. Such a launch goes again.
+            // Once in 36 (2026-11-25, the iPhone's English Path) the picture caught the app signed out:
+            // an instance not in the demo. Such a launch goes again.
             for attempt in 1...3 {
                 app.launch()
                 XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60), "\(screen): the app did not start")
@@ -53,9 +53,9 @@ final class ScreenshotCaptureTests: XCTestCase {
                 // screen draws its art and settles its entrances.
                 // The wardrobe opens over the chat and draws nine still Platis, slow without a GPU.
                 sleep(["wardrobe", "closet"].contains(screen) ? 20 : screen == "plati" || screen == "session" ? 10 : 8)
-                let onboarding = app.descendants(matching: .any).matching(identifier: "onboarding").firstMatch
-                guard onboarding.exists, attempt < 3 else { break }
-                print("\(screen): the onboarding, not the demo; launching again")
+                let signIn = app.descendants(matching: .any).matching(identifier: "signIn").firstMatch
+                guard signIn.exists, attempt < 3 else { break }
+                print("\(screen): the sign-in, not the demo; launching again")
                 app.terminate()
             }
             // The guide scrolls to its chips by itself (`GameView`), the walkthrough is its own

@@ -6,7 +6,6 @@ import PlatinaCore
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("onboarding.completed") private var isOnboardingDone = false
 
     var body: some View {
         Group {
@@ -14,16 +13,8 @@ struct RootView: View {
             case .launching:
                 AppColors.Background.page.ignoresSafeArea()
             case .signedOut:
-                if isOnboardingDone {
-                    SignInView()
-                        .transition(.opacity)
-                } else {
-                    OnboardingView {
-                        isOnboardingDone = true
-                        ProductAnalytics.shared.capture(.onboardingDone)
-                    }
-                        .transition(.opacity)
-                }
+                SignInView()
+                    .transition(.opacity)
             case .signedIn:
                 MainTabView()
                     .transition(.opacity)
@@ -89,8 +80,21 @@ struct MainTabView: View {
             SessionSummaryView(session: session)
                 .platinumShareSheet(on: .summary)
         }
+        .alert(
+            Text("session.switch.title"),
+            isPresented: Binding(get: { app.sessionSwitch != nil }, set: { if !$0 { app.sessionSwitch = nil } }),
+            presenting: app.sessionSwitch
+        ) { request in
+            Button(String(localized: "session.switch.confirm")) {
+                Task { await app.startSession(gameId: request.gameId) }
+            }
+            Button(String(localized: "session.switch.keep"), role: .cancel) {}
+        } message: { request in
+            Text("session.switch.message \(request.runningGame)")
+        }
         .platinumMoment()
         .platinumShareSheet(on: .tabs)
+        .asksAboutNotifications()
         // A tap on a trophy notification: the games tab, where the library opens the game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             if let request, request.isFresh { selection = .games }

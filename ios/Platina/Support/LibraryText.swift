@@ -1,6 +1,7 @@
 import Foundation
 import DesignSupport
 import PlatinaCore
+import PlatinaStore
 
 // The words for the core's values: shelves, orders, plans, durations.
 
@@ -92,5 +93,17 @@ enum LastPlayedText {
         case .thisYear: date.formatted(.dateTime.day().month(.wide))
         case .year(let year): String(year)
         }
+    }
+}
+
+/// What is left in a game, in words: the way to the platinum, or the trophies left once it is
+/// earned, the game has none or its trophies are still to come.
+enum TrophiesLeftText {
+    @MainActor
+    static func line(_ game: GameRecord) -> String {
+        if let left = game.trophiesToPlatinum {
+            return String(localized: "path.left.platinum \(left)")
+        }
+        return String(localized: "path.left \(game.defined.total - game.earned.total)")
     }
 }

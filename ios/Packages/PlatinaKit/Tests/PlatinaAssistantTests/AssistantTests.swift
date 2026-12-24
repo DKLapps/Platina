@@ -77,6 +77,26 @@ struct WireTests {
         #expect(AssistantStreamEvent(.init(name: "search", data: "{\"query\":\"stratege cult of the lamb\"}")) == .search(query: "stratege cult of the lamb"))
     }
 
+    @Test("A finished turn carries the month's count; an older server's does not")
+    func quota() throws {
+        let done = AssistantStreamEvent(.init(name: "done", data: "{\"content\":[],\"stop_reason\":\"end_turn\",\"quota\":{\"used\":53,\"limit\":60}}"))
+        #expect(done == .done(AssistantTurnDone(content: [], stopReason: "end_turn", quota: AssistantQuota(used: 53, limit: 60))))
+        #expect(AssistantQuota(used: 53, limit: 60).remaining == 7)
+        #expect(AssistantQuota(used: 70, limit: 60).remaining == 0)
+    }
+
+    @Test("The count starts over with the month, by UTC")
+    func quotaMonth() throws {
+        let format = ISO8601DateFormatter()
+        let late = try #require(format.date(from: "2026-12-31T23:30:00Z"))
+        let newYear = try #require(format.date(from: "2027-01-01T00:00:00Z"))
+        #expect(MonthlyQuota.renewal(after: late) == newYear)
+        #expect(MonthlyQuota.renewal(after: newYear) == format.date(from: "2027-02-01T00:00:00Z"))
+        let quota = MonthlyQuota(AssistantQuota(used: 58, limit: 60), at: late)
+        #expect(quota.remaining(at: late) == 2)
+        #expect(quota.remaining(at: newYear) == nil)
+    }
+
     @Test("A guide decodes, even without the lists")
     func guide() throws {
         let json = """
@@ -203,6 +223,25 @@ struct ConversationTests {
         let kept = conversation.messages.flatMap(\.content).filter { $0["type"] == "image" }.count
         #expect(kept <= AssistantConversation.maxKeptImages + 1)
         #expect(conversation.messages.first?.role == .user)
+    }
+
+    @Test("The month's count is told after every model call")
+    func quotaProgress() async throws {
+        let first = AssistantTurnDone(
+            content: [["type": "tool_use", "id": "t1", "name": "list_trophies", "input": [:]]],
+            stopReason: "tool_use", quota: AssistantQuota(used: 58, limit: 60)
+        )
+        let second = AssistantTurnDone(
+            content: [["type": "text", "text": "Готово."]], stopReason: "end_turn", quota: AssistantQuota(used: 59, limit: 60)
+        )
+        let conversation = AssistantConversation(
+            transport: ScriptedTransport([[.done(first)], [.done(second)]]), toolkit: RecordingToolkit(), language: "ru"
+        )
+        var counts: [Int] = []
+        _ = try await conversation.send("Что осталось?") { progress in
+            if case .quota(let quota) = progress { counts.append(quota.remaining) }
+        }
+        #expect(counts == [2, 1])
     }
 
     @Test("A failed turn leaves no trace in the history")

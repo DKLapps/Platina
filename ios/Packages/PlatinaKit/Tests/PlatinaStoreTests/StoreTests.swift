@@ -459,9 +459,36 @@ struct StoreTests {
         #expect(first.elapsed(at: clock.now) == 360)
         #expect(first.clockStart == first.startedAt.addingTimeInterval(1000))
 
+        // The same game again: the session goes on, nothing starts over.
+        await tracker.start(gameId: "NPWR28536_00")
+        #expect(tracker.current === first)
+        #expect(first.endedAt == nil)
+
+        var replaced: [String] = []
+        var ended = 0
+        tracker.onReplaced = { replaced.append($0.sessionId) }
+        tracker.onEnded = { _ in ended += 1 }
         await tracker.start(gameId: "NPWR20188_00")
         #expect(first.endedAt != nil)
+        #expect(replaced == [first.sessionId])
+        #expect(ended == 0)
         #expect(tracker.current?.gameId == "NPWR20188_00")
+    }
+
+    @Test("The way to the platinum: the base game, without the platinum itself and the DLC")
+    func trophiesToPlatinum() async throws {
+        let store = LibraryStore(container: try LibraryStore.makeContainer(inMemory: true))
+        let sync = LibrarySync(client: PSNDemo.client(language: "ru-RU"), store: store)
+        await sync.sync()
+        let games = try store.games()
+
+        // 23 trophies, 17 earned: of the 6 left, one is the DLC's and one the platinum itself.
+        let ember = try #require(games.first { $0.name.hasPrefix("Emberfall") })
+        #expect(ember.defined.total - ember.earned.total == 6)
+        #expect(ember.trophiesToPlatinum == 4)
+        // The platinum is on the shelf: nothing to count to.
+        let starwake = try #require(games.first { $0.name == "Starwake" })
+        #expect(starwake.trophiesToPlatinum == nil)
     }
 
     @Test("Notes on a game and a trophy; an empty note goes away")

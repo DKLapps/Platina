@@ -8,11 +8,10 @@ import PSNKit
 /// The names are the standard of the owner's apps where one exists (`onboarding_done`, `app_error`,
 /// `paywall` with its `paywall_*` properties): Warehouse and the shared funnels read them.
 public enum ProductEvent: Equatable, Sendable {
-    /// A page of the onboarding came on the screen, by its name in code.
-    case onboardingStep(String)
-    /// The onboarding's last page passed.
+    /// The first launch is over: signed in, the first library loaded, notifications asked about
+    /// (`NotificationQuestion`). Once per install.
     case onboardingDone
-    /// The answer to iOS's notification prompt, or "Later" in the onboarding.
+    /// The answer to iOS's notification prompt, or "Not now" to the app's own question.
     case notifications(NotificationAnswer)
     /// A way in to PSN was opened.
     case signInStarted(SignInMethod)
@@ -89,7 +88,6 @@ public enum ProductEvent: Equatable, Sendable {
 
     public var name: String {
         switch self {
-        case .onboardingStep: "onboarding_step"
         case .onboardingDone: "onboarding_done"
         case .notifications: "notifications"
         case .signInStarted: "sign_in_started"
@@ -119,8 +117,6 @@ public enum ProductEvent: Equatable, Sendable {
         switch self {
         case .onboardingDone, .libraryLoaded, .trophyOpened, .stepDone, .notificationOpened, .sessionStarted:
             [:]
-        case .onboardingStep(let step):
-            ["step": Self.safeToken(step)]
         case .notifications(let answer):
             ["answer": answer.rawValue]
         case .signInStarted(let method), .signedIn(let method):
