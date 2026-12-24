@@ -106,7 +106,7 @@ private struct YearShareCard: View {
                 .font(AppTypography.display)
                 .foregroundStyle(hasPlatinum ? TrophyType.platinum.color : AppColors.Text.primaryOnDark)
                 .monospacedDigit()
-            Text(verbatim: hasPlatinum ? String(localized: "profile.stat.platinums") : String(localized: "profile.stat.trophies"))
+            Text(verbatim: hasPlatinum ? CounterLabel.platinums(model.earned.platinum) : CounterLabel.trophies(model.earned.total))
                 .font(AppTypography.h4)
         }
         .lineLimit(1)
@@ -120,9 +120,9 @@ private struct YearShareCard: View {
         return Grid(alignment: .leading, horizontalSpacing: AppSpacing.lg, verticalSpacing: AppSpacing.md) {
             GridRow {
                 if hasPlatinum {
-                    ShareCardStat(value: model.earned.total.formatted(), title: String(localized: "profile.stat.trophies"))
+                    ShareCardStat(value: model.earned.total.formatted(), title: CounterLabel.trophies(model.earned.total))
                 }
-                ShareCardStat(value: model.gameCount.formatted(), title: String(localized: "year.stat.games"))
+                ShareCardStat(value: model.gameCount.formatted(), title: CounterLabel.games(model.gameCount))
                 if !hasPlatinum {
                     hours
                 }

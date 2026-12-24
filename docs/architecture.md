@@ -25,7 +25,7 @@ ios/
 ├── Shared/                     в обоих таргетах: `CompleteStepIntent` — ✓ на Live Activity и
 │                               виджете (LiveActivityIntent выполняется в приложении),
 │                               `StartSessionIntent` — кнопка сессии (открывает приложение);
-│                               `TrophyCups.xcassets` — кубки трофеев
+│                               `TrophyCups.xcassets` — кубки трофеев, `PercentText` — проценты
 └── Packages/PlatinaKit/
     ├── PSNKit                  единственная дверь в PSN: вход, токены (Keychain), клиент, модели,
     │                           Game Help (без UI)

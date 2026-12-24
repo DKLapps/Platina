@@ -69,6 +69,9 @@ public final class GameRecord {
     /// `lastUpdated` and `trophySetVersion` when the trophies were last fetched (nil: never).
     public var detailsLastUpdated: Date?
     public var detailsVersion: String?
+    /// The base game's trophies still to earn, the platinum aside, counted when its trophies are
+    /// saved (nil: not counted yet): the library's rows say it without reading every trophy.
+    public var baseTrophiesLeft: Int?
 
     public var playSeconds: Double?
     public var firstPlayed: Date?
@@ -129,11 +132,20 @@ public final class GameRecord {
 
     /// The trophies between the person and the platinum: the base game's, without the platinum
     /// itself and the DLC (the platinum asks for neither). Nil when there is nothing to count to:
-    /// no platinum, it is earned, or the game's trophies are not here yet. Reads the game's
-    /// trophies, so it is for a few games on a screen, not for the whole library.
+    /// no platinum, it is earned, or a game with DLC whose trophies are not here yet. Cheap enough
+    /// for every row of the library: the counts of the game itself where it has no DLC, else the
+    /// number stored with its trophies (`LibraryStore.countTrophiesLeft` fills it for a store
+    /// older than the field; until then the trophies are read here).
     public var trophiesToPlatinum: Int? {
-        guard definedPlatinum > 0, earnedPlatinum == 0, !trophies.isEmpty else { return nil }
-        let left = trophies.count { $0.groupId == "default" && $0.type != .platinum && !$0.isEarned }
+        guard definedPlatinum > 0, earnedPlatinum == 0 else { return nil }
+        let left: Int
+        if !hasTrophyGroups {
+            left = defined.total - earned.total - definedPlatinum
+        } else if detailsLastUpdated == nil {
+            return nil
+        } else {
+            left = baseTrophiesLeft ?? trophies.count(where: \.isLeftToPlatinum)
+        }
         return left > 0 ? left : nil
     }
 
@@ -234,6 +246,8 @@ public final class TrophyRecord {
     }
 
     public var type: TrophyType { TrophyType(rawValue: typeRaw) ?? .bronze }
+    /// A base game's trophy still to earn on the way to the platinum.
+    var isLeftToPlatinum: Bool { groupId == "default" && type != .platinum && !isEarned }
     public var rarity: TrophyRarity? { rarityRaw.flatMap(TrophyRarity.init(rawValue:)) }
     public var iconURL: URL? { PSNImageURL.from(iconURLString) }
 

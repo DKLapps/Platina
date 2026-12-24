@@ -161,22 +161,23 @@ struct GuideSection: View {
             items.append(.init(value: "\(difficulty)/10", title: String(localized: "guide.difficulty")))
         }
         if let hours = hoursText(summary) {
-            items.append(.init(value: hours, title: String(localized: "guide.hours")))
+            items.append(.init(value: hours.text, title: CounterLabel.hours(hours.count)))
         }
         if let playthroughs = summary.playthroughs {
-            items.append(.init(value: playthroughs.formatted(), title: String(localized: "guide.playthroughs")))
+            items.append(.init(value: playthroughs.formatted(), title: CounterLabel.playthroughs(playthroughs)))
         }
         if let missable = summary.missableTrophies {
-            items.append(.init(value: missable.formatted(), title: String(localized: "guide.missable")))
+            items.append(.init(value: missable.formatted(), title: CounterLabel.missable(missable)))
         }
         return items
     }
 
-    private func hoursText(_ summary: Guide.Summary) -> String? {
+    /// "45–55", "45+", "≤55", and the number the word "hours" goes with.
+    private func hoursText(_ summary: Guide.Summary) -> (text: String, count: Int)? {
         switch (summary.hoursMin, summary.hoursMax) {
-        case let (min?, max?) where max > min: "\(Int(min))–\(Int(max))"
-        case let (min?, _): "\(Int(min))+"
-        case let (nil, max?): "≤\(Int(max))"
+        case let (min?, max?) where max > min: ("\(Int(min))–\(Int(max))", Int(max))
+        case let (min?, _): ("\(Int(min))+", Int(min))
+        case let (nil, max?): ("≤\(Int(max))", Int(max))
         default: nil
         }
     }

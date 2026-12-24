@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaShared
 import PlatinaCore
 import PlatinaStore
 
@@ -19,7 +20,14 @@ struct PathView: View {
     /// read the whole library on each pass of this screen.
     @Query(PathQueries.countedTrophies) private var countedTrophies: [TrophyRecord]
     @State private var runningGameId: String?
-    @State private var openedGame: String?
+    @State private var route: Route?
+    @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
+
+    /// The screens the path opens.
+    private enum Route: Hashable {
+        case game(String)
+        case trophy(String)
+    }
 
     private var chasing: [GameRecord] {
         let ids = Set(plans.filter { $0.status == .chasing }.map(\.gameId))
@@ -72,15 +80,18 @@ struct PathView: View {
                 await app.sync.sync(force: true)
                 runningGameId = await app.sync.runningGame(force: true)
             }
-            .navigationDestination(item: $openedGame) { gameId in
-                GameView(gameId: gameId)
+            .navigationDestination(item: $route) { route in
+                switch route {
+                case .game(let gameId): GameView(gameId: gameId)
+                case .trophy(let key): TrophyView(trophyKey: key)
+                }
             }
             .task {
                 runningGameId = await app.sync.runningGame()
                 // CI's hang probe: the demo opens its game from here, as a tap on its card would.
                 if ScreenshotDemo.screen == .pathGame {
                     try? await Task.sleep(for: .seconds(8))
-                    openedGame = ScreenshotDemo.gameId
+                    route = .game(ScreenshotDemo.gameId)
                 }
             }
         }
@@ -153,13 +164,13 @@ struct PathView: View {
                     )
                 }
             } else {
-                CardList(chasing, layout: .grid, onOpen: { openedGame = $0.id }) { (game: GameRecord) in
+                CardList(chasing, layout: .grid, onOpen: { route = .game($0.id) }) { (game: GameRecord) in
                     ChasingGameCard(game: game)
                 }
             }
             if !close.isEmpty {
                 SectionHeader(String(localized: "path.close.header"), systemImage: "flag.checkered")
-                CardList(close, layout: .grid, onOpen: { openedGame = $0.id }) { (game: GameRecord) in
+                CardList(close, layout: .grid, onOpen: { route = .game($0.id) }) { (game: GameRecord) in
                     ChasingGameCard(game: game)
                 }
             }
@@ -172,25 +183,16 @@ struct PathView: View {
         if !trophies.isEmpty {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "path.almost.header"), systemImage: "gauge.with.dots.needle.67percent")
-                VStack(spacing: AppSpacing.lg) {
-                    ForEach(trophies, id: \.key) { trophy in
-                        Button {
-                            openedGame = trophy.gameId
-                        } label: {
-                            AchievementProgressRow(
-                                label: trophy.game?.name ?? "",
-                                title: trophy.name,
-                                progressText: "\(trophy.progress?.current ?? 0)/\(trophy.progress?.target ?? 0)",
-                                fraction: trophy.progress?.fraction ?? 0,
-                                systemImage: trophy.type.systemImage,
-                                color: trophy.type.color
-                            )
-                        }
-                        .buttonStyle(.plain)
+                CardList(trophies, layout: .section) { (trophy: TrophyRecord) in
+                    Button {
+                        route = .trophy(trophy.key)
+                    } label: {
+                        AlmostEarnedRow(trophy: trophy, isRevealed: showsHiddenTrophies)
                     }
+                    .buttonStyle(.plain)
+                    // A button keeps the row's own inset to its label.
+                    .rowDividerInset(TrophyRow.dividerInset)
                 }
-                .padding(AppSpacing.lg)
-                .cardStyle()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -205,7 +207,7 @@ struct PathView: View {
                     TimelineMarker(systemImage: trophy.type.systemImage, color: trophy.type.color)
                 } content: { trophy in
                     Button {
-                        openedGame = trophy.gameId
+                        route = .game(trophy.gameId)
                     } label: {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(verbatim: trophy.name)
@@ -233,12 +235,43 @@ struct PathView: View {
         if !recentSessions.isEmpty {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "path.sessions.header"), systemImage: "list.bullet.rectangle")
-                CardList(recentSessions, layout: .section, onOpen: { openedGame = $0.gameId }) { (session: PlaySessionRecord) in
+                CardList(recentSessions, layout: .section, onOpen: { route = .game($0.gameId) }) { (session: PlaySessionRecord) in
                     SessionRow(session: session)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// A trophy whose counter is at least half full: its name, whole, the game under it and the
+/// counter. A hidden trophy keeps its name until it is opened, as everywhere.
+private struct AlmostEarnedRow: View {
+    let trophy: TrophyRecord
+    let isRevealed: Bool
+
+    private var isSpoilerHidden: Bool { trophy.isHidden && !isRevealed }
+
+    var body: some View {
+        ThumbnailRow(title: isSpoilerHidden ? String(localized: "trophy.hidden.title") : trophy.name) {
+            if isSpoilerHidden {
+                AchievementMedal(systemImage: PlatinaPalette.hiddenCup, color: trophy.type.color, isEarned: false, size: ThumbnailMetrics.rowImageSize)
+            } else {
+                RemotePhoto(key: "trophy-row-\(trophy.key)", url: trophy.iconURL)
+                    .saturation(0)
+                    .opacity(0.7)
+                    .accessibilityHidden(true)
+            }
+        } details: {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text(verbatim: trophy.game?.name ?? "")
+                    .lineLimit(2)
+                if let progress = trophy.progress {
+                    TrophyCounterBar(progress: progress, color: trophy.type.color)
+                }
+            }
+        }
+        .padding(.vertical, AppSpacing.md)
     }
 }
 
@@ -252,19 +285,37 @@ private struct ChasingGameCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            GameRow(game: game, status: .none)
-            HStack {
-                Text(verbatim: TrophiesLeftText.line(game))
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.Text.secondary)
-                Spacer()
-                DSButton(playTitle, systemImage: isRunning ? "record.circle" : "play.fill", size: .small) {
-                    Task { await app.openSession(gameId: game.id) }
+            GameRow(game: game, status: .none, showsLeft: false)
+            // One under the other where larger type does not let them stand side by side.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    left
+                    Spacer()
+                    playButton
                 }
-                // Several cards stand one under another: each button says which game it is for.
-                .accessibilityLabel(Text("path.play.accessibility \(playTitle) \(game.name)"))
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    left
+                    playButton
+                }
             }
         }
+    }
+
+    private var left: some View {
+        Text(verbatim: TrophiesLeftText.line(game))
+            .font(AppTypography.caption)
+            .foregroundStyle(AppColors.Text.secondary)
+    }
+
+    private var playButton: some View {
+        DSButton(playTitle, systemImage: isRunning ? "record.circle" : "play.fill", size: .small, action: play)
+            // Several cards stand one under another: each button says which game it is for.
+            .accessibilityLabel(Text("path.play.accessibility \(playTitle) \(game.name)"))
+            .tapTarget(perform: play)
+    }
+
+    private func play() {
+        Task { await app.openSession(gameId: game.id) }
     }
 }
 

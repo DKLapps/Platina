@@ -75,13 +75,13 @@ struct ProfileView: View {
                             TrophyGrowthCard(growth: growth)
                         }
                         StatsStrip(items: [
-                            .init(value: stats.platinumCount.formatted(), title: String(localized: "profile.stat.platinums")),
+                            .init(value: stats.platinumCount.formatted(), title: CounterLabel.platinums(stats.platinumCount)),
                             .init(value: stats.completedCount.formatted(), title: String(localized: "profile.stat.completed")),
-                            .init(value: stats.earned.total.formatted(), title: String(localized: "profile.stat.trophies")),
-                            .init(value: PlayTimeText.hours(stats.totalPlayTime), title: String(localized: "profile.stat.hours")),
+                            .init(value: stats.earned.total.formatted(), title: CounterLabel.trophies(stats.earned.total)),
+                            .init(value: PlayTimeText.hours(stats.totalPlayTime), title: CounterLabel.hours(PlayTimeText.wholeHours(stats.totalPlayTime))),
                         ])
                         StatsStrip(items: TrophyType.allCases.map { type in
-                            .init(value: stats.earned[type].formatted(), title: type.title)
+                            .init(value: stats.earned[type].formatted(), title: type.metalTitle)
                         })
                         StreakCard(
                             systemImage: "flame.fill",
@@ -274,7 +274,7 @@ private struct ProfileHeader: View {
                 Text(verbatim: profile.onlineId ?? "")
                     .font(AppTypography.h4)
                     .foregroundStyle(AppColors.Text.primary)
-                Text("profile.level \(profile.level) \(profile.levelProgress)")
+                Text("profile.level \(profile.level) \(PercentText.whole(profile.levelProgress))")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
                 LinearProgressBar(value: Double(profile.levelProgress) / 100, color: AppColors.accent, height: 6)
@@ -296,6 +296,7 @@ struct EarnedTrophyRow: View {
     var body: some View {
         ThumbnailRow(title: title) {
             RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)
+                .accessibilityHidden(true)
         } details: {
             Text(verbatim: detail)
                 .lineLimit(2)

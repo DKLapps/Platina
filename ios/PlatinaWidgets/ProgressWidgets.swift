@@ -59,7 +59,7 @@ private struct PlatinumProgressView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(verbatim: first.name).font(AppTypography.bodyEmphasis).lineLimit(1)
                     ProgressView(value: Double(first.progress), total: 100)
-                    Text(verbatim: "\(first.progress)% · \(first.detail)").font(AppTypography.caption).lineLimit(1)
+                    Text(verbatim: "\(PercentText.whole(first.progress)) · \(first.detail)").font(AppTypography.caption).lineLimit(1)
                 }
             case .systemMedium:
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -115,7 +115,7 @@ private struct GameLine: View {
                     .fontWeight(.semibold)
                     .lineLimit(1)
                 Spacer(minLength: AppSpacing.xs)
-                Text(verbatim: "\(game.progress)%")
+                Text(verbatim: PercentText.whole(game.progress))
                     .font(AppTypography.caption)
                     .monospacedDigit()
             }
@@ -135,7 +135,7 @@ private struct ProgressRingView: View {
                 .trim(from: 0, to: CGFloat(progress) / 100)
                 .stroke(AppColors.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text(verbatim: "\(progress)%")
+            Text(verbatim: PercentText.whole(progress))
                 .font(AppTypography.caption)
                 .fontWeight(.semibold)
                 .monospacedDigit()
