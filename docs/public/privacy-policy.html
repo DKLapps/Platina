@@ -11,7 +11,7 @@
 
     <!-- ENGLISH -->
     <h1 id="en">Privacy Policy</h1>
-    <p class="updated">Last updated: December 22, 2026</p>
+    <p class="updated">Last updated: December 24, 2026</p>
 
     <p>Platina is an unofficial companion app for PlayStation trophy hunters. It is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. This policy explains what stays on your device, what leaves it and why.</p>
 
@@ -35,7 +35,7 @@
         <li><strong>What is sent:</strong> your message, a photo of your screen if you attach one, and what Plati looks up on your device to answer: the games, trophies, sessions and walkthrough steps it needs, and whether you chose to see hidden trophies and spoilers.</li>
         <li><strong>Who processes it:</strong> the request goes through Platina's server (on Cloudflare) to Anthropic, which answers with its Claude model. Under its commercial terms Anthropic does not use it to train models and deletes it within 30 days, unless it is flagged for breaking Anthropic's usage policy (then kept up to 2 years) or the law requires otherwise.</li>
         <li><strong>What Platina's server keeps:</strong> no messages, no photos and no answers, and it does not write them to logs. To answer only the genuine app and keep usage limits, it keeps an Apple App Attest key for your installation (until 400 days after its last use) and counts of requests per day (kept 2 days) and per month (kept 40 days). It has no account, name, email or PlayStation ID of yours, unless you turn on trophy notifications (section 4).</li>
-        <li><strong>Platina Pro:</strong> payment goes through Apple; we never see your card or Apple ID. With a subscription, the app sends Apple's signed receipt of it with each request to Plati. The server checks it and keeps the subscription's transaction number with the installations that use it, and the game whose guide a free installation built (kept up to 400 days).</li>
+        <li><strong>Platina Plus:</strong> payment goes through Apple; we never see your card or Apple ID. With a subscription, the app sends Apple's signed receipt of it with each request to Plati. The server checks it and keeps the subscription's transaction number with the installations that use it, and the game whose guide a free installation built (kept up to 400 days).</li>
         <li><strong>Guides and walkthroughs:</strong> they are built from the game's public trophy list and public guide sites, contain none of your data, and are kept on the server for 30 days so that every player of the game gets the same one.</li>
     </ul>
 
@@ -51,10 +51,13 @@
 
     <h2>6. Anonymous usage statistics</h2>
     <p>To see where the app helps and where it fails, Platina sends anonymous usage statistics to PostHog (PostHog Inc., servers in the USA). It is on by default and turned off in Settings › Privacy › Anonymous statistics; off, nothing is sent.</p>
-    <p>What is sent: that the app was installed, opened or closed, a few steps from a fixed list (onboarding finished, signed in to PSN, a session started, a message to Plati), errors (only where they happened and the error's code, never its text) and crash reports. Each event carries the app version, iOS version and device model. They are tied to a random number the app makes on install, not to you: no name, email, PSN ID, games, trophies, messages, advertising identifier or location (IP addresses are not stored). There is no screen recording and no tracking across apps or sites. PostHog processes it on our behalf under its own privacy policy and does not sell it.</p>
+    <p>What is sent: that the app was installed, opened or closed, steps from a fixed list (signing in to PSN, the library loaded, the answer to the notification prompt, a game, a trophy or a guide opened, a guide built, a step ticked, a message to Plati and whether it was answered, the year in review, trophy notifications turned on or off, the Platina Plus screen and what was chosen on it, a session started), errors (only where they happened and the error's code, never its text) and crash reports. Each event carries the app version, iOS version, device model and whether you use the free version, a trial or Platina Plus. For a game we only see that it is a PS5 or a PS4 game, never which one. They are tied to a random number the app makes on install, not to you: no name, email, PSN ID, names of games or trophies, text of messages, advertising identifier or location (IP addresses are not stored). There is no screen recording and no tracking across apps or sites. PostHog processes it on our behalf under its own privacy policy and does not sell it.</p>
 
-    <h2>6a. What there isn't</h2>
-    <p>No ads, no tracking, no accounts with us, and no selling or sharing of data.</p>
+    <h2>6a. Subscription statistics</h2>
+    <p>To see how Platina Plus subscriptions start, renew and end, Apple's record of the subscription (the product, dates, price, country and transaction number) goes to RevenueCat (RevenueCat Inc., USA). Apple sends it there itself, and the app may send it too, with the app version, iOS version and device model. It is tied to a random number, not to you: no name, email, PSN ID, card or Apple ID. RevenueCat processes it on our behalf and does not sell it. RevenueCat passes the subscription's start, renewals and end on to PostHog, so that we see which screen led to a subscription. Turning off anonymous statistics (section 6) stops what the app itself sends to PostHog, not these subscription records. Apple still handles the payment.</p>
+
+    <h2>6b. What there isn't</h2>
+    <p>No ads, no tracking, no accounts with us, and no selling of data. The services that process data for us are named above.</p>
 
     <h2>7. Deleting your data</h2>
     <p>Signing out of PlayStation Network in Settings deletes Sony's keys and everything downloaded from PSN. Deleting the app removes the data on the device; your iCloud data is deleted in iOS Settings › [your name] › iCloud › Storage › Platina. Data sent to Plati is not kept by our server, and Anthropic deletes it as described above. What the server keeps for trophy notifications is deleted as described in section 4.</p>
@@ -75,7 +78,7 @@
     <!-- РУССКИЙ -->
     <h1 id="ru" lang="ru">Политика конфиденциальности</h1>
     <div lang="ru">
-    <p class="updated">Обновлено: 22 декабря 2026</p>
+    <p class="updated">Обновлено: 24 декабря 2026</p>
 
     <p>Platina — неофициальное приложение для охотников за трофеями PlayStation. Оно не связано с Sony Interactive Entertainment и не одобрено ею. Здесь написано, что остаётся на устройстве, что его покидает и зачем.</p>
 
@@ -99,7 +102,7 @@
         <li><strong>Что отправляется:</strong> ваше сообщение, фото экрана, если вы его прикрепили, и то, что Плати смотрит на устройстве для ответа: нужные ему игры, трофеи, сессии и шаги прохождения, а также включены ли у вас скрытые трофеи и спойлеры.</li>
         <li><strong>Кто обрабатывает:</strong> запрос идёт через сервер Platina (на Cloudflare) в Anthropic, который отвечает моделью Claude. По своим коммерческим условиям Anthropic не обучает на этом модели и удаляет данные в течение 30 дней, кроме случаев, когда запрос отмечен как нарушающий правила использования Anthropic (тогда хранится до 2 лет) или иное требует закон.</li>
         <li><strong>Что хранит сервер Platina:</strong> ни сообщений, ни фото, ни ответов, и в журналы он их не пишет. Чтобы отвечать только настоящему приложению и держать лимиты, он хранит ключ Apple App Attest вашей установки (до 400 дней после последнего использования) и число запросов за день (2 дня) и за месяц (40 дней). Ни аккаунта, ни имени, ни почты, ни PlayStation ID у него нет, если вы не включили уведомления о трофеях (раздел 4).</li>
-        <li><strong>Platina Pro:</strong> оплата идёт через Apple, мы не видим ни карту, ни Apple ID. С подпиской приложение отправляет с каждым запросом к Плати подписанный Apple чек подписки. Сервер проверяет его и хранит номер транзакции подписки вместе с установками, которые её используют, и игру, для которой бесплатная установка собрала гайд (до 400 дней).</li>
+        <li><strong>Platina Plus:</strong> оплата идёт через Apple, мы не видим ни карту, ни Apple ID. С подпиской приложение отправляет с каждым запросом к Плати подписанный Apple чек подписки. Сервер проверяет его и хранит номер транзакции подписки вместе с установками, которые её используют, и игру, для которой бесплатная установка собрала гайд (до 400 дней).</li>
         <li><strong>Гайды и прохождения:</strong> собираются из открытого списка трофеев игры и открытых сайтов с гайдами, не содержат ваших данных и хранятся на сервере 30 дней, чтобы все, кто играет в эту игру, получали одно и то же.</li>
     </ul>
 
@@ -115,10 +118,13 @@
 
     <h2>6. Анонимная статистика</h2>
     <p>Чтобы видеть, где приложение помогает, а где ломается, Platina отправляет анонимную статистику в PostHog (PostHog Inc., серверы в США). Она включена по умолчанию и выключается в Настройках › Конфиденциальность › Анонимная статистика; выключена — ничего не отправляется.</p>
-    <p>Что отправляется: что приложение установлено, открыто или закрыто, несколько шагов из короткого списка (пройдено знакомство, вход в PSN, начата сессия, сообщение Плати), ошибки (только где они случились и код ошибки, без её текста) и отчёты о сбоях. С каждым событием идут версия приложения, версия iOS и модель устройства. Всё это привязано к случайному числу, которое приложение создаёт при установке, а не к вам: ни имени, ни почты, ни PSN ID, ни игр, трофеев и сообщений, ни рекламного идентификатора, ни местоположения (IP-адреса не хранятся). Записи экрана и слежки между приложениями и сайтами нет. PostHog обрабатывает их по нашему поручению по своей политике конфиденциальности и не продаёт их.</p>
+    <p>Что отправляется: что приложение установлено, открыто или закрыто, шаги из закрытого списка (вход в PSN, загрузка библиотеки, ответ на запрос уведомлений, открытие игры, трофея или гайда, сборка гайда, отмеченный шаг, сообщение Плати и пришёл ли ответ, итоги года, включение и выключение уведомлений о трофеях, экран Platina Plus и что на нём выбрали, начало сессии), ошибки (только где они случились и код ошибки, без её текста) и отчёты о сбоях. С каждым событием идут версия приложения, версия iOS, модель устройства и то, чем вы пользуетесь: бесплатной версией, пробным периодом или Platina Plus. Об игре мы видим только, для PS5 она или PS4, но не какая это игра. Всё это привязано к случайному числу, которое приложение создаёт при установке, а не к вам: ни имени, ни почты, ни PSN ID, ни названий игр и трофеев, ни текста сообщений, ни рекламного идентификатора, ни местоположения (IP-адреса не хранятся). Записи экрана и слежки между приложениями и сайтами нет. PostHog обрабатывает их по нашему поручению по своей политике конфиденциальности и не продаёт их.</p>
 
-    <h2>6a. Чего нет</h2>
-    <p>Рекламы, трекинга, аккаунтов у нас, продажи и передачи данных.</p>
+    <h2>6a. Статистика подписок</h2>
+    <p>Чтобы видеть, как начинаются, продлеваются и заканчиваются подписки Platina Plus, запись Apple о подписке (продукт, даты, цена, страна и номер транзакции) попадает в RevenueCat (RevenueCat Inc., США). Её передаёт туда сама Apple, а может передать и приложение вместе с версией приложения, версией iOS и моделью устройства. Она привязана к случайному числу, а не к вам: ни имени, ни почты, ни PSN ID, ни карты, ни Apple ID. RevenueCat обрабатывает её по нашему поручению и не продаёт. Начало, продления и конец подписки RevenueCat передаёт в PostHog, чтобы было видно, какой экран к ней привёл. Выключатель анонимной статистики (раздел 6) останавливает то, что приложение само отправляет в PostHog, но не эти записи о подписке. Оплату по-прежнему проводит Apple.</p>
+
+    <h2>6b. Чего нет</h2>
+    <p>Рекламы, трекинга, аккаунтов у нас, продажи данных. Сервисы, которые обрабатывают данные по нашему поручению, названы выше.</p>
 
     <h2>7. Удаление</h2>
     <p>Выход из PlayStation Network в Настройках удаляет ключи Sony и всё, что загружено из PSN. Удаление приложения стирает данные на устройстве; данные в iCloud удаляются в Настройках iOS › [ваше имя] › iCloud › Хранилище › Platina. Отправленное Плати наш сервер не хранит, а Anthropic удаляет, как написано выше. Хранимое для уведомлений о трофеях удаляется, как написано в разделе 4.</p>

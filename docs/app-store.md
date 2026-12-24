@@ -39,8 +39,8 @@
   - *Usage Data → Product Interaction* — анонимная статистика PostHog (с 1.3); цель: Analytics.
   - *Diagnostics → Crash Data* и *Other Diagnostic Data* — сбои и ошибки в PostHog (с 1.3); цель:
     App Functionality, Analytics.
-  - *Purchases → Purchase History* — подписка Platina Plus (номер транзакции на сервере); цель:
-    App Functionality.
+  - *Purchases → Purchase History* — подписка Platina Plus (номер транзакции на сервере, запись Apple о
+    подписке в RevenueCat); цели: App Functionality, Analytics.
   - *Identifiers → Device ID* — ключ App Attest не является id устройства Apple; отметить «нет»
     (если ревью спросит — пояснить, что это ключ подписи запросов).
 - PSN-данные (трофеи, профиль) берутся у Sony с телефона. На наш сервер уходят куски, которые

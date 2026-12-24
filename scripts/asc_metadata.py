@@ -23,6 +23,7 @@ import json
 import os
 import sys
 import time
+from urllib.parse import urlsplit
 
 import jwt
 import requests
@@ -456,6 +457,11 @@ def main():
         return items
 
     def subscriptions_part():
+        # Where Apple tells of renewals and cancellations: only the host, the address itself is private
+        # and this log is public.
+        for name, key in (("live", "subscriptionStatusUrl"), ("sandbox", "subscriptionStatusUrlForSandbox")):
+            url = app["attributes"].get(key)
+            print(f"  Apple's notifications, {name}: {urlsplit(url).hostname if url else 'not set'}")
         conf = meta["subscriptions"]
         excluded = set(meta["availability"]["excludedTerritories"])
         groups = pages(f"/v1/apps/{app['id']}/subscriptionGroups")
