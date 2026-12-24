@@ -54,24 +54,6 @@ extension TrophyType {
     }
 }
 
-/// DesignKit's 3D cups (TrophyCup, TrophyShelf) as the app draws them.
-enum TrophyCupStyle {
-    /// The symbol on every cup: a real symbol, since a cup's picture cannot be struck on metal.
-    static let symbol = "trophy.fill"
-}
-
-extension TrophyType {
-    /// The metal of its 3D cup.
-    var tier: UnlockMedal.Tier {
-        switch self {
-        case .platinum: .platinum
-        case .gold: .gold
-        case .silver: .silver
-        case .bronze: .bronze
-        }
-    }
-}
-
 extension TrophyRarity {
     var title: String {
         switch self {

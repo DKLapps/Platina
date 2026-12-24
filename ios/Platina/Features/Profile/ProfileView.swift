@@ -123,8 +123,6 @@ struct ProfileView: View {
                 computeStats()
                 openDemoScreen()
             }
-            // The cups' meshes and light, worked out before the shelf and a trophy's screen need them.
-            .task { await TrophyModels.prepare(systemImages: [TrophyCupStyle.symbol]) }
             .navigationDestination(item: $route) { route in
                 switch route {
                 case .game(let gameId): GameView(gameId: gameId)
@@ -228,13 +226,9 @@ struct ProfileView: View {
                     style: .compact
                 )
             } else {
-                TrophyShelf(
-                    stats.platinums.prefix(Self.shelfCount).map(TrophyShelf.Item.init(platinum:)),
-                    style: .cup,
-                    onOpen: { route = .trophy($0.id) }
-                )
-                .padding(AppSpacing.lg)
-                .cardStyle()
+                PlatinumShelf(platinums: Array(stats.platinums.prefix(Self.shelfCount))) { route = .trophy($0.id) }
+                    .padding(AppSpacing.lg)
+                    .cardStyle()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
