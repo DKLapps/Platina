@@ -6861,13 +6861,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See Platina Pro"
+            "value": "See Platina Plus"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открыть Platina Pro"
+            "value": "Открыть Platina Plus"
           }
         }
       }
@@ -6878,13 +6878,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New ones come on %1$@. With Pro, up to %2$@ questions a month."
+            "value": "New ones come on %1$@. With Platina Plus, up to %2$@ questions a month."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новые появятся %1$@. С Pro до %2$@ вопросов в месяц."
+            "value": "Новые появятся %1$@. С Platina Plus до %2$@ вопросов в месяц."
           }
         }
       }
@@ -7643,13 +7643,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have Platina Pro. Thank you!"
+            "value": "You have Platina Plus. Thank you!"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "У вас Platina Pro. Спасибо!"
+            "value": "У вас Platina Plus. Спасибо!"
           }
         }
       }
@@ -7660,13 +7660,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get Pro"
+            "value": "Get Platina Plus"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оформить Pro"
+            "value": "Оформить Platina Plus"
           }
         }
       }
@@ -7762,13 +7762,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free Plati builds guides for one game. Tap to get Platina Pro."
+            "value": "Free Plati builds guides for one game. Tap to get Platina Plus."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бесплатно Плати собирает гайд для одной игры. Нажмите, чтобы открыть Platina Pro."
+            "value": "Бесплатно Плати собирает гайд для одной игры. Нажмите, чтобы открыть Platina Plus."
           }
         }
       }
@@ -7779,13 +7779,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Platina Plus"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Platina Plus"
           }
         }
       }
@@ -8068,13 +8068,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro"
+            "value": "Plus"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro"
+            "value": "Plus"
           }
         }
       }
