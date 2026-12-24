@@ -1,0 +1,1 @@
+error: Error Domain=com.apple.accessibilityAudit Code=-902 "Invalid target app 41609" UserInfo={NSLocalizedDescription=Invalid target app 41609}

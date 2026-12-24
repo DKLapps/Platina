@@ -1,0 +1,36 @@
+Test Case '-[PlatinaUITests.LookTests testFirstLaunch]' passed (44.776 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (276.528 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourGame]' passed (137.430 seconds).
+LOOK missing: search field
+Test Case '-[PlatinaUITests.LookTests testTourGames]' passed (168.841 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourPath]' passed (33.659 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourProfile]' passed (87.932 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourSession]' passed (50.458 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourTrophy]' passed (40.876 seconds).
+} (error = Error Domain=NSPOSIXErrorDomain Code=3 "No such process" UserInfo={SimCallingSelector=launchApplicationWithID:options:pid:error:, NSLocalizedDescription=Simulator device failed to launch dakacom.Platina., NSUnderlyingError=0x7a75c1de30 {Error Domain=NSPOSIXErrorDomain Code=3 "No such process" UserInfo={NSLocalizedDescription=Application launch for 'dakacom.Platina' did not return a process handle nor launch error.}}})
+2026-12-24 09:26:34.413 xcodebuild[65892:166340] [MT] IDELaunchReport: a87274ba4be28f00:a87274ba4be29100:Launching Platina Finished with error: Simulator device failed to launch dakacom.Platina.
+    SimCallingSelector = "launchApplicationWithID:options:pid:error:";
+2026-12-24 09:26:34.413 xcodebuild[65892:166340] [MT] IDELaunchReport: a87274ba4be28f00:a87274ba4be28f00: Finished with error: Simulator device failed to launch dakacom.Platina.
+    SimCallingSelector = "launchApplicationWithID:options:pid:error:";
+/Users/runner/work/Platina/Platina/ios/PlatinaUITests/LookTests.swift:37: error: -[PlatinaUITests.LookTests testFirstLaunch] : Failed to get launch progress for <XCUIApplicationImpl: 0x108263440 dakacom.Platina at /Users/runner/work/Platina/Platina/ios/build/screenshots/Build/Products/Debug-iphonesimulator/Platina.app>: Simulator device failed to launch dakacom.Platina. No such process. (Underlying Error: Application launch for 'dakacom.Platina' did not return a process handle nor launch error. No such process)
+Test Case '-[PlatinaUITests.LookTests testFirstLaunch]' failed (4.197 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (244.760 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourGame]' passed (135.934 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourPath]' passed (33.667 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourProfile]' passed (87.585 seconds).
+LOOK missing: Next
+LOOK missing: Next
+LOOK missing: Next
+LOOK missing: Not now
+Test Case '-[PlatinaUITests.LookTests testFirstLaunch]' passed (44.933 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (245.484 seconds).
+LOOK missing: search field
+Test Case '-[PlatinaUITests.LookTests testTourGames]' passed (168.719 seconds).
+Test Case '-[PlatinaUITests.LookTests testTourPath]' passed (33.046 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (114.278 seconds).
+Test Case '-[PlatinaUITests.LookTests testAudit]' passed (264.426 seconds).
+Test Case '-[PlatinaUITests.LookTests testAudit]' passed (134.000 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (161.206 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (85.322 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (130.176 seconds).
+Test Case '-[PlatinaUITests.LookTests testScreens]' passed (117.193 seconds).

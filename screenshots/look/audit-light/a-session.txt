@@ -1,0 +1,9 @@
+4 | Hit area is too small | 9 | Глава | (340.66666666666663, 640.0, 45.333333333333314, 19.66666666666663)
+1 | Contrast failed | 9 | Свернуть | (20.0, 82.0, 101.33333333333333, 36.0)
+1 | Contrast nearly passed | 48 | Прогресс: 55% → 55% | (120.0, 228.0, 156.66666666666663, 17.0)
+1 | Contrast nearly passed | 48 | Отразите 100 атак. | (108.0, 351.0, 129.0, 17.0)
+1 | Contrast nearly passed | - | - | -
+1 | Contrast nearly passed | - | - | -
+65536 | Dynamic Type font sizes are partially unsupported | 9 | Свернуть | (20.0, 82.0, 101.33333333333333, 36.0)
+131072 | Text clipped | 48 | Emberfall: The Last Crown | (120.0, 164.0, 226.33333333333331, 22.0)
+8 | Element has no description | 43 |  | (32.0, 327.0, 64.0, 64.0)

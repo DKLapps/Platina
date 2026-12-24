@@ -1,0 +1,31 @@
+Attributes: Application, 0x10a052300, pid: 19019, label: 'Platina'
+Element subtree:
+ →Application, 0x10a052300, pid: 19019, label: 'Platina'
+    Window (Main), 0x10a052580, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10a0526c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10a052440, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10a052800, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10a052a80, {{0.0, 0.0}, {402.0, 874.0}}
+              ScrollView, 0x10a050280, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10a053c00, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10a053d40, {{0.0, 0.0}, {402.0, 102.0}}
+                Other, 0x10a052d00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10a052e40, {{0.0, 62.0}, {402.0, 544.0}}
+                  StaticText, 0x10a052940, {{146.8, 338.0}, {108.3, 41.3}}, label: 'Platina'
+                  StaticText, 0x10a053e80, {{67.3, 387.3}, {267.3, 22.0}}, label: 'Путь к платине в каждой игре.'
+                  Button, 0x10a050640, {{16.0, 433.3}, {370.0, 50.3}}, label: 'Войти через PlayStation Network'
+                    StaticText, 0x10a0530c0, {{16.0, 433.3}, {370.0, 50.3}}, label: 'Войти через PlayStation Network'
+                    Image, 0x10a052f80, {{58.0, 448.7}, {20.0, 20.0}}, label: 'ph.user-circle-check'
+                  Button, 0x10a053200, {{16.0, 495.7}, {370.0, 20.3}}, label: 'Войти с токеном NPSSO'
+                  StaticText, 0x10a053ac0, {{17.8, 540.0}, {366.3, 34.0}}, label: 'Пароль вводится на странице Sony, приложение его не видит.'
+                Other, 0x10a053980, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                  Other, 0x10a053700, {{396.0, 299.0}, {3.0, 510.0}}
+                Other, 0x10a053840, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                  Other, 0x10a053340, {{396.0, 299.0}, {3.0, 510.0}}
+Path to element:
+ →Application, 0x10a052300, pid: 19019, label: 'Platina'
+Query chain:
+ →Find: Target Application 'dakacom.Platina'
+  Output: {
+    Application, 0x10a051f40, pid: 19019, label: 'Platina'
+  }

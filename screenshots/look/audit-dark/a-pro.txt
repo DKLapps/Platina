@@ -1,0 +1,4 @@
+4 | Hit area is too small | 9 | Условия | (16.0, 757.0, 59.0, 18.0)
+4 | Hit area is too small | 9 | Конфиденциальность | (91.0, 757.0, 155.0, 18.0)
+1 | Contrast failed | 9 | Закрыть | (20.0, 82.0, 93.0, 36.0)
+65536 | Dynamic Type font sizes are partially unsupported | 9 | Закрыть | (20.0, 82.0, 93.0, 36.0)
