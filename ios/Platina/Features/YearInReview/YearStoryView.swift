@@ -91,7 +91,7 @@ private struct YearStorySlide: View {
         case .opening:
             StorySlide(eyebrow: onlineId, title: title, message: String(localized: "year.story.opening"), tint: PlatinaColors.story(AppColors.accent)) {
                 // The best metal of the year.
-                TrophyCup(systemImage: TrophyCupStyle.symbol, tier: bestType.tier, isInteractive: false)
+                TrophyCupPicture(type: bestType)
             }
         case .trophies:
             StorySlide(
@@ -109,7 +109,7 @@ private struct YearStorySlide: View {
                 message: String(localized: "year.story.platinums.message \(review.platinums.count)"),
                 tint: PlatinaColors.story(TrophyType.platinum.color)
             ) {
-                TrophyShelf(review.platinums.suffix(Self.shelfCount).reversed().map(TrophyShelf.Item.init(platinum:)), style: .cup)
+                PlatinumShelf(platinums: review.platinums.suffix(Self.shelfCount).reversed())
             }
         case .bestMonth:
             if let month = review.bestMonth {
