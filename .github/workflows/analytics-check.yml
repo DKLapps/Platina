@@ -7,8 +7,6 @@ name: Analytics check
 
 on:
   workflow_dispatch:
-  push: # TEMPORARY
-    branches: [claude/platina-analytics]
 
 permissions:
   contents: read
