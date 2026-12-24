@@ -22,7 +22,7 @@ if found:
 
 xcrun simctl list devices available | grep -E "iPhone|iPad" | sort -u > "$OUT/devices.txt"
 PHONE=$(pick '^iPhone \d+$'); SMALL=$(pick '^iPhone (SE.*|\d+e)$'); PAD=$(pick '^iPad Pro 13-inch'); 
-echo "phone=$PHONE small=$SMALL pad=$PAD" | tee -a "$OUT/devices.txt"
+echo "phone=$PHONE small=$SMALL pad=$PAD" > "$OUT/devices-pad.txt"
 
 # The audit's launches outside the demo must not count as people.
 plutil -replace PostHogAPIKey -string "" ios/Platina/Info.plist
@@ -36,6 +36,7 @@ grep -E "error:|BUILD" "$RESULTS/build.log" | sort -u | head -30
 # run <dest> <udid> <appearance> <language> <screens> <text size> <trees> <tests…>
 run() {
   local dest="$1" udid="$2" appearance="$3" language="$4" screens="$5" size="$6" trees="$7"; shift 7
+  [[ -z "${LOOK_ONLY:-}" || "$LOOK_ONLY" == "$dest" ]] || return 0
   local locale=ru_RU; [[ "$language" == en ]] && locale=en_US
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
@@ -49,7 +50,7 @@ run() {
   xcodebuild test-without-building -project ios/Platina.xcodeproj -scheme Platina \
     -destination "platform=iOS Simulator,id=$udid" "${only[@]}" -parallel-testing-enabled NO \
     -derivedDataPath "$DD" -resultBundlePath "$result" CODE_SIGNING_ALLOWED=NO 2>&1 \
-    | grep -aE "Test [Cc]ase .* (passed|failed)|LOOK|error:" | head -60 | tee -a "$OUT/log.txt"
+    | grep -aE "Test [Cc]ase .* (passed|failed)|LOOK|error:" | head -60 | tee -a "$OUT/log-$dest.txt"
   mkdir -p "$OUT/$dest"
   local tmp; tmp=$(mktemp -d)
   xcrun xcresulttool export attachments --path "$result" --output-path "$tmp" >/dev/null 2>&1
