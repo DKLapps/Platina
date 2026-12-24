@@ -31,4 +31,5 @@ needs-owner: "App Privacy (Purchases) в App Store Connect"
 цену и там; страны продажи от этого не меняются.
 
 Осталось: после «да» владельца запустить Actions → App Store с частью `subscriptions` и `apply`, потом
-проверить статус обеих подписок.
+проверить статус обеих подписок. В App Store Connect подписки уже называются Platina Plus: до запуска те же
+названия должны стоять в `appstore/metadata.json`, иначе он вернёт прежние.
