@@ -11,21 +11,21 @@ struct PlatiCreature: View {
     var style: ParticleCreature.Style = .hero
     var isInteractive = false
 
-    /// The wardrobe's choice, a `PlatiOutfit`'s raw value; "" for nothing.
+    /// The wardrobe's choice, a thing for each place (`PlatiOutfit.encode`); "" for nothing.
     static let choiceKey = "plati.outfit"
 
     @AppStorage(PlatiCreature.choiceKey) private var choice = ""
     @Query(PlatiQueries.latestPlatinum) private var platinums: [TrophyRecord]
 
     var body: some View {
-        ParticleCreature(mood: mood, style: style, isInteractive: isInteractive, accessory: outfit?.accessory)
+        ParticleCreature(mood: mood, style: style, isInteractive: isInteractive, accessories: outfit.map(\.accessory))
     }
 
-    private var outfit: PlatiOutfit? {
+    private var outfit: [PlatiOutfit] {
         ScreenshotDemo.screen?.outfit ?? PlatiOutfit.at(
             .now,
             lastPlatinum: platinums.first?.earnedAt,
-            choice: PlatiOutfit(rawValue: choice)
+            choice: PlatiOutfit.decode(choice)
         )
     }
 }
@@ -41,6 +41,13 @@ extension PlatiOutfit {
         case .sleepMask: .sleepMask
         case .crown: .crown
         case .taqiya: .taqiya
+        case .topHat: .topHat
+        case .scholarCap: .scholarCap
+        case .starGlasses: .starGlasses
+        case .scarf: .scarf
+        case .bowTie: .bowTie
+        case .cape: .cape
+        case .piggyBank: .piggyBank
         }
     }
 }

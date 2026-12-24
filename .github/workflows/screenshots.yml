@@ -20,7 +20,7 @@ on:
         required: false
         default: "ru en"
       screens:
-        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,trophy,platinum,year,bare,crown,hat,taqiya,wardrobe,closet); empty: the store's"
+        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,trophy,platinum,year,bare,crown,hat,taqiya,dressed,wardrobe,closet); empty: the store's"
         required: false
         default: ""
 
