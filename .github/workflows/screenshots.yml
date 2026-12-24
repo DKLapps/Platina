@@ -67,7 +67,7 @@ jobs:
           LANGUAGES: ${{ inputs.languages }}
           SCREENS: ${{ inputs.screens }}
           APPEARANCES: ${{ inputs.appearances }}
-        run: scripts/capture_screenshots.sh
+        run: scripts/look.sh
 
       - name: Commit the pictures to the branch
         if: ${{ always() && inputs.commit && github.ref_name != 'main' }}
@@ -78,8 +78,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for picture in $(cd screenshots/raw && find . -name '*.png'); do
             mkdir -p "screenshots/look/$(dirname "$picture")"
-            sips --resampleHeight 1400 "screenshots/raw/$picture" --out "screenshots/look/$picture" >/dev/null
+            sips --resampleHeight 1600 "screenshots/raw/$picture" --out "screenshots/look/$picture" >/dev/null
           done
+          (cd screenshots/raw && find . -name '*.txt') | while read -r f; do mkdir -p "screenshots/look/$(dirname "$f")"; cp "screenshots/raw/$f" "screenshots/look/$f"; done
           git add -f screenshots/look
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
           git commit -m "Pictures of the app to look at [skip ci]"
