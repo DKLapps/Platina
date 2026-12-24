@@ -128,6 +128,7 @@ struct PlatiWardrobeView: View {
             guard !Task.isCancelled else { return }
             wear(tryingOn)
         }
+        .onDisappear { wear(tryingOn) }
     }
 
     /// Only an open outfit is worn; a closed one stays a try-on.

@@ -1,11 +1,12 @@
 ---
-status: in-progress
+status: done
 type: feature
 priority: 2
 size: m
 created: 2026-12-24
 updated: 2026-12-24
 branch: claude/ten-wardrobe-next-l97xbf
+pr: 74
 ---
 # Плати носит целый наряд
 
@@ -18,6 +19,6 @@ branch: claude/ten-wardrobe-next-l97xbf
 - корона и праздничные шапки занимают только голову;
 - правила покрыты тестами, наряд просмотрен на снимках в светлой и тёмной теме.
 
-Заметки: `PlatiOutfit`, `PlatiWardrobeView`; условия в [screens.md](../domains/screens.md), 3.6.
+Заметки: `PlatiOutfit`, `PlatiWardrobeView`; условия в [screens.md](../../domains/screens.md), 3.6.
 Снимки: Actions → Screenshots, экраны `dressed,wardrobe,closet`. Входит в 1.4: 1.3 ждёт проверки
 владельца, версию в `main` до её выпуска не поднимать.
