@@ -20,7 +20,7 @@
 | Событие | Когда |
 |---|---|
 | `Application Installed`, `Application Opened`, `Application Backgrounded` | SDK сам |
-| `onboarding_done` | пройдена последняя страница знакомства (`RootView`) |
+| `onboarding_done` | первый запуск пройден: вход есть, первая библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); один раз на установку, после `psn_signed_in` |
 | `psn_signed_in` | вход в PSN (`AppModel.signIn`) |
 | `session_started` | начата сессия (`AppModel.startSession`) |
 | `plati_message` | сообщение Плати (`ChatView`) |

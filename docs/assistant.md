@@ -46,7 +46,7 @@ Markdown-текст, а не блоки `render_reply`.
   (`GLOBAL_DAILY_CALLS`, 3000) — предохранитель трат; сборка гайда весит в нём
   `GUIDE_CALL_WEIGHT` (50) вызовов. 429 `{error: "quota", reason: "monthly" | "daily" | "global",
   used, limit}`.
-- **Platina Pro** (решение 2026-12-21-platina-pro): приложение шлёт в каждом подписанном запросе
+- **Platina Plus** (решения 2026-12-21-platina-pro и 2026-12-24-platina-plus-name; в коде и на сервере `Pro`): приложение шлёт в каждом подписанном запросе
   заголовок `x-platina-pro` — JWS текущей транзакции подписки StoreKit 2
   (`Transaction.currentEntitlements`, `jwsRepresentation`) или пустую строку без подписки.
   Сервер (`src/pro.ts`) проверяет цепочку x5c до Apple Root CA G3 (`src/apple-root.ts`), OID
@@ -57,7 +57,9 @@ Markdown-текст, а не блоки `render_reply`.
   прохождения для `FREE_GAMES` (1) игр на ключ — 402 `{error: "pro", reason: "games", limit}`
   (собранное уже и из кэша бесплатно). Нет заголовка (старая версия приложения) или
   `x-platina-dev` — лимиты Pro. `PRO_ENABLED` ("false") выключает бесплатные лимиты. Приложение
-  показывает на 402 экран Platina Pro (`ProStore`, `ProView`).
+  показывает на 402 в чате карточку о лимите с кнопкой Platina Plus (`FreeLimitCard`), у гайда и
+  прохождения — плашку, которая открывает её (`ProStore`, `ProView`). Остаток месяца приложение берёт
+  из `quota` в `done` (§3) и показывает, когда осталось 10 или меньше.
 - Выключатель `ASSISTANT_ENABLED` ("false" → 503 `disabled`). Страны, где Anthropic не работает,
   `BLOCKED_COUNTRIES` ("RU,BY") → 451 `region_unavailable`. Оба касаются `/v1/turn`, `/v1/guide`
   и `/v1/walkthrough`; `/v1/attest*` и `/v1/health` отвечают всегда.

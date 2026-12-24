@@ -5,7 +5,6 @@ import DesignComponents
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("onboarding.completed") private var isOnboardingDone = false
 
     var body: some View {
         Group {
@@ -13,16 +12,8 @@ struct RootView: View {
             case .launching:
                 AppColors.Background.page.ignoresSafeArea()
             case .signedOut:
-                if isOnboardingDone {
-                    SignInView()
-                        .transition(.opacity)
-                } else {
-                    OnboardingView {
-                        isOnboardingDone = true
-                        ProductAnalytics.shared.capture(.onboardingDone)
-                    }
-                        .transition(.opacity)
-                }
+                SignInView()
+                    .transition(.opacity)
             case .signedIn:
                 MainTabView()
                     .transition(.opacity)
@@ -106,6 +97,7 @@ struct MainTabView: View {
         }
         .platinumMoment()
         .platinumShareSheet(on: .tabs)
+        .asksAboutNotifications()
         // A tap on a trophy notification: the games tab, where the library opens the game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             if let request, request.isFresh { selection = .games }

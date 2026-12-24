@@ -105,7 +105,8 @@ final class ProductAnalytics {
 /// The steps counted, a fixed list. The names are the standard of the owner's apps (Warehouse,
 /// docs/setup.md, «PostHog»): `onboarding_done` is its funnel's second step.
 enum ProductEvent: String, Sendable {
-    /// The onboarding's last page passed.
+    /// The first launch is over: signed in, the first library loaded, notifications asked about
+    /// (`NotificationQuestion`). Once an install.
     case onboardingDone = "onboarding_done"
     /// Signed in to PSN.
     case signedIn = "psn_signed_in"

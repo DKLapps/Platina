@@ -13,6 +13,7 @@ struct ChatView: View {
     let thread: ChatThread
     var suggestions: [String] = []
 
+    @Environment(AppModel.self) private var app
     @State private var draft = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var isShowingPro = false
@@ -20,6 +21,9 @@ struct ChatView: View {
 
     /// Plati answers here: the thread has its server, and the device signs requests.
     private var canTalk: Bool { thread.isAvailable && PlatiAvailability.current.canWrite }
+
+    /// The month's free questions ran out on the last message.
+    private var isLimitReached: Bool { thread.failure == "pro" && !thread.isResponding }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,6 +42,11 @@ struct ChatView: View {
                         RespondingView(thread: thread, proxy: proxy)
                             .id("responding")
                     }
+                    if isLimitReached {
+                        FreeLimitCard { isShowingPro = true }
+                            .id("limit")
+                            .transition(.messageBubble(.incoming))
+                    }
                 }
                 .screenPadding()
                 .readableWidth()
@@ -52,29 +61,46 @@ struct ChatView: View {
             .onChange(of: thread.failure) { _, failure in
                 if failure != nil { ProductAnalytics.shared.error(.plati) }
             }
+            .onChange(of: isLimitReached) { _, reached in
+                guard reached else { return }
+                scrollToEnd(proxy)
+                AccessibilityAnnouncer.announce(String(localized: "plati.limit.title"))
+            }
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
         .proSheet(isPresented: $isShowingPro)
+        // Bought from the limit's card: the question it stopped goes again.
+        .onChange(of: app.pro.isPro) { _, isPro in
+            if isPro, isLimitReached { Task { await thread.retry() } }
+        }
         .safeAreaBar(edge: .bottom) {
-            MessageComposer(
-                text: $draft,
-                placeholder: canTalk ? String(localized: "plati.placeholder") : String(localized: "plati.offline.placeholder"),
-                isSending: thread.isResponding,
-                focus: $isFocused,
-                leading: {
-                    // "Where am I?": a photo of the TV or a PS5 screenshot.
-                    PhotosPicker(selection: $photoItem, matching: .images) {
-                        MessageComposerAccessory(systemImage: "camera.viewfinder")
-                    }
-                    .accessibilityLabel(Text("plati.photo.attach"))
-                },
-                onSend: {
-                    let text = draft
-                    draft = ""
-                    Task { await thread.send(text) }
+            VStack(spacing: AppSpacing.sm) {
+                if let questionsLeft {
+                    Text(verbatim: questionsLeft)
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.Text.secondary)
+                        .multilineTextAlignment(.center)
                 }
-            )
-            .disabled(!canTalk)
+                MessageComposer(
+                    text: $draft,
+                    placeholder: canTalk ? String(localized: "plati.placeholder") : String(localized: "plati.offline.placeholder"),
+                    isSending: thread.isResponding,
+                    focus: $isFocused,
+                    leading: {
+                        // "Where am I?": a photo of the TV or a PS5 screenshot.
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            MessageComposerAccessory(systemImage: "camera.viewfinder")
+                        }
+                        .accessibilityLabel(Text("plati.photo.attach"))
+                    },
+                    onSend: {
+                        let text = draft
+                        draft = ""
+                        Task { await thread.send(text) }
+                    }
+                )
+                .disabled(!canTalk)
+            }
             .screenPadding()
             .readableWidth()
             .padding(.bottom, AppSpacing.sm)
@@ -167,13 +193,18 @@ struct ChatView: View {
         .padding(.top, AppSpacing.xl)
     }
 
-    /// Retry, or Platina Pro's screen when the free limit stopped Plati.
     private func retry() {
-        if thread.failure == "pro" {
-            isShowingPro = true
-        } else {
-            Task { await thread.retry() }
-        }
+        Task { await thread.retry() }
+    }
+
+    /// What is left of the month's free questions, once there are few. "At most": the server
+    /// counts Plati's steps, and a question can take several.
+    private var questionsLeft: String? {
+        guard canTalk, !app.pro.isPro, !isLimitReached,
+              let left = app.assistant.quota?.remaining(at: Date()), left <= 10 else { return nil }
+        return left > 0
+            ? String(localized: "plati.left \(left)")
+            : String(localized: "plati.left.none \(FreeLimitCard.renewalDay)")
     }
 
     // MARK: Texts
@@ -181,7 +212,6 @@ struct ChatView: View {
     private var failureText: String {
         switch thread.failure {
         case "quota": String(localized: "plati.error.quota")
-        case "pro": String(localized: "plati.error.pro")
         case "region_unavailable": String(localized: "plati.error.region")
         case "disabled": String(localized: "plati.error.disabled")
         case "not_configured": PlatiAvailability.current.message
@@ -203,7 +233,7 @@ struct ChatView: View {
     }
 
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = true) {
-        let target: String? = thread.isResponding ? "responding" : thread.messages.last?.id
+        let target: String? = thread.isResponding ? "responding" : isLimitReached ? "limit" : thread.messages.last?.id
         guard let target else { return }
         if animated {
             withAnimation(AppAnimation.gentleSpring) { proxy.scrollTo(target, anchor: .bottom) }
@@ -296,6 +326,30 @@ enum ChatPhoto {
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return UIImage(cgImage: image).jpegData(compressionQuality: 0.6)
+    }
+}
+
+/// The month's free questions ran out: what happened, when new ones come, and Platina Pro. Not a
+/// failed message: trying again changes nothing until then.
+private struct FreeLimitCard: View {
+    let openPro: () -> Void
+
+    /// "1 January", in the person's own time zone: the server's month starts by UTC.
+    static var renewalDay: String {
+        MonthlyQuota.renewal(after: Date()).formatted(.dateTime.day().month(.wide))
+    }
+
+    var body: some View {
+        NoticeCard(
+            title: String(localized: "plati.limit.title"),
+            message: String(localized: "plati.limit.message \(Self.renewalDay) \(ProLimits.proQuestions.formatted())"),
+            actionTitle: String(localized: "plati.limit.action"),
+            action: openPro
+        ) {
+            PlatiCreature(mood: .happy, style: .compact)
+                .frame(width: NoticeCardMetrics.leadingSize, height: NoticeCardMetrics.leadingSize)
+                .accessibilityHidden(true)
+        }
     }
 }
 

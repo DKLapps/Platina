@@ -5590,6 +5590,74 @@
         }
       }
     },
+    "notifications.ask.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on notifications"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить уведомления"
+          }
+        }
+      }
+    },
+    "notifications.ask.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сейчас"
+          }
+        }
+      }
+    },
+    "notifications.ask.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’ll tell you when you earn a new trophy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скажу, когда вы получите новый трофей."
+          }
+        }
+      }
+    },
+    "notifications.ask.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New trophies"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые трофеи"
+          }
+        }
+      }
+    },
     "npsso.field.footer": {
       "extractionState": "manual",
       "localizations": {
@@ -5761,176 +5829,6 @@
         }
       }
     },
-    "onboarding.next": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дальше"
-          }
-        }
-      }
-    },
-    "onboarding.notifications.allow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on notifications"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включить уведомления"
-          }
-        }
-      }
-    },
-    "onboarding.notifications.later": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not now"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не сейчас"
-          }
-        }
-      }
-    },
-    "onboarding.notifications.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I’ll tell you when you earn a new trophy."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажу, когда вы получите новый трофей."
-          }
-        }
-      }
-    },
-    "onboarding.notifications.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New trophies"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Новые трофеи"
-          }
-        }
-      }
-    },
-    "onboarding.plati.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plati knows your trophies, reads guides and leads you to platinum step by step."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Плати знает ваши трофеи, читает гайды и ведёт к платине шаг за шагом."
-          }
-        }
-      }
-    },
-    "onboarding.plati.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plati's with you"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Плати рядом"
-          }
-        }
-      }
-    },
-    "onboarding.sessions.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time, goals and new trophies stay on the lock screen."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Время, цели и новые трофеи видны на экране блокировки."
-          }
-        }
-      }
-    },
-    "onboarding.sessions.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play in sessions"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Играйте сессиями"
-          }
-        }
-      }
-    },
-    "onboarding.skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропустить"
-          }
-        }
-      }
-    },
     "onboarding.stepIndicator.label": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -5945,40 +5843,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шаг %ld из %ld"
-          }
-        }
-      }
-    },
-    "onboarding.trophies.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All your games, trophies and progress to platinum in one place."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Все игры, трофеи и прогресс к платине в одном месте."
-          }
-        }
-      }
-    },
-    "onboarding.trophies.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The road to platinum"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Путь к платине"
           }
         }
       }
@@ -6785,23 +6649,6 @@
         }
       }
     },
-    "plati.error.pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This month’s free questions are used up. Tap to get Platina Pro."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бесплатные вопросы этого месяца закончились. Нажмите, чтобы открыть Platina Pro."
-          }
-        }
-      }
-    },
     "plati.error.quota": {
       "extractionState": "manual",
       "localizations": {
@@ -6934,6 +6781,127 @@
           "stringUnit": {
             "state": "translated",
             "value": "Привет! Я Плати. Помогу дойти до платины."
+          }
+        }
+      }
+    },
+    "plati.left %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At most %lld free question left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At most %lld free questions left"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатного вопроса"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатных вопросов"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатных вопросов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатного вопроса"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plati.left.none %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No free questions left. New ones come on %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатные вопросы закончились. Новые появятся %@."
+          }
+        }
+      }
+    },
+    "plati.limit.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Platina Plus"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Platina Plus"
+          }
+        }
+      }
+    },
+    "plati.limit.message %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New ones come on %1$@. With Platina Plus, up to %2$@ questions a month."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые появятся %1$@. С Platina Plus до %2$@ вопросов в месяц."
+          }
+        }
+      }
+    },
+    "plati.limit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free questions are used up"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатные вопросы закончились"
           }
         }
       }
@@ -7998,13 +7966,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have Platina Pro. Thank you!"
+            "value": "You have Platina Plus. Thank you!"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "У вас Platina Pro. Спасибо!"
+            "value": "У вас Platina Plus. Спасибо!"
+          }
+        }
+      }
+    },
+    "pro.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Platina Plus"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оформить Platina Plus"
           }
         }
       }
@@ -8060,53 +8045,36 @@
         }
       }
     },
-    "pro.feature.chat": {
+    "pro.free": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to 3,000 questions to Plati a month"
+            "value": "Trophies, sessions, friends and the year in review are free."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "До 3000 вопросов Плати в месяц"
+            "value": "Трофеи, сессии, друзья и итоги года бесплатны."
           }
         }
       }
     },
-    "pro.feature.games": {
+    "pro.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guides and walkthroughs for every game"
+            "value": "Plati leads you to platinum in every game"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Гайды и прохождения для всех игр"
-          }
-        }
-      }
-    },
-    "pro.feature.photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plati guides you step by step in every game"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Плати ведёт по шагам в каждой игре"
+            "value": "Плати проведёт к платине в каждой игре"
           }
         }
       }
@@ -8117,13 +8085,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free Plati builds guides for one game. Tap to get Platina Pro."
+            "value": "Free Plati builds guides for one game. Tap to get Platina Plus."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бесплатно Плати собирает гайд для одной игры. Нажмите, чтобы открыть Platina Pro."
+            "value": "Бесплатно Плати собирает гайд для одной игры. Нажмите, чтобы открыть Platina Plus."
           }
         }
       }
@@ -8134,47 +8102,98 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Platina Plus"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Platina Plus"
           }
         }
       }
     },
-    "pro.plan.monthly %@": {
+    "pro.plan.month": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 month: %@"
+            "value": "1 month"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Месяц: %@"
+            "value": "Месяц"
           }
         }
       }
     },
-    "pro.plan.yearly %@": {
+    "pro.plan.perMonth %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 year: %@"
+            "value": "%@ a month"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Год: %@"
+            "value": "%@ в месяц"
+          }
+        }
+      }
+    },
+    "pro.plan.perYear %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ за год"
+          }
+        }
+      }
+    },
+    "pro.plan.saving %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дешевле на %@"
+          }
+        }
+      }
+    },
+    "pro.plan.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 year"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Год"
           }
         }
       }
@@ -8185,13 +8204,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy Policy"
+            "value": "Privacy"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Конфиденциальность"
+          }
+        }
+      }
+    },
+    "pro.renews.monthly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month until you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ в месяц, пока не отмените."
+          }
+        }
+      }
+    },
+    "pro.renews.yearly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year until you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ в год, пока не отмените."
           }
         }
       }
@@ -8213,19 +8266,36 @@
         }
       }
     },
+    "pro.restore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить"
+          }
+        }
+      }
+    },
     "pro.settings.hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plati with no limits"
+            "value": "Guides and walkthroughs for every game"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плати без ограничений"
+            "value": "Гайды и прохождения для всех игр"
           }
         }
       }
@@ -8247,19 +8317,121 @@
         }
       }
     },
-    "pro.subtitle": {
+    "pro.table.all": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plati with no limits, in all your games."
+            "value": "all"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плати без ограничений во всех ваших играх."
+            "value": "все"
+          }
+        }
+      }
+    },
+    "pro.table.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатно"
+          }
+        }
+      }
+    },
+    "pro.table.games": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Games with a guide and walkthrough"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игры с гайдом и прохождением"
+          }
+        }
+      }
+    },
+    "pro.table.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас"
+          }
+        }
+      }
+    },
+    "pro.table.pro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
+          }
+        }
+      }
+    },
+    "pro.table.questions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions to Plati a month"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вопросы Плати в месяц"
+          }
+        }
+      }
+    },
+    "pro.table.upTo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до %@"
           }
         }
       }
@@ -8287,7 +8459,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terms of Use"
+            "value": "Terms"
           }
         },
         "ru": {
@@ -8298,24 +8470,41 @@
         }
       }
     },
-    "pro.title": {
+    "pro.then.monthly %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Then %@ a month unless you cancel."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Потом %@ в месяц, если не отмените."
           }
         }
       }
     },
-    "pro.trial %lld": {
+    "pro.then.yearly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then %@ a year unless you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потом %@ в год, если не отмените."
+          }
+        }
+      }
+    },
+    "pro.try.days %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -8324,13 +8513,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "First %lld day free"
+                  "value": "Try %lld day free"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "First %lld days free"
+                  "value": "Try %lld days free"
                 }
               }
             }
@@ -8339,28 +8528,81 @@
         "ru": {
           "variations": {
             "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld день бесплатно"
+                }
+              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дня бесплатно"
+                  "value": "Попробовать %lld дня бесплатно"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дней бесплатно"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Первый %lld день бесплатно"
+                  "value": "Попробовать %lld дней бесплатно"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дня бесплатно"
+                  "value": "Попробовать %lld дня бесплатно"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pro.try.months %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Try %lld month free"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Try %lld months free"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяц бесплатно"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяца бесплатно"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяцев бесплатно"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяца бесплатно"
                 }
               }
             }
@@ -8374,13 +8616,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t load prices. Tap to retry."
+            "value": "Couldn’t load prices. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось загрузить цены. Нажмите, чтобы повторить."
+            "value": "Не удалось загрузить цены. Попробуйте ещё раз."
           }
         }
       }
@@ -10256,19 +10498,87 @@
         }
       }
     },
+    "signIn.example": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пример"
+          }
+        }
+      }
+    },
+    "signIn.example.next %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дальше: %@"
+          }
+        }
+      }
+    },
+    "signIn.example.trophy.echo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Echo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эхо"
+          }
+        }
+      }
+    },
+    "signIn.example.trophy.gate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gatekeeper"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страж врат"
+          }
+        }
+      }
+    },
     "signIn.npsso": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in with an NPSSO token"
+            "value": "Another way to sign in"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Войти с токеном NPSSO"
+            "value": "Другой способ входа"
           }
         }
       }
@@ -10279,13 +10589,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You enter your password on Sony’s page. The app never sees it."
+            "value": "You enter your password on Sony’s page."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пароль вводится на странице Sony, приложение его не видит."
+            "value": "Пароль вводится на странице Sony."
           }
         }
       }
@@ -10330,13 +10640,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The road to platinum in every game."
+            "value": "Sign in, and Platina shows it for your PS5 and PS4 games."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Путь к платине в каждой игре."
+            "value": "Войдите, и Platina покажет это по вашим играм PS5 и PS4."
           }
         }
       }
@@ -10347,13 +10657,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina"
+            "value": "See what’s left to platinum"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina"
+            "value": "Узнайте, что осталось до платины"
           }
         }
       }
