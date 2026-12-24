@@ -81,6 +81,7 @@ public final class LibrarySync {
             let profile = try? await client.profile(accountId: summary.accountId)
             try store.save(summary: summary, profile: profile, syncedAt: nil)
             try store.save(titles: titles)
+            try store.countTrophiesLeft()
 
             let plan = SyncPlanner.plan(
                 titles: titles, stored: try store.detailStates(), requestBudget: requestBudget, priority: priority

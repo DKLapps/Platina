@@ -230,6 +230,7 @@ public final class LibraryStore {
         for (id, record) in stored where !seen.contains(id) {
             context.delete(record)
         }
+        game.assign(\.baseTrophiesLeft, trophies.count { $0.groupId == "default" && $0.type != .platinum && !$0.isEarned })
 
         if let groups {
             let storedGroups = Dictionary(game.groups.map { ($0.groupId, $0) }, uniquingKeysWith: { first, _ in first })
@@ -253,6 +254,21 @@ public final class LibraryStore {
         game.assign(\.detailsVersion, title.trophySetVersion)
         if saving { try commit() }
         return newlyEarned
+    }
+
+    /// Counts the base game's trophies left for the games stored before `baseTrophiesLeft` was: once
+    /// a game, by count alone, nothing loaded. Games without DLC and with the platinum need none.
+    public func countTrophiesLeft() throws {
+        for game in try games() where game.baseTrophiesLeft == nil && game.detailsLastUpdated != nil
+            && game.hasTrophyGroups && game.definedPlatinum > 0 && game.earnedPlatinum == 0 {
+            let id = game.id
+            let unearned = try context.fetchCount(FetchDescriptor<TrophyRecord>(
+                predicate: #Predicate { $0.gameId == id && $0.groupId == "default" && $0.isEarned == false }
+            ))
+            // The platinum is the base game's own and one of the unearned.
+            game.baseTrophiesLeft = max(0, unearned - game.definedPlatinum)
+        }
+        try commit()
     }
 
     /// The trophy lists of the titles just asked about; a title with none is remembered too, so
@@ -418,6 +434,7 @@ public final class LibraryStore {
         game.earnedGold = progress.earnedTrophies.gold
         game.earnedPlatinum = progress.earnedTrophies.platinum
         game.lastUpdated = progress.lastUpdatedDateTime
+        game.assign(\.baseTrophiesLeft, byId.values.count(where: \.isLeftToPlatinum))
         // The trophies match PSN again: the next sync has nothing to fetch for this game.
         game.detailsLastUpdated = progress.lastUpdatedDateTime
         try context.save()
@@ -586,6 +603,18 @@ public final class LibraryStore {
     public func earnedTrophyIds(gameId: String) throws -> Set<Int> {
         let descriptor = FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.gameId == gameId && $0.isEarned == true })
         return Set(try context.fetch(descriptor).map(\.trophyId))
+    }
+
+    /// A game's unearned trophies that count towards a target ("31 of 40").
+    public func trophyCounters(gameId: String) throws -> [TrophyCounter] {
+        let descriptor = FetchDescriptor<TrophyRecord>(
+            predicate: #Predicate { $0.gameId == gameId && $0.isEarned == false && $0.progressTarget != nil }
+        )
+        return try context.fetch(descriptor).compactMap { trophy in
+            trophy.progress.map {
+                TrophyCounter(trophyId: trophy.trophyId, text: "\(trophy.name) \(trophy.detail)", current: $0.current, target: $0.target)
+            }
+        }
     }
 
     // MARK: Notes
