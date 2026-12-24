@@ -26,6 +26,9 @@ enum ScreenshotDemo {
     }
     private static let plainGameId = "NPWR90003_00"
 
+    /// The game the library opens on its pictures.
+    static var openedGameId: String { screen == .gameLight ? "NPWR90008_00" : gameId }
+
     /// The screen a screenshot opens on (`-ScreenshotScreen game`): the app goes there itself,
     /// the same on a phone and an iPad, so the UI test only waits and takes the picture.
     enum Screen: String {
@@ -39,6 +42,8 @@ enum ScreenshotDemo {
         /// Not in the store's frames: the path of a game with no walkthrough, and a walkthrough's
         /// step on the full screen.
         case pathPlain, steps
+        /// Not in the store's frames: a game with a light cover (Skyforge Tactics), its page light too.
+        case gameLight
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
         /// it puts on by itself (`PlatiOutfit`), then its wardrobe on an open outfit and a closed one.
         case bare, crown, hat, taqiya, wardrobe, closet
@@ -49,14 +54,14 @@ enum ScreenshotDemo {
         var tab: AppTab {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps: .path
-            case .library, .game, .guide, .walkthrough, .chapter: .games
+            case .library, .game, .gameLight, .guide, .walkthrough, .chapter: .games
             case .plati, .bare, .crown, .hat, .taqiya, .wardrobe, .closet: .plati
             case .profile, .pro, .trophy, .platinum, .year: .profile
             }
         }
 
         /// The library opens Emberfall: on a phone over the list, on an iPad beside it.
-        var opensGame: Bool { [.library, .game, .guide, .walkthrough, .chapter].contains(self) }
+        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter].contains(self) }
 
         /// A phone shows the open game, not the list.
         var showsGameOnPhone: Bool { self != .library }
