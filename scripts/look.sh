@@ -24,6 +24,8 @@ xcrun simctl list devices available | grep -E "iPhone|iPad" | sort -u > "$OUT/de
 PHONE=$(pick '^iPhone \d+$'); SMALL=$(pick '^iPhone (SE.*|\d+e)$'); PAD=$(pick '^iPad Pro 13-inch'); 
 echo "phone=$PHONE small=$SMALL pad=$PAD" | tee -a "$OUT/devices.txt"
 
+# The audit's launches outside the demo must not count as people.
+plutil -replace PostHogAPIKey -string "" ios/Platina/Info.plist
 DD=ios/build/screenshots
 xcodebuild build-for-testing -project ios/Platina.xcodeproj -scheme Platina \
   -destination "platform=iOS Simulator,id=${PHONE%%|*}" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO > "$RESULTS/build.log" 2>&1

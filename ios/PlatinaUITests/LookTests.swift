@@ -28,7 +28,7 @@ final class LookTests: XCTestCase {
         var arguments = [
             "-AppleLanguages", isEnglish ? "(en)" : "(ru)",
             "-AppleLocale", isEnglish ? "en_US" : "ru_RU",
-            "-analytics.enabled", "NO",
+            "-analytics.enabled", "<false/>",
         ]
         if demo { arguments.append("-ScreenshotDemo") }
         if let screen { arguments += ["-ScreenshotScreen", screen] }
