@@ -351,7 +351,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить (%d)"
+            "value": "Удалить (%lld)"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово"
+            "value": "Собрано"
           }
         }
       }
@@ -7331,6 +7331,40 @@
         }
       }
     },
+    "plati.wardrobe.bowTie": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bow tie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бабочка"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.cape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cape"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плащ"
+          }
+        }
+      }
+    },
     "plati.wardrobe.crown": {
       "extractionState": "manual",
       "localizations": {
@@ -7399,6 +7433,57 @@
         }
       }
     },
+    "plati.wardrobe.lock.completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish a game at 100%"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пройдите игру на 100%"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.lock.completed5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish 5 games at 100%"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пройдите 5 игр на 100%"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.lock.gold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earn a gold trophy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получите золотой трофей"
+          }
+        }
+      }
+    },
     "plati.wardrobe.lock.platinum": {
       "extractionState": "manual",
       "localizations": {
@@ -7433,6 +7518,23 @@
         }
       }
     },
+    "plati.wardrobe.lock.platinums10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earn 10 platinums"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получите 10 платин"
+          }
+        }
+      }
+    },
     "plati.wardrobe.lock.streak": {
       "extractionState": "manual",
       "localizations": {
@@ -7450,6 +7552,23 @@
         }
       }
     },
+    "plati.wardrobe.lock.streak30": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A trophy 30 days in a row"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 дней подряд с трофеем"
+          }
+        }
+      }
+    },
     "plati.wardrobe.lock.trophies": {
       "extractionState": "manual",
       "localizations": {
@@ -7463,6 +7582,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Получите 100 трофеев"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.lock.trophies500": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earn 500 trophies"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получите 500 трофеев"
           }
         }
       }
@@ -7518,6 +7654,125 @@
         }
       }
     },
+    "plati.wardrobe.piggyBank": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piggy bank"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свинка-копилка"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спина"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place.beside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beside"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рядом"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place.face": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лицо"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Head"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голова"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.place.neck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neck"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шея"
+          }
+        }
+      }
+    },
     "plati.wardrobe.progress %lld %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -7535,6 +7790,40 @@
         }
       }
     },
+    "plati.wardrobe.scarf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarf"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шарф"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.scholarCap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scholar's cap"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шапочка учёного"
+          }
+        }
+      }
+    },
     "plati.wardrobe.sleepMask": {
       "extractionState": "manual",
       "localizations": {
@@ -7548,6 +7837,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Маска для сна"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.starGlasses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star glasses"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звёздные очки"
           }
         }
       }
@@ -7599,6 +7905,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Гардероб Плати"
+          }
+        }
+      }
+    },
+    "plati.wardrobe.topHat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top hat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цилиндр"
           }
         }
       }
@@ -8831,6 +9154,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оценка %1$@ из %2$lld"
+          }
+        }
+      }
+    },
+    "receipt.total": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Итого"
           }
         }
       }
@@ -10574,6 +10915,150 @@
         }
       }
     },
+    "split.amount": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By amount"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По суммам"
+          }
+        }
+      }
+    },
+    "split.done": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All shared"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё распределено"
+          }
+        }
+      }
+    },
+    "split.equal": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equally"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поровну"
+          }
+        }
+      }
+    },
+    "split.left": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось"
+          }
+        }
+      }
+    },
+    "split.less": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меньше"
+          }
+        }
+      }
+    },
+    "split.mode": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как разделить"
+          }
+        }
+      }
+    },
+    "split.more": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше"
+          }
+        }
+      }
+    },
+    "split.over": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over by"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лишнее"
+          }
+        }
+      }
+    },
     "spotlight.game.detail %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -11117,6 +11602,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "По"
+          }
+        }
+      }
+    },
+    "transfer.all": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё"
+          }
+        }
+      }
+    },
+    "transfer.swap": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap accounts"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поменять счета местами"
           }
         }
       }
@@ -11766,6 +12287,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печатает"
+          }
+        }
+      }
+    },
+    "upcoming.hasPayments": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments due"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть платежи"
+          }
+        }
+      }
+    },
+    "upcoming.paid": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплачено"
+          }
+        }
+      }
+    },
+    "upcoming.today": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        }
+      }
+    },
+    "upcoming.tomorrow": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завтра"
           }
         }
       }
