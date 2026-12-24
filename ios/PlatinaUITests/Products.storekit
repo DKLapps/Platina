@@ -1,0 +1,74 @@
+{
+  "identifier": "B3E1C7A2",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21900001",
+      "localizations": [],
+      "name": "Platina Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "34.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6900001",
+          "introductoryOffer": {
+            "internalID": "69000011",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Plati without limits",
+              "displayName": "Platina Pro, yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "dakacom.Platina.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Platina Pro, yearly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6900002",
+          "introductoryOffer": {
+            "internalID": "69000021",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Plati without limits",
+              "displayName": "Platina Pro, monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "dakacom.Platina.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Platina Pro, monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

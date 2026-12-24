@@ -40,6 +40,7 @@ struct YearStoryView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .task {
             guard review == nil else { return }
+            ProductAnalytics.shared.capture(.yearReview(.opened))
             guard let trophies = try? app.store.earnedTrophies() else { return dismiss() }
             review = YearInReviewCalculator.compute(year: year, games: games.map(\.yearReview), trophies: trophies)
         }

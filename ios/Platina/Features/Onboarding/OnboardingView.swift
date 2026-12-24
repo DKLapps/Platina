@@ -1,6 +1,7 @@
 import SwiftUI
 import DesignTokens
 import DesignComponents
+import PlatinaCore
 
 /// The first launch (docs/archive/plans/2026-11-20-stages.md, stage 4): what the app does, then notifications, then
 /// the sign-in.
@@ -62,6 +63,7 @@ struct OnboardingView: View {
                         }
                     }
                     DSButton(String(localized: "onboarding.notifications.later"), appearance: .flat, fullWidth: true) {
+                        ProductAnalytics.shared.capture(.notifications(.later))
                         onFinish()
                     }
                 }
@@ -74,6 +76,9 @@ struct OnboardingView: View {
             }
         }
         .background(AppColors.Background.page)
+        .onChange(of: page, initial: true) { _, page in
+            ProductAnalytics.shared.capture(.onboardingStep(String(describing: page)))
+        }
         // The screenshots' UI test relaunches an app that opened here instead of its demo.
         .accessibilityIdentifier("onboarding")
     }

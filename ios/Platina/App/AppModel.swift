@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 import PSNKit
+import PlatinaCore
 import PlatinaStore
 import PlatinaAssistant
 import PlatinaShared
@@ -89,6 +90,7 @@ final class AppModel {
             gameHelp: gameHelp
         )
         sync.onError = { [weak self] error in
+            if error != .sessionExpired, error != .notSignedIn { ProductAnalytics.shared.error(.sync, error) }
             self?.handle(error)
         }
         friends.onError = { [weak self] error in
@@ -104,6 +106,7 @@ final class AppModel {
         }
         sync.onSynced = { [weak self] in
             guard let self else { return }
+            ProductAnalytics.shared.captureOnce(.libraryLoaded)
             writeWidgets()
             SpotlightIndex.update(store: store)
             Task { await self.estimates.refresh() }
@@ -128,6 +131,7 @@ final class AppModel {
             updateLiveActivity(sessions.current)
             writeWidgets()
         }
+        reportAssistant()
         // The Live Activity's ✓ and Siri (docs/archive/plans/2026-11-20-stages.md, stage 8).
         StepIntentHandler.complete = { [weak self] gameId, chapterId, stepId in
             self?.assistant.walkthroughs.setStep(stepId, done: true, gameId: gameId, chapterId: chapterId)
@@ -149,6 +153,35 @@ final class AppModel {
         }
         // A session left running by an earlier launch: its activity shows it again.
         updateLiveActivity(sessions.current)
+    }
+
+    /// Plati's work for the anonymous statistics (docs/domains/analytics.md): that it was asked,
+    /// answered or built something, never about which game or what was said.
+    private func reportAssistant() {
+        let analytics = ProductAnalytics.shared
+        assistant.onTurn = { isGame, turn in
+            let place: ProductEvent.PlatiPlace = isGame ? .game : .general
+            switch turn {
+            case .asked(let hasPhoto):
+                analytics.capture(.platiMessage(place, hasPhoto: hasPhoto))
+            case .answered:
+                analytics.capture(.platiAnswer(place, result: "answered"))
+            case .failed(let code):
+                analytics.capture(.platiAnswer(place, result: code))
+                // The free limit is the plan at work, not a failure.
+                if code != "pro" { analytics.error(.plati, reason: code) }
+            }
+        }
+        func report(_ kind: ProductEvent.GuideKind, _ step: BuildReport) {
+            switch step {
+            case .requested: analytics.capture(.guideRequested(kind))
+            case .ready: analytics.capture(.guideReady(kind))
+            case .failed(let code): analytics.capture(.guideFailed(kind, reason: code))
+            }
+        }
+        assistant.guides.onBuild = { report(.guide, $0) }
+        assistant.walkthroughs.onBuild = { isChapter, step in report(isChapter ? .chapter : .walkthrough, step) }
+        assistant.walkthroughs.onStepDone = { analytics.capture(.stepDone) }
     }
 
     // MARK: Walkthrough
@@ -360,7 +393,7 @@ final class AppModel {
         phase = await client.isSignedIn ? .signedIn : .signedOut
     }
 
-    func signIn(npsso: String) async throws {
+    func signIn(npsso: String, method: ProductEvent.SignInMethod = .sony) async throws {
         do {
             try await client.signIn(npsso: npsso)
         } catch {
@@ -368,7 +401,7 @@ final class AppModel {
             throw error
         }
         didSignIn()
-        ProductAnalytics.shared.capture(.signedIn)
+        ProductAnalytics.shared.capture(.signedIn(method))
         // Notifications that were on (or paused when Sony refused the server's grant) get a new
         // grant from the same sign-in.
         let client = client

@@ -32,6 +32,10 @@ public final class WalkthroughService {
     private let now: () -> Date
     /// Called after a plan, a chapter or a mark changes: the Live Activity's step follows.
     @ObservationIgnored public var onChange: (() -> Void)?
+    /// Called as a build of a plan (`isChapter` false) or a chapter's steps starts and ends.
+    @ObservationIgnored public var onBuild: ((_ isChapter: Bool, BuildReport) -> Void)?
+    /// Called when a step is marked done.
+    @ObservationIgnored public var onStepDone: (() -> Void)?
     @ObservationIgnored private var plans: [String: Walkthrough] = [:]
     @ObservationIgnored private var chapters: [String: ChapterSteps] = [:]
     /// Games with no stored plan, and the revision that found none: a game's screen asks on every
@@ -180,12 +184,15 @@ public final class WalkthroughService {
         guard let transport, let game = guideGame(gameId) else { return nil }
         if case .building = state(for: gameId) { return nil }
         states[gameId] = .building(step: "start")
+        onBuild?(false, .requested)
         let request = GuideRequest(language: language, refresh: refresh, game: game)
         let outcome = await run(transport.walkthrough(request), key: gameId)
         if case .walkthrough(let plan)? = outcome {
             save(plan)
+            onBuild?(false, .ready)
             return plan
         }
+        reportFailure(key: gameId, isChapter: false)
         return nil
     }
 
@@ -197,6 +204,7 @@ public final class WalkthroughService {
         if case .building = state(for: gameId, chapterId: chapterId) { return nil }
         if walkthrough(for: gameId) == nil, await walkthroughBuildingIfNeeded(gameId: gameId) == nil { return nil }
         states[key] = .building(step: "start")
+        onBuild?(true, .requested)
         let request = ChapterRequest(language: language, refresh: refresh, game: game, chapterId: chapterId)
         var outcome = await run(transport.chapter(request), key: key)
         if case .error("no_walkthrough", _)? = outcome {
@@ -204,6 +212,7 @@ public final class WalkthroughService {
             states[key] = .building(step: "start")
             guard await build(gameId: gameId, refresh: true) != nil else {
                 states[key] = .failed("no_walkthrough")
+                reportFailure(key: key, isChapter: true)
                 return nil
             }
             outcome = await run(transport.chapter(request), key: key)
@@ -211,8 +220,10 @@ public final class WalkthroughService {
         if case .chapter(let steps)? = outcome {
             if refresh { clearChecks(gameId: gameId, chapterId: chapterId) }
             save(steps)
+            onBuild?(true, .ready)
             return steps
         }
+        reportFailure(key: key, isChapter: true)
         return nil
     }
 
@@ -240,6 +251,7 @@ public final class WalkthroughService {
             let key = WalkthroughMarks.stepKey(chapterId: chapterId, stepId: stepId)
             if done { marks.checkedSteps.insert(key) } else { marks.checkedSteps.remove(key) }
         }
+        if done { onStepDone?() }
     }
 
     public func setChapter(_ chapterId: String, done: Bool, gameId: String) {
@@ -279,6 +291,10 @@ public final class WalkthroughService {
     private func guideGame(_ gameId: String) -> GuideRequest.Game? {
         guard let game = try? store.game(gameId) else { return nil }
         return GuideRequest.Game(record: game)
+    }
+
+    private func reportFailure(key: String, isChapter: Bool) {
+        if case .failed(let code)? = states[key] { onBuild?(isChapter, .failed(code)) }
     }
 
     /// Runs a build's stream, keeping its state; returns how it ended.

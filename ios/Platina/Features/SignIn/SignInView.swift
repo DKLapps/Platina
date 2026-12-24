@@ -2,6 +2,7 @@ import SwiftUI
 import DesignTokens
 import DesignComponents
 import PSNKit
+import PlatinaCore
 
 /// The first screen: Plati and the two ways to sign in to PSN.
 struct SignInView: View {
@@ -38,6 +39,7 @@ struct SignInView: View {
                         fullWidth: true,
                         isLoading: isSigningIn
                     ) {
+                        ProductAnalytics.shared.capture(.signInStarted(.sony))
                         isShowingSonyLogin = true
                     }
                     DSButton(
@@ -46,6 +48,7 @@ struct SignInView: View {
                         fullWidth: true,
                         isDisabled: isSigningIn
                     ) {
+                        ProductAnalytics.shared.capture(.signInStarted(.npsso))
                         isShowingNPSSO = true
                     }
                 }
@@ -82,7 +85,7 @@ struct SignInView: View {
         }
         .sheet(isPresented: $isShowingNPSSO) {
             NPSSOSheet { token in
-                try await model.signIn(npsso: token)
+                try await model.signIn(npsso: token, method: .npsso)
             }
         }
     }
@@ -90,6 +93,7 @@ struct SignInView: View {
     private func signIn(with result: SonyLoginResult) async {
         errorMessage = nil
         guard case .npsso(let token) = result else {
+            ProductAnalytics.shared.error(.signIn, reason: "no_token")
             errorMessage = String(localized: "error.signInFailed")
             return
         }

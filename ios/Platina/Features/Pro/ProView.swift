@@ -3,10 +3,14 @@ import StoreKit
 import DesignTokens
 import DesignSupport
 import DesignComponents
+import PlatinaCore
 
 /// Platina Pro's screen: what it gives, the yearly and monthly plans, restore, the terms.
 /// Opens from Settings and from Plati's free limits (`.proSheet`).
 struct ProView: View {
+    /// What opened the screen, for the statistics.
+    let source: PaywallSource
+
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Environment(\.purchase) private var purchase
@@ -59,8 +63,14 @@ struct ProView: View {
                 }
             }
         }
+        .onAppear {
+            SubscriptionReports.shared.paywallShown(from: source)
+            count(.shown)
+        }
+        .onDisappear { count(.closed) }
         .task {
             if app.pro.products.isEmpty { await app.pro.loadProducts() }
+            if !app.pro.products.isEmpty { count(.ready) }
             for product in app.pro.products {
                 if let offer = await app.pro.trial(of: product), let text = Self.trialText(offer.period) {
                     trials[product.id] = text
@@ -84,7 +94,7 @@ struct ProView: View {
 
     @ViewBuilder
     private var plans: some View {
-        if ScreenshotDemo.isOn {
+        if ScreenshotDemo.isOn, !ProductAnalytics.isCheck {
             // The demo has no App Store: the plans as the store shows them in the USA.
             VStack(spacing: AppSpacing.md) {
                 DSButton(String(localized: "pro.plan.yearly \("$34.99")"), fullWidth: true) {}
@@ -141,16 +151,35 @@ struct ProView: View {
         }
     }
 
+    private func count(_ step: ProductEvent.PaywallStep, _ plan: ProPlan? = nil) {
+        ProductAnalytics.shared.capture(.paywall(step, source: source, plan: plan))
+    }
+
     private func buy(_ product: Product) async {
         busy = product.id
         defer { busy = nil }
+        let plan = ProPlan(productId: product.id)
+        count(.purchaseStarted, plan)
         do {
             let result = try await purchase(product)
-            if await app.pro.handle(result) {
-                ProductAnalytics.shared.capture(.proPurchased)
-                dismiss()
+            let isPro = await app.pro.handle(result)
+            switch result {
+            case .success(.verified):
+                count(.purchased, plan)
+                ProductAnalytics.shared.capture(.proPurchased(plan, isTrial: trials[product.id] != nil))
+            case .success(.unverified):
+                count(.failed, plan)
+            case .userCancelled:
+                count(.cancelled, plan)
+            case .pending:
+                count(.pending, plan)
+            @unknown default:
+                break
             }
+            if isPro { dismiss() }
         } catch {
+            count(.failed, plan)
+            ProductAnalytics.shared.error(.purchase, error)
             message = String(localized: "pro.error.purchase")
         }
     }
@@ -159,7 +188,9 @@ struct ProView: View {
         busy = "restore"
         defer { busy = nil }
         await app.pro.restore()
-        if !app.pro.isPro {
+        if app.pro.isPro {
+            count(.restored)
+        } else {
             message = String(localized: "pro.error.restore")
         }
     }
@@ -187,8 +218,8 @@ struct ProView: View {
 /// Platina Pro's screen as a sheet over the view that asks for it: Settings, the chat, a guide's
 /// or a walkthrough's banner (each one can itself be in a sheet).
 extension View {
-    func proSheet(isPresented: Binding<Bool>) -> some View {
-        sheet(isPresented: isPresented) { ProView() }
+    func proSheet(isPresented: Binding<Bool>, from source: PaywallSource) -> some View {
+        sheet(isPresented: isPresented) { ProView(source: source) }
     }
 }
 
@@ -197,6 +228,8 @@ extension View {
 struct BuildFailureBanner: View {
     let text: String
     let code: String
+    /// What was being built: where Platina Pro's screen opened from.
+    let source: PaywallSource
     let retry: () -> Void
     @State private var isShowingPro = false
 
@@ -205,7 +238,7 @@ struct BuildFailureBanner: View {
             StatusBanner(String(localized: "pro.limit.games"), status: .info, systemImage: "crown") {
                 isShowingPro = true
             }
-            .proSheet(isPresented: $isShowingPro)
+            .proSheet(isPresented: $isShowingPro, from: source)
         } else {
             StatusBanner(text, status: .warning, action: retry)
         }

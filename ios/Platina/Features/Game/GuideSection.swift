@@ -3,6 +3,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaCore
 import PlatinaAssistant
 import PlatinaStore
 
@@ -53,7 +54,7 @@ struct GuideSection: View {
                 case .building(let step):
                     building(step)
                 case .failed(let code):
-                    BuildFailureBanner(text: String(localized: "guide.failed"), code: code) {
+                    BuildFailureBanner(text: String(localized: "guide.failed"), code: code, source: .guide) {
                         Task { await build() }
                     }
                 case .idle:

@@ -4,6 +4,7 @@ import ImageIO
 import DesignTokens
 import DesignSupport
 import DesignComponents
+import PlatinaCore
 import PlatinaStore
 import PlatinaAssistant
 
@@ -45,16 +46,10 @@ struct ChatView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
-            .onChange(of: thread.messages.count) { old, new in
-                scrollToEnd(proxy)
-                if new > old, thread.messages.last?.role == .user { ProductAnalytics.shared.capture(.platiMessage) }
-            }
-            .onChange(of: thread.failure) { _, failure in
-                if failure != nil { ProductAnalytics.shared.error(.plati) }
-            }
+            .onChange(of: thread.messages.count) { scrollToEnd(proxy) }
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
-        .proSheet(isPresented: $isShowingPro)
+        .proSheet(isPresented: $isShowingPro, from: .plati)
         .safeAreaBar(edge: .bottom) {
             MessageComposer(
                 text: $draft,

@@ -97,6 +97,15 @@ final class ThreadToolkit: AssistantToolExecuting {
     }
 }
 
+/// How a message of the person's goes, for the anonymous statistics (docs/domains/analytics.md):
+/// never its text.
+public enum ChatTurn: Equatable, Sendable {
+    case asked(hasPhoto: Bool)
+    case answered
+    /// The failure's code, `pro` for the free limit.
+    case failed(String)
+}
+
 /// One conversation with Plati: the general one or a game's (docs/assistant.md §6). Kept in the
 /// person's store after every turn.
 @MainActor
@@ -156,6 +165,7 @@ public final class ChatThread {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isResponding else { return }
         messages.append(ChatMessage(role: role, text: trimmed, date: now(), photo: photo?.thumbnail))
+        if role == .user { onTurn?(.asked(hasPhoto: photo != nil)) }
         await respond(to: trimmed, role: role, image: photo?.image)
     }
 
@@ -182,8 +192,15 @@ public final class ChatThread {
     }
 
     @ObservationIgnored var conversationReset: (() -> Void)?
+    /// The person's own messages (not the app's `.event` ones) and how each ended.
+    @ObservationIgnored var onTurn: ((ChatTurn) -> Void)?
 
     private func respond(to text: String, role: ChatMessage.Role, image: AssistantImage? = nil) async {
+        await answer(text, role: role, image: image)
+        if role == .user { onTurn?(failure.map { .failed($0) } ?? .answered) }
+    }
+
+    private func answer(_ text: String, role: ChatMessage.Role, image: AssistantImage?) async {
         guard let conversation else {
             failure = "not_configured"
             markFailed(text)
@@ -277,6 +294,10 @@ public final class AssistantService {
     public let guides: GuideService
     public let walkthroughs: WalkthroughService
 
+    /// Called for the person's messages to Plati and how each ended; `isGame`: a game's own
+    /// conversation, not the general one.
+    @ObservationIgnored public var onTurn: ((_ isGame: Bool, ChatTurn) -> Void)?
+
     @ObservationIgnored private var threads: [String: ChatThread] = [:]
     private let store: LibraryStore
     private let sessions: SessionTracker
@@ -330,6 +351,9 @@ public final class AssistantService {
         )
         thread.conversationReset = { [weak self] in
             self?.threads[key] = nil
+        }
+        thread.onTurn = { [weak self] turn in
+            self?.onTurn?(gameId != nil, turn)
         }
         threads[key] = thread
         return thread
