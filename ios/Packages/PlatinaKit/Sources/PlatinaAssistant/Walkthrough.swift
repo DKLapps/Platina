@@ -442,9 +442,26 @@ public struct WalkthroughPosition: Sendable, Equatable {
 
 // MARK: - Collectibles
 
+/// PSN's own counter of an unearned trophy: "31 of 40".
+public struct TrophyCounter: Sendable, Equatable {
+    public let trophyId: Int
+    /// The trophy's name and description: what it counts.
+    public let text: String
+    public let current: Int
+    public let target: Int
+
+    public init(trophyId: Int, text: String, current: Int, target: Int) {
+        self.trophyId = trophyId
+        self.text = text
+        self.current = current
+        self.target = target
+    }
+}
+
 /// How many of one kind of collectible the person has found in the whole game, of how many the
 /// plan counts. Found means ticked, or its trophies earned: a chapter left behind doesn't make
-/// its collectibles found (the missed ones are what the cleanup is for).
+/// its collectibles found (the missed ones are what the cleanup is for). Where PSN counts the kind
+/// itself, in its trophy's counter, the larger of the two numbers shows.
 public struct CollectibleTally: Sendable, Equatable, Identifiable {
     /// The kind as the plan names it ("Реликвии").
     public let kind: String
@@ -468,10 +485,28 @@ public struct CollectibleTally: Sendable, Equatable, Identifiable {
             .joined(separator: " ")
     }
 
+    /// The one counter that is the kind's own, or nil when it is not certain. Its target is the
+    /// kind's total, and the kind's steps lead to its trophy. Where the steps name no trophy (none
+    /// built yet), it is the only counter with that target and its text names the kind: "Win 40
+    /// duels" is not forty relics.
+    static func counter(kindKey: String, total: Int, linked: Set<Int>, counters: [TrophyCounter]) -> TrophyCounter? {
+        let fitting = counters.filter { $0.target == total }
+        guard total > 0, !fitting.isEmpty else { return nil }
+        if !linked.isEmpty {
+            let own = fitting.filter { linked.contains($0.trophyId) }
+            return own.count == 1 ? own[0] : nil
+        }
+        guard fitting.count == 1 else { return nil }
+        let kindWords = kindKey.split(separator: " ").map(String.init).filter { $0.count == 4 }
+        let words = Set(Self.key(fitting[0].text).split(separator: " ").map(String.init))
+        return !kindWords.isEmpty && kindWords.allSatisfy(words.contains) ? fitting[0] : nil
+    }
+
     /// The tally of every kind the plan counts, in the plan's order. `chapters`: the steps built
-    /// so far, of any chapters.
+    /// so far, of any chapters. `counters`: PSN's counters of the game's unearned trophies.
     public static func tally(
-        plan: Walkthrough, chapters: [ChapterSteps], earned: Set<Int>, marks: WalkthroughMarks
+        plan: Walkthrough, chapters: [ChapterSteps], earned: Set<Int>, marks: WalkthroughMarks,
+        counters: [TrophyCounter] = []
     ) -> [CollectibleTally] {
         var order: [String] = []
         var names: [String: String] = [:]
@@ -487,17 +522,31 @@ public struct CollectibleTally: Sendable, Equatable, Identifiable {
             }
         }
         var found: [String: Int] = [:]
+        /// The trophies each kind's steps lead to.
+        var linked: [String: Set<Int>] = [:]
         for chapter in chapters {
             for step in chapter.steps {
                 guard let collectible = step.collectible else { continue }
+                linked[Self.key(collectible.kind), default: []].formUnion(step.trophyIds)
                 let ticked = marks.checkedSteps.contains(WalkthroughMarks.stepKey(chapterId: chapter.chapterId, stepId: step.id))
                 let earnedAll = !step.trophyIds.isEmpty && step.trophyIds.allSatisfy { earned.contains($0) }
                 if ticked || earnedAll { found[Self.key(collectible.kind), default: 0] += 1 }
             }
         }
+        var own: [String: TrophyCounter] = [:]
+        for kindKey in order {
+            own[kindKey] = Self.counter(
+                kindKey: kindKey, total: totals[kindKey] ?? 0, linked: linked[kindKey] ?? [], counters: counters
+            )
+        }
+        // One counter two kinds claim is neither's for certain.
+        let claims = Dictionary(own.values.map { ($0.trophyId, 1) }, uniquingKeysWith: +)
         return order.map { kindKey in
             let total = totals[kindKey] ?? 0
-            return CollectibleTally(kind: names[kindKey] ?? kindKey, found: min(found[kindKey] ?? 0, total), total: total)
+            let counted = own[kindKey].flatMap { claims[$0.trophyId] == 1 ? $0.current : nil } ?? 0
+            return CollectibleTally(
+                kind: names[kindKey] ?? kindKey, found: min(max(found[kindKey] ?? 0, counted), total), total: total
+            )
         }
     }
 }

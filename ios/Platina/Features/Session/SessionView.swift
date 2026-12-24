@@ -182,7 +182,7 @@ private struct SessionHeader: View {
                 if session.isPaused {
                     Badge(String(localized: "session.paused"), systemImage: "pause.fill", color: AppColors.Status.warning)
                 }
-                Text("session.progress \(session.startProgress) \(game?.progress ?? session.startProgress)")
+                Text("session.progress \(PercentText.whole(session.startProgress)) \(PercentText.whole(game?.progress ?? session.startProgress))")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -306,9 +306,9 @@ struct SessionSummaryView: View {
 
                     StatsStrip(items: [
                         .init(value: PlayTimeText.duration(session.elapsed(at: Date())), title: String(localized: "session.summary.time")),
-                        .init(value: trophies.count.formatted(), title: String(localized: "session.summary.trophies")),
+                        .init(value: trophies.count.formatted(), title: CounterLabel.trophies(trophies.count)),
                         .init(
-                            value: "\(session.startProgress)% → \(session.endProgress ?? session.startProgress)%",
+                            value: "\(PercentText.whole(session.startProgress)) → \(PercentText.whole(session.endProgress ?? session.startProgress))",
                             title: String(localized: "session.summary.progress")
                         ),
                     ])

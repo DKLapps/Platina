@@ -55,7 +55,7 @@ struct GameShareModel {
     var message: String {
         isPlatinum
             ? String(localized: "share.message.platinum \(name)")
-            : String(localized: "share.message.progress \(name) \(progress)")
+            : String(localized: "share.message.progress \(name) \(PercentText.whole(progress))")
     }
 }
 
@@ -73,7 +73,7 @@ private struct GameShareCard: View {
                         .frame(width: 120, height: 120)
                         .clipShape(.rect(cornerRadius: AppRadius.xl))
                 }
-                Text(verbatim: model.isPlatinum ? String(localized: "share.card.platinum") : "\(model.progress)%")
+                Text(verbatim: model.isPlatinum ? String(localized: "share.card.platinum") : PercentText.whole(model.progress))
                     .font(AppTypography.h1)
                     .foregroundStyle(model.isPlatinum ? TrophyType.platinum.color : AppColors.Text.primaryOnDark)
                 Text(verbatim: model.name)

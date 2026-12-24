@@ -20,12 +20,15 @@ MAX_LENGTH = 90
 
 
 def values(unit: dict):
-    """Every value of a localization: the plain one and those of its plural or device variations."""
+    """Every value of a localization: the plain one, those of its plural or device variations and
+    of its substitutions (a plural whose words leave the number out)."""
     if "stringUnit" in unit:
         yield unit["stringUnit"].get("value", "")
     for variants in unit.get("variations", {}).values():
         for variant in variants.values():
             yield from values(variant)
+    for substitution in unit.get("substitutions", {}).values():
+        yield from values(substitution)
 
 
 def main() -> int:

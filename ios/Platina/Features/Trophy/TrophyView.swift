@@ -111,7 +111,7 @@ struct TrophyView: View {
             // The one place on the screen the share of players is explained; the rarity beside it
             // is PlayStation's tier of the same share, which the tip names.
             items.append(.init(
-                value: "\(rate.formatted(.number.precision(.fractionLength(1))))%",
+                value: PercentText.share(rate),
                 title: String(localized: "trophy.fact.rate"),
                 info: TrophyMeta.rateInfoMessage,
                 infoTitle: TrophyMeta.rateInfoTitle

@@ -6,25 +6,53 @@ import PSNKit
 import PlatinaCore
 import PlatinaStore
 
-/// A game in the library: its cover, name, progress, trophy counts and time played.
+/// A game in the library: its cover, name, progress, what is left in words, the plan and the time
+/// played. The counts by metal are on the game's screen: four of them did not fit a row.
 struct GameRow: View {
     let game: GameRecord
     let status: GamePlanStatus
     /// The platinum's hours still to play, when the list is ordered by them.
     var hoursLeft: Double?
+    /// Off where the card around the row says what is left itself (the Path).
+    var showsLeft = true
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: AppSpacing.md) {
-            ThumbnailRow(title: game.name) {
-                RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
-            } details: {
-                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                    TrophyCountsLine(earned: game.earned, defined: game.defined)
-                    MetaLine(meta)
-                        .lineLimit(1)
+        if dynamicTypeSize.isAccessibilitySize {
+            // The largest type takes the row's whole width; the ring goes under it, the percent
+            // beside the ring.
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                summary
+                HStack(spacing: AppSpacing.sm) {
+                    GameProgressRing(game: game, showsPercent: false)
+                    Text(verbatim: PercentText.whole(game.progress))
+                        .font(AppTypography.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(AppColors.Text.secondary)
+                        .accessibilityHidden(true)
                 }
             }
-            GameProgressRing(game: game)
+        } else {
+            HStack(alignment: .center, spacing: AppSpacing.md) {
+                summary
+                GameProgressRing(game: game)
+            }
+        }
+    }
+
+    private var summary: some View {
+        ThumbnailRow(title: game.name) {
+            RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
+                .accessibilityHidden(true)
+        } details: {
+            // No line limit: what does not fit goes on to the next line, whole.
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                if showsLeft {
+                    MetaLine([TrophiesLeftText.row(game)])
+                }
+                MetaLine(meta)
+            }
         }
     }
 
@@ -40,7 +68,7 @@ struct GameRow: View {
             items.append(.label(status.title, systemImage: status.systemImage))
         }
         if let seconds = game.playSeconds, seconds > 0 {
-            items.append(.label(PlayTimeText.duration(seconds), systemImage: "clock"))
+            items.append(.label(PlayTimeText.counter(seconds), systemImage: "clock"))
         } else {
             items.append(.text(Formatting.relativeTime(game.lastUpdated)))
         }
@@ -56,17 +84,20 @@ struct GameRow: View {
 struct GameProgressRing: View {
     let progress: Int
     let isPlatinum: Bool
-    var size: CGFloat = AppIconSize.Tile.sm
+    let size: CGFloat
+    /// Off where the percent stands beside the ring.
+    let showsPercent: Bool
 
-    init(game: GameRecord, size: CGFloat = AppIconSize.Tile.sm) {
-        self.init(progress: game.progress, isPlatinum: game.isPlatinumEarned, size: size)
+    init(game: GameRecord, size: CGFloat = AppIconSize.Tile.sm, showsPercent: Bool = true) {
+        self.init(progress: game.progress, isPlatinum: game.isPlatinumEarned, size: size, showsPercent: showsPercent)
     }
 
     /// Someone else's progress in a game: a friend's.
-    init(progress: Int, isPlatinum: Bool, size: CGFloat = AppIconSize.Tile.sm) {
+    init(progress: Int, isPlatinum: Bool, size: CGFloat = AppIconSize.Tile.sm, showsPercent: Bool = true) {
         self.progress = progress
         self.isPlatinum = isPlatinum
         self.size = size
+        self.showsPercent = showsPercent
     }
 
     var body: some View {
@@ -75,17 +106,25 @@ struct GameProgressRing: View {
             size: size,
             lineWidth: 4,
             overrideColor: isPlatinum ? TrophyType.platinum.color : nil,
-            accessibilityLabel: String(localized: "game.progress \(progress)"),
+            accessibilityLabel: String(localized: "game.progress \(PercentText.whole(progress))"),
             // Rows of a list: each one that scrolls into sight would sweep from zero again.
             animatesOnAppear: false,
             showsTrack: true
         )
         .overlay {
-            Text(verbatim: "\(progress)%")
-                .font(AppTypography.caption2)
-                .monospacedDigit()
-                .foregroundStyle(AppColors.Text.secondary)
-                .accessibilityHidden(true)
+            if showsPercent {
+                // The ring does not grow with the text, so its number stops growing too and
+                // shrinks to stay whole.
+                Text(verbatim: PercentText.whole(progress))
+                    .font(AppTypography.caption2)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(AppColors.Text.secondary)
+                    .padding(.horizontal, AppSpacing.xs)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }

@@ -114,9 +114,9 @@ struct YearInReviewView: View {
             isShowingStory = true
         }
         StatsStrip(items: [
-            .init(value: review.earned.platinum.formatted(), title: String(localized: "profile.stat.platinums")),
-            .init(value: review.earned.total.formatted(), title: String(localized: "profile.stat.trophies")),
-            .init(value: review.gameCount.formatted(), title: String(localized: "year.stat.games")),
+            .init(value: review.earned.platinum.formatted(), title: CounterLabel.platinums(review.earned.platinum)),
+            .init(value: review.earned.total.formatted(), title: CounterLabel.trophies(review.earned.total)),
+            .init(value: review.gameCount.formatted(), title: CounterLabel.games(review.gameCount)),
             .init(
                 value: PlayTimeText.hours(review.newGameHours),
                 title: String(localized: "year.stat.newHours"),
@@ -125,7 +125,7 @@ struct YearInReviewView: View {
             ),
         ])
         StatsStrip(items: TrophyType.allCases.map { type in
-            .init(value: review.earned[type].formatted(), title: type.title)
+            .init(value: review.earned[type].formatted(), title: type.metalTitle)
         })
 
         if let month = review.bestMonth {
@@ -194,8 +194,8 @@ struct YearInReviewView: View {
         }
 
         StatsStrip(items: [
-            .init(value: review.activeDays.formatted(), title: String(localized: "year.stat.activeDays")),
-            .init(value: review.bestStreak.formatted(), title: String(localized: "year.stat.bestStreak")),
+            .init(value: review.activeDays.formatted(), title: CounterLabel.trophyDays(review.activeDays)),
+            .init(value: review.bestStreak.formatted(), title: CounterLabel.daysInARow(review.bestStreak)),
         ])
     }
 }

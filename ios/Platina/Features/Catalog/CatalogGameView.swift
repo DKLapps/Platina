@@ -187,12 +187,9 @@ struct CatalogGameView: View {
                             trophy: trophy,
                             gameId: details.lookup?.npCommunicationId ?? game.id,
                             rate: rates[trophy.id],
-                            isRevealed: revealedHidden.contains(trophy.id)
+                            isRevealed: revealedHidden.contains(trophy.id),
+                            onReveal: { revealedHidden.insert(trophy.id) }
                         )
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if trophy.isHidden { revealedHidden.insert(trophy.id) }
-                        }
                     }
                 }
             }
@@ -247,27 +244,28 @@ private struct CatalogEstimateSection: View {
             items.append(.init(value: "\(difficulty.formatted(.number.precision(.fractionLength(0...1))))/10", title: String(localized: "guide.difficulty")))
         }
         if let hours = hoursText {
-            items.append(.init(value: hours, title: String(localized: "guide.hours")))
+            items.append(.init(value: hours.text, title: CounterLabel.hours(hours.count)))
         }
         if let percent = lookup.platinumPercent {
             items.append(.init(
-                value: (percent / 100).formatted(.percent.precision(.fractionLength(0...1))),
+                value: PercentText.share(percent, digits: 0...1),
                 title: String(localized: "catalog.estimate.platinumPercent")
             ))
         }
         if let playthroughs = summary?.playthroughs {
-            items.append(.init(value: playthroughs.formatted(), title: String(localized: "guide.playthroughs")))
+            items.append(.init(value: playthroughs.formatted(), title: CounterLabel.playthroughs(playthroughs)))
         }
         return items
     }
 
-    /// "10–15", "10+", else the players' average time to the platinum.
-    private var hoursText: String? {
+    /// "10–15", "10+", else the players' average time to the platinum; and the number the word
+    /// "hours" goes with.
+    private var hoursText: (text: String, count: Int)? {
         switch (lookup.summary?.hoursMin, lookup.summary?.hoursMax) {
-        case let (min?, max?) where max > min: return "\(Int(min))–\(Int(max))"
-        case let (min?, _): return "\(Int(min))+"
-        case let (nil, max?): return "≤\(Int(max))"
-        default: return lookup.averagePlatinumHours.map { "≈\(Int($0.rounded()))" }
+        case let (min?, max?) where max > min: return ("\(Int(min))–\(Int(max))", Int(max))
+        case let (min?, _): return ("\(Int(min))+", Int(min))
+        case let (nil, max?): return ("≤\(Int(max))", Int(max))
+        default: return lookup.averagePlatinumHours.map { ("≈\(Int($0.rounded()))", Int($0.rounded())) }
         }
     }
 
@@ -323,16 +321,31 @@ private struct CatalogTrophyRow: View {
     let gameId: String
     let rate: Double?
     let isRevealed: Bool
+    let onReveal: () -> Void
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
 
     private var isSpoilerHidden: Bool { trophy.isHidden && !isRevealed && !showsHiddenTrophies }
 
     var body: some View {
+        // A button only while a tap does something: the rest is a list to read.
+        if isSpoilerHidden {
+            Button(action: onReveal) { row }
+                .buttonStyle(.plain)
+                .rowDividerInset(TrophyRow.dividerInset)
+        } else {
+            row
+                .accessibilityElement(children: .combine)
+                .rowDividerInset(TrophyRow.dividerInset)
+        }
+    }
+
+    private var row: some View {
         ThumbnailRow(title: isSpoilerHidden ? String(localized: "trophy.hidden.title") : trophy.name) {
             if isSpoilerHidden {
                 AchievementMedal(systemImage: PlatinaPalette.hiddenCup, color: trophy.type.color, isEarned: false, size: 64)
             } else {
                 RemotePhoto(key: "trophy-row-\(gameId)-\(trophy.id)", url: trophy.iconURL)
+                    .accessibilityHidden(true)
             }
         } details: {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
@@ -348,6 +361,6 @@ private struct CatalogTrophyRow: View {
             }
         }
         .padding(.vertical, AppSpacing.md)
-        .rowDividerInset(64 + AppSpacing.md)
+        .contentShape(Rectangle())
     }
 }

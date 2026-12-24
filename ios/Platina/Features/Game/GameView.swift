@@ -116,11 +116,7 @@ struct GameView: View {
                                 isSessionRunning: app.sessions.current?.gameId == gameId,
                                 onPlan: { newStatus in _ = try? app.store.setPlan(newStatus, for: gameId) },
                                 onSession: {
-                                    if app.sessions.current?.gameId == gameId {
-                                        app.isShowingSession = true
-                                    } else {
-                                        Task { await app.startSession(gameId: gameId) }
-                                    }
+                                    Task { await app.openSession(gameId: gameId) }
                                 }
                             )
                             .gameArt(game)
@@ -509,7 +505,7 @@ private struct GameHeader: View {
     /// "64% completed".
     private var completion: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
-            Text(verbatim: (Double(game.progress) / 100).formatted(.percent.precision(.fractionLength(0))))
+            Text(verbatim: PercentText.whole(game.progress))
                 .font(AppTypography.h4)
                 .monospacedDigit()
                 .foregroundStyle(AppColors.Text.primary)
@@ -537,7 +533,7 @@ private struct GameHeader: View {
             items.append(.init(value: LastPlayedText.counter(lastPlayed), title: String(localized: "game.stat.lastPlayed")))
         }
         if let count = game.playCount, count > 0 {
-            items.append(.init(value: count.formatted(), title: String(localized: "game.stat.launches")))
+            items.append(.init(value: count.formatted(), title: CounterLabel.launches(count)))
         }
         return items
     }
@@ -594,13 +590,18 @@ private struct TrophySectionView: View {
                 SectionHeader(title)
             }
             CardList(section.trophies, layout: .section) { (trophy: TrophyRecord) in
-                TrophyRow(
-                    trophy: trophy,
-                    isRevealed: showsHiddenTrophies || revealedHidden.contains(trophy.trophyId),
-                    hasGameHelp: helpedTrophies.contains(trophy.trophyId)
-                )
-                    .contentShape(Rectangle())
-                    .onTapGesture { tap(trophy) }
+                Button {
+                    tap(trophy)
+                } label: {
+                    TrophyRow(
+                        trophy: trophy,
+                        isRevealed: showsHiddenTrophies || revealedHidden.contains(trophy.trophyId),
+                        hasGameHelp: helpedTrophies.contains(trophy.trophyId)
+                    )
+                }
+                .buttonStyle(.plain)
+                // A button keeps the row's own inset to its label.
+                .rowDividerInset(TrophyRow.dividerInset)
             }
         }
     }
@@ -622,6 +623,9 @@ struct TrophyRow: View {
     /// PlayStation's Game Help covers this trophy (shown once it is not a spoiler).
     var hasGameHelp = false
 
+    /// Where the divider under a row starts: after the picture.
+    static let dividerInset: CGFloat = ThumbnailMetrics.rowImageSize + AppSpacing.md
+
     private var isSpoilerHidden: Bool { trophy.isHidden && !trophy.isEarned && !isRevealed }
 
     var body: some View {
@@ -632,6 +636,8 @@ struct TrophyRow: View {
                 RemotePhoto(key: "trophy-row-\(trophy.key)", url: trophy.iconURL)
                     .saturation(trophy.isEarned ? 1 : 0)
                     .opacity(trophy.isEarned ? 1 : 0.7)
+                    // The name is beside it.
+                    .accessibilityHidden(true)
             }
         } details: {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
@@ -644,18 +650,30 @@ struct TrophyRow: View {
                         .lineLimit(3)
                 }
                 if let progress = trophy.progress, !trophy.isEarned {
-                    HStack(spacing: AppSpacing.sm) {
-                        // Still in a list: dozens of bars sweeping in at once as a game opens.
-                        LinearProgressBar(value: progress.fraction, color: trophy.type.color, height: 6, animatesOnAppear: false)
-                        Text(verbatim: "\(progress.current)/\(progress.target)")
-                            .monospacedDigit()
-                    }
+                    TrophyCounterBar(progress: progress, color: trophy.type.color)
                 }
                 MetaLine(TrophyMeta.items(for: trophy) + (hasGameHelp && !isSpoilerHidden ? [TrophyMeta.gameHelp] : []))
             }
         }
         .padding(.vertical, AppSpacing.md)
-        .rowDividerInset(64 + AppSpacing.md)
+        .contentShape(Rectangle())
+        .rowDividerInset(Self.dividerInset)
+    }
+}
+
+/// A trophy's counter in a row: its bar and "31/40".
+struct TrophyCounterBar: View {
+    let progress: TrophyProgress
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: AppSpacing.sm) {
+            // Still in a list: dozens of bars sweeping in at once as a game opens.
+            LinearProgressBar(value: progress.fraction, color: color, height: 6, animatesOnAppear: false)
+            Text(verbatim: "\(progress.current)/\(progress.target)")
+                .monospacedDigit()
+                .fixedSize()
+        }
     }
 }
 
@@ -690,7 +708,7 @@ enum TrophyMeta {
     }
 
     static func rateText(_ rate: Double) -> String {
-        String(localized: "trophy.rate \(rate.formatted(.number.precision(.fractionLength(1))))")
+        String(localized: "trophy.rate \(PercentText.share(rate))")
     }
 
     /// The `InfoTip` on the share of players, where a screen explains it once (the trophy's
