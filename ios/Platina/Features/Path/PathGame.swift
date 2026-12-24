@@ -200,7 +200,7 @@ struct PathGame: View {
         case .building(let step):
             WalkthroughBuildingCard(step: step)
         case .failed(let code):
-            BuildFailureBanner(text: WalkthroughText.failure(code, steps: false), code: code) {
+            BuildFailureBanner(text: WalkthroughText.failure(code, steps: false), code: code, source: .walkthrough) {
                 Task { await walkthroughs.build(gameId: game.id) }
             }
         case .idle:

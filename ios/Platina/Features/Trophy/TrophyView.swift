@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaCore
 import PlatinaStore
 
 /// One trophy (docs/domains/screens.md §3.4): its cup once earned (the icon until
@@ -97,6 +98,7 @@ struct TrophyView: View {
         }
         .background(AppColors.Background.page)
         .navigationBarTitleDisplayMode(.inline)
+        .task { ProductAnalytics.shared.capture(.trophyOpened) }
     }
 
     private func saveNote(for trophy: TrophyRecord) {

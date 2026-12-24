@@ -40,6 +40,10 @@ struct PlatinaApp: App {
         DesignKitPhotoLoader.loader = { key, url in await PhotoCache.shared.image(key: key, url: url) }
         DesignKitPhotoLoader.cached = { key in PhotoCache.shared.cached(key) }
 
+        // Before anything is counted; silent in our own runs, the demo below among them.
+        ProductAnalytics.shared.configure()
+        SubscriptionReports.shared.configure()
+
         // The App Store's screenshots: a made-up library in memory, nothing real touched.
         if ScreenshotDemo.isOn {
             ScreenshotDemo.installArt()
@@ -51,9 +55,6 @@ struct PlatinaApp: App {
             }
             return
         }
-
-        // Product analytics before anything is counted (ProductAnalytics; off in the demo above).
-        ProductAnalytics.shared.configure()
 
         #if DEBUG
         // Once, from Xcode: the whole iCloud schema into CloudKit's Development (CloudKitSchema).

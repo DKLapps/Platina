@@ -1,6 +1,7 @@
 import SwiftUI
 import DesignTokens
 import DesignComponents
+import PlatinaCore
 
 /// The first launch's only question: may the app tell about new trophies. Asked once, when the
 /// first library has come and the person sees what the notifications would be about; while a
@@ -25,7 +26,7 @@ private struct NotificationQuestion: ViewModifier {
                     secondaryTitle: String(localized: "notifications.ask.later"),
                     detent: dynamicTypeSize.isAccessibilitySize ? .large : .medium,
                     onPrimary: { _ = await BackgroundRefresh.requestPermission() },
-                    onSecondary: {}
+                    onSecondary: { ProductAnalytics.shared.capture(.notifications(.later)) }
                 )
                 // On the screen: a swipe down is an answer too.
                 .onAppear { finish() }

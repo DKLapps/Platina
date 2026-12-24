@@ -3,6 +3,7 @@ import UIKit
 import UserNotifications
 import os
 import PSNKit
+import PlatinaCore
 import PlatinaAssistant
 
 /// Trophy notifications from Plati's server (docs/assistant.md §9): a push for every trophy, the
@@ -95,8 +96,10 @@ final class TrophyAlerts {
         do {
             let code = try await psn.serverAuthorizationCode(npsso: npsso)
             try await client.subscribe(code: code, pushToken: token, environment: Self.environment, language: AppLanguage.code)
+            if state != .on { ProductAnalytics.shared.capture(.trophyAlerts(.on)) }
             setState(.on)
         } catch {
+            ProductAnalytics.shared.capture(.trophyAlerts(.failed))
             Self.log.error("Alerts: \(String(describing: error), privacy: .public)")
             errorMessage = Self.message(for: error)
         }
@@ -105,6 +108,7 @@ final class TrophyAlerts {
     /// Turns them off: the server forgets its grant and everything else.
     func turnOff() async {
         guard state != .off else { return }
+        ProductAnalytics.shared.capture(.trophyAlerts(.off))
         setState(.off)
         errorMessage = nil
         do {
@@ -208,6 +212,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let gameId = response.notification.request.content.userInfo["gameId"] as? String
         await MainActor.run {
+            ProductAnalytics.shared.capture(.notificationOpened)
             TrophyAlerts.shared.open(gameId: gameId)
         }
     }

@@ -19,6 +19,7 @@ struct YearShareSheet: View {
             message: { $0.message },
             card: { model, format in YearShareCard(model: model, format: format) }
         )
+        .task { ProductAnalytics.shared.capture(.yearReview(.share)) }
     }
 }
 

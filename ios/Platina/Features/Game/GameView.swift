@@ -229,6 +229,10 @@ struct GameView: View {
         .navigationDestination(item: $openedTrophy) { key in
             TrophyView(trophyKey: key)
         }
+        .onChange(of: section) { _, section in
+            if section == .guide { ProductAnalytics.shared.capture(.guideOpened(.guide)) }
+            if section == .walkthrough { ProductAnalytics.shared.capture(.guideOpened(.walkthrough)) }
+        }
         // A trophy tapped in the iPhone's search opens over its game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             guard let request, request.isFresh, request.gameId == gameId,
@@ -248,6 +252,7 @@ struct GameView: View {
             await app.assistant.walkthroughs.fetchCached(gameId: gameId)
         }
         .task(id: gameId) {
+            if let game = games.first { ProductAnalytics.shared.capture(.gameOpened(isPS4: game.isPS4)) }
             helpedTrophies = await app.gameHelp.helpedTrophyIds(gameId: gameId)
         }
     }
