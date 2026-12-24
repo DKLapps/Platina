@@ -49,7 +49,9 @@ struct PlatiWardrobeView: View {
                 .accessibilityHidden(true)
 
                 if earned == nil {
+                    // Its cards run past the screen's edges, the screen does not grow with them.
                     PickerCarouselSkeleton()
+                        .frame(minWidth: 0, maxWidth: .infinity)
                 } else {
                     PickerCarousel(
                         items: options,
