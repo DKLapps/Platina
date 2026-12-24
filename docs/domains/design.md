@@ -19,6 +19,7 @@
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCup`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
 | Все трофеи в профиле | `HeroValueChart` |
+| Platina Pro | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `OnboardingPager`, `NotificationPermissionPrompt` |
 
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR
@@ -29,6 +30,8 @@
 - Строка счётчиков трофеев по типам (`🏆 1 · 12 · 30 · 48`) — возможно `StatsStrip` со стилем.
 - Цвета бронзы, серебра, золота и платины как токены (или палитра в приложении через
   `AppColors.readable` / `pale`).
+- Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Pro» (`ProComparison`) и низ экрана с
+  главной кнопкой (`PinnedBar`): собраны в приложении из токенов DesignKit; пригодятся и Tenra.
 
 Акцент приложения: `DesignKitTheme.accent` = «Плазма» (решение владельца 2026-11-25, вместо
 платинового голубого `#3573BA`): `#D6006F` в светлой теме, `#FF4FA0` в тёмной (5,1:1 на белом,

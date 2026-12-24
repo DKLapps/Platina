@@ -7024,6 +7024,23 @@
         }
       }
     },
+    "pro.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Pro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оформить Pro"
+          }
+        }
+      }
+    },
     "pro.close": {
       "extractionState": "manual",
       "localizations": {
@@ -7075,53 +7092,36 @@
         }
       }
     },
-    "pro.feature.chat": {
+    "pro.free": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to 3,000 questions to Plati a month"
+            "value": "Trophies, sessions, friends and the year in review are free."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "До 3000 вопросов Плати в месяц"
+            "value": "Трофеи, сессии, друзья и итоги года бесплатны."
           }
         }
       }
     },
-    "pro.feature.games": {
+    "pro.headline": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guides and walkthroughs for every game"
+            "value": "Plati leads you to platinum in every game"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Гайды и прохождения для всех игр"
-          }
-        }
-      }
-    },
-    "pro.feature.photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plati guides you step by step in every game"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Плати ведёт по шагам в каждой игре"
+            "value": "Плати проведёт к платине в каждой игре"
           }
         }
       }
@@ -7160,36 +7160,87 @@
         }
       }
     },
-    "pro.plan.monthly %@": {
+    "pro.plan.month": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 month: %@"
+            "value": "1 month"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Месяц: %@"
+            "value": "Месяц"
           }
         }
       }
     },
-    "pro.plan.yearly %@": {
+    "pro.plan.perMonth %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 year: %@"
+            "value": "%@ a month"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Год: %@"
+            "value": "%@ в месяц"
+          }
+        }
+      }
+    },
+    "pro.plan.perYear %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ за год"
+          }
+        }
+      }
+    },
+    "pro.plan.saving %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дешевле на %@"
+          }
+        }
+      }
+    },
+    "pro.plan.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 year"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Год"
           }
         }
       }
@@ -7200,13 +7251,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy Policy"
+            "value": "Privacy"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Конфиденциальность"
+          }
+        }
+      }
+    },
+    "pro.renews.monthly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a month until you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ в месяц, пока не отмените."
+          }
+        }
+      }
+    },
+    "pro.renews.yearly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a year until you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ в год, пока не отмените."
           }
         }
       }
@@ -7228,19 +7313,36 @@
         }
       }
     },
+    "pro.restore.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить"
+          }
+        }
+      }
+    },
     "pro.settings.hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plati with no limits"
+            "value": "Guides and walkthroughs for every game"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плати без ограничений"
+            "value": "Гайды и прохождения для всех игр"
           }
         }
       }
@@ -7262,19 +7364,104 @@
         }
       }
     },
-    "pro.subtitle": {
+    "pro.table.all": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plati with no limits, in all your games."
+            "value": "all"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плати без ограничений во всех ваших играх."
+            "value": "все"
+          }
+        }
+      }
+    },
+    "pro.table.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатно"
+          }
+        }
+      }
+    },
+    "pro.table.games": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Games with a guide and walkthrough"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игры с гайдом и прохождением"
+          }
+        }
+      }
+    },
+    "pro.table.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас"
+          }
+        }
+      }
+    },
+    "pro.table.pro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        }
+      }
+    },
+    "pro.table.questions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions to Plati a month"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вопросы Плати в месяц"
           }
         }
       }
@@ -7302,7 +7489,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terms of Use"
+            "value": "Terms"
           }
         },
         "ru": {
@@ -7313,24 +7500,41 @@
         }
       }
     },
-    "pro.title": {
+    "pro.then.monthly %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Then %@ a month unless you cancel."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina Pro"
+            "value": "Потом %@ в месяц, если не отмените."
           }
         }
       }
     },
-    "pro.trial %lld": {
+    "pro.then.yearly %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then %@ a year unless you cancel."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потом %@ в год, если не отмените."
+          }
+        }
+      }
+    },
+    "pro.try.days %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -7339,13 +7543,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "First %lld day free"
+                  "value": "Try %lld day free"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "First %lld days free"
+                  "value": "Try %lld days free"
                 }
               }
             }
@@ -7354,28 +7558,81 @@
         "ru": {
           "variations": {
             "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld день бесплатно"
+                }
+              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дня бесплатно"
+                  "value": "Попробовать %lld дня бесплатно"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дней бесплатно"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Первый %lld день бесплатно"
+                  "value": "Попробовать %lld дней бесплатно"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Первые %lld дня бесплатно"
+                  "value": "Попробовать %lld дня бесплатно"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pro.try.months %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Try %lld month free"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Try %lld months free"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяц бесплатно"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяца бесплатно"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяцев бесплатно"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Попробовать %lld месяца бесплатно"
                 }
               }
             }
@@ -7389,13 +7646,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t load prices. Tap to retry."
+            "value": "Couldn’t load prices. Try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось загрузить цены. Нажмите, чтобы повторить."
+            "value": "Не удалось загрузить цены. Попробуйте ещё раз."
           }
         }
       }
