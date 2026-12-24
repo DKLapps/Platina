@@ -381,6 +381,8 @@ final class AppModel {
         await alerts.turnOff()
         try? await client.signOut()
         try? store.eraseCache()
+        // An outfit this account's trophies opened.
+        UserDefaults.standard.removeObject(forKey: PlatiCreature.choiceKey)
         SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()

@@ -8,15 +8,15 @@ import PlatinaCore
 import PlatinaStore
 
 /// Plati's wardrobe, from the hanger in the Plati tab: Plati tries on the outfit in the middle of
-/// the cards under it. An open one is worn at once, a closed one is only tried on and says what
-/// opens it (`PlatiOutfit.requirement`).
+/// the cards under it. An open one is worn once the cards settle on it; a closed one is only tried
+/// on and says what opens it (`PlatiOutfit.requirement`): what Plati wore before stays.
 struct PlatiWardrobeView: View {
     @Environment(AppModel.self) private var app
     @Query private var games: [GameRecord]
     @AppStorage(PlatiCreature.choiceKey) private var choice = ""
     /// The card in the middle, by `Option.id`; it starts on what Plati wears.
     @State private var focused: String?
-    /// Nil until counted: then a closed outfit is not offered as open, nor an open one as closed.
+    /// Nil until counted: the cards wait for it, as a skeleton.
     @State private var earned: PlatiOutfit.Earned?
 
     /// An outfit, or none, as a card.
@@ -47,14 +47,18 @@ struct PlatiWardrobeView: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
 
-                PickerCarousel(
-                    items: options,
-                    focused: $focused,
-                    chosen: PlatiOutfit(rawValue: choice)?.rawValue ?? Option.none,
-                    title: { Self.name($0.outfit) },
-                    condition: { condition($0.outfit) }
-                ) { option in
-                    ParticleCreature(mood: option.outfit == .sleepMask ? .asleep : .idle, accessory: option.outfit?.accessory)
+                if earned == nil {
+                    PickerCarouselSkeleton()
+                } else {
+                    PickerCarousel(
+                        items: options,
+                        focused: $focused,
+                        chosen: PlatiOutfit(rawValue: choice)?.rawValue ?? Option.none,
+                        title: { Self.name($0.outfit) },
+                        condition: { condition($0.outfit) }
+                    ) { option in
+                        ParticleCreature(mood: option.outfit == .sleepMask ? .asleep : .idle, accessory: option.outfit?.accessory)
+                    }
                 }
 
                 Text("plati.wardrobe.footer")
@@ -69,16 +73,21 @@ struct PlatiWardrobeView: View {
         .background(AppColors.Background.baseAlt)
         .navigationTitle(Text("plati.wardrobe.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: earnedTotal) { count() }
-        .onChange(of: focused) { _, _ in
-            HapticManager.selection()
+        .task(id: earnedKey) { count() }
+        .onChange(of: focused) { _, _ in HapticManager.selection() }
+        // Not on every card that passes the middle: a swipe over to a closed one would leave
+        // Plati in the last open one on the way.
+        .task(id: focused) {
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
             wear(tryingOn)
         }
     }
 
     /// Only an open outfit is worn; a closed one stays a try-on.
     private func wear(_ outfit: PlatiOutfit?) {
-        guard isOpen(outfit) else { return }
+        // The demo's pictures keep Plati as each of them asks.
+        guard !ScreenshotDemo.isOn, focused != nil, isOpen(outfit) else { return }
         choice = outfit?.rawValue ?? ""
     }
 
@@ -91,10 +100,20 @@ struct PlatiWardrobeView: View {
 
     // MARK: What is open
 
-    private var earnedTotal: Int { games.reduce(0) { $0 + $1.earned.total } }
+    /// A sync brings a game's numbers first and its trophies after: either one counts again.
+    private var earnedKey: Int {
+        var hasher = Hasher()
+        for game in games {
+            hasher.combine(game.id)
+            hasher.combine(game.earned.total)
+            hasher.combine(game.detailsLastUpdated)
+        }
+        return hasher.finalize()
+    }
 
     private func count() {
-        guard let trophies = try? app.store.earnedTrophies() else { return }
+        // Without the trophies the games' own numbers still open the hat, the crown and the taqiya.
+        let trophies = (try? app.store.earnedTrophies()) ?? []
         let stats = StatsCalculator.compute(games: games.map { $0.summary(status: .none) }, trophies: trophies)
         earned = PlatiOutfit.Earned(
             trophies: stats.earned.total,
@@ -103,8 +122,6 @@ struct PlatiWardrobeView: View {
             bestStreak: stats.bestStreak,
             hasUltraRare: (try? app.store.hasUltraRareTrophy()) ?? false
         )
-        // Scrolled to before the count was in.
-        wear(tryingOn)
     }
 
     // MARK: Texts
