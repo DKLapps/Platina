@@ -2,10 +2,11 @@
 status: done
 type: feature
 priority: 1
-size: s
+size: m
 created: 2026-12-24
 updated: 2026-12-24
 branch: claude/project-thread-61linf
+pr: 70
 ---
 # Плати надевает вещи
 
@@ -15,7 +16,9 @@ branch: claude/project-thread-61linf
 Готово, когда:
 - приложение собрано на DesignKit 9.21.0, где вещи объёмные и сидят на слайме;
 - корона сутки после платины, колпак на Новый год, тюбетейка на Наурыз, на всех экранах с Плати;
+- в гардеробе на вкладке Плати восемь вещей: часть открыта сразу, остальные за трофеи и платины
+  (выбор владельца 2026-12-24: «Добавить гардероб»);
 - правила покрыты тестами, вещи просмотрены на снимках в светлой и тёмной теме.
 
 Заметки: `PlatiOutfit` (PlatinaCore), `PlatiCreature`; снимки: Actions → Screenshots, экраны
-`bare,crown,hat,taqiya`.
+`bare,crown,hat,taqiya,wardrobe,closet`.

@@ -14,6 +14,7 @@
 | Журнал, лента | `ActivityTimeline`, `CalendarHeatmap`, `StreakCard` |
 | Статистика | `BarChart`, `LineChart`, `ChartSwitcher`, `MetricCard`, `InsightsStatCard` |
 | Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
+| Гардероб Плати | `PickerCarousel`, `ParticleCreature(accessory:)` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCup`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |

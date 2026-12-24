@@ -209,6 +209,8 @@ struct StoreTests {
         #expect(profile.onlineId == "trophy_hunter")
 
         #expect(try store.earnedTrophies().count == 2)
+        // Neither earned one is ultra rare (Fixtures/earnedTrophies.json).
+        #expect(try !store.hasUltraRareTrophy())
     }
 
     @Test("A PS4 game gets its time, cover and art from the game list")

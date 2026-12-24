@@ -319,6 +319,7 @@ private struct InlineRetry: View {
 struct PlatiView: View {
     @Environment(AppModel.self) private var app
     @State private var isConfirmingClear = false
+    @State private var isShowingWardrobe = false
 
     var body: some View {
         let thread = app.assistant.thread(gameId: nil)
@@ -334,6 +335,13 @@ struct PlatiView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        isShowingWardrobe = true
+                    } label: {
+                        Label(String(localized: "plati.wardrobe.title"), symbol: "hanger")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         isConfirmingClear = true
                     } label: {
                         Label(String(localized: "plati.new"), symbol: "square.and.pencil")
@@ -343,6 +351,12 @@ struct PlatiView: View {
             }
             .confirmationDialog(Text("plati.new.confirm"), isPresented: $isConfirmingClear, titleVisibility: .visible) {
                 Button(String(localized: "plati.new"), role: .destructive) { thread.clear() }
+            }
+            .navigationDestination(isPresented: $isShowingWardrobe) {
+                PlatiWardrobeView()
+            }
+            .task {
+                if ScreenshotDemo.screen?.triesOn != nil { isShowingWardrobe = true }
             }
         }
     }

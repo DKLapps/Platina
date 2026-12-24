@@ -29,8 +29,8 @@ enum ScreenshotDemo {
         /// at on a simulator.
         case trophy, platinum, year
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
-        /// (`PlatiOutfit`).
-        case bare, crown, hat, taqiya
+        /// it puts on by itself (`PlatiOutfit`), then its wardrobe on an open outfit and a closed one.
+        case bare, crown, hat, taqiya, wardrobe, closet
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -39,7 +39,7 @@ enum ScreenshotDemo {
             switch self {
             case .path, .session, .pathGame: .path
             case .library, .game, .guide, .walkthrough, .chapter: .games
-            case .plati, .bare, .crown, .hat, .taqiya: .plati
+            case .plati, .bare, .crown, .hat, .taqiya, .wardrobe, .closet: .plati
             case .profile, .pro, .trophy, .platinum, .year: .profile
             }
         }
@@ -60,8 +60,17 @@ enum ScreenshotDemo {
             }
         }
 
+        /// The outfit in the middle of the wardrobe on its pictures.
+        var triesOn: PlatiOutfit? {
+            switch self {
+            case .wardrobe: .headphones
+            case .closet: .taqiya
+            default: nil
+            }
+        }
+
         /// Plati's own pictures: its chat stays empty.
-        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya].contains(self) }
+        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya, .wardrobe, .closet].contains(self) }
 
         var section: GameSection {
             switch self {

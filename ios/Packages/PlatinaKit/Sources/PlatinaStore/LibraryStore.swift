@@ -669,7 +669,6 @@ public final class LibraryStore {
 
     // MARK: Statistics
 
-    /// Every earned trophy of the stored games.
     /// The trophy earned last, read alone: the widgets show only that one.
     public func latestEarnedTrophy() throws -> TrophyRecord? {
         var descriptor = FetchDescriptor<TrophyRecord>(
@@ -680,6 +679,15 @@ public final class LibraryStore {
         return try context.fetch(descriptor).first
     }
 
+    /// Whether the person has a trophy PSN calls ultra rare.
+    public func hasUltraRareTrophy() throws -> Bool {
+        let ultraRare = TrophyRarity.ultraRare.rawValue
+        var descriptor = FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.isEarned == true && $0.rarityRaw == ultraRare })
+        descriptor.fetchLimit = 1
+        return try !context.fetch(descriptor).isEmpty
+    }
+
+    /// Every earned trophy of the stored games.
     public func earnedTrophies() throws -> [EarnedTrophy] {
         let descriptor = FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.isEarned == true })
         let names = Dictionary(try games().map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })

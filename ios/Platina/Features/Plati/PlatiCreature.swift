@@ -5,12 +5,16 @@ import PlatinaCore
 import PlatinaStore
 
 /// Plati, dressed for the day (`PlatiOutfit`): every screen draws it through this view, so the
-/// crown of a new platinum and the holidays' hats show everywhere at once.
+/// crown of a new platinum, the holidays' hats and the wardrobe's choice show everywhere at once.
 struct PlatiCreature: View {
     let mood: ParticleCreature.Mood
     var style: ParticleCreature.Style = .hero
     var isInteractive = false
 
+    /// The wardrobe's choice, a `PlatiOutfit`'s raw value; "" for nothing.
+    static let choiceKey = "plati.outfit"
+
+    @AppStorage(PlatiCreature.choiceKey) private var choice = ""
     @Query(PlatiQueries.latestPlatinum) private var platinums: [TrophyRecord]
 
     var body: some View {
@@ -18,15 +22,24 @@ struct PlatiCreature: View {
     }
 
     private var outfit: PlatiOutfit? {
-        ScreenshotDemo.screen?.outfit ?? PlatiOutfit.at(.now, lastPlatinum: platinums.first?.earnedAt)
+        ScreenshotDemo.screen?.outfit ?? PlatiOutfit.at(
+            .now,
+            lastPlatinum: platinums.first?.earnedAt,
+            choice: PlatiOutfit(rawValue: choice)
+        )
     }
 }
 
-private extension PlatiOutfit {
+extension PlatiOutfit {
     var accessory: CreatureAccessory {
         switch self {
-        case .crown: .crown
+        case .glasses: .glasses
+        case .headphones: .headphones
+        case .beanie: .beanie
+        case .sunglasses: .sunglasses
         case .partyHat: .partyHat
+        case .sleepMask: .sleepMask
+        case .crown: .crown
         case .taqiya: .taqiya
         }
     }
