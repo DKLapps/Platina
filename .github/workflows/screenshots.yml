@@ -38,7 +38,7 @@ permissions:
   contents: write # only the commit step writes, and only off main
 
 concurrency:
-  group: screenshots
+  group: screenshots-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
