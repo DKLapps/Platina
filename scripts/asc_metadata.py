@@ -541,13 +541,15 @@ def main():
                         "availableTerritories": {"data": [{"type": "territories", "id": t} for t in chosen]}}}},
                     f"countries: {len(chosen)}")
 
-            # Prices: the base price in the USA and Apple's equal prices everywhere else.
+            # Prices: the base price in the USA and Apple's equal prices everywhere else, the countries
+            # the app is not sold in too: without all of them the subscription stays MISSING_METADATA.
+            # Where it is on sale is the availability above, a price adds no country.
             priced = set()
             for price in pages(f"/v1/subscriptions/{sub['id']}/prices", include="territory"):
                 territory = (price["relationships"].get("territory", {}).get("data") or {}).get("id")
                 if territory:
                     priced.add(territory)
-            todo = [t for t in chosen if t not in priced]
+            todo = [t for t in territories if t not in priced]
             print(f"    prices: {len(priced)} countries set, {len(todo)} to set")
             if todo:
                 base = conf["baseTerritory"]
@@ -563,7 +565,7 @@ def main():
                 missing = [t for t in todo if t not in points]
                 if missing:
                     print(f"    no equal price in: {', '.join(missing)}")
-                print(f"    {'→' if asc.apply else '(would)'} price {product['price']} {base} and equal prices in {len(todo) - len(missing)} countries")
+                print(f"    {'→' if asc.apply else '(would)'} price {product['price']} {base} and equal prices in {len(todo) - len(missing)} countries: {', '.join(todo[:5])}{'…' if len(todo) > 5 else ''}")
                 if asc.apply:
                     for territory in todo:
                         if territory in points:
