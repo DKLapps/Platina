@@ -6,7 +6,7 @@
 | Кнопки, формы, настройки | `DSButton`, `FormSection` + `UniversalRow` |
 | Библиотека игр | `CardList`, `ThumbnailCard`, `RemotePhoto`, `ChipPicker`, `UniversalFilterButton`, `.dsSearchSuggestions` |
 | Прогресс | `ProgressRing`, `LinearProgressBar`, `ProgressRingTileGrid`, `ProportionBar` (доли типов трофеев) |
-| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`, `TrophyCup` на экране трофея и `TrophyShelf(style: .cup)` в профиле (символ и металл — `TrophyCupStyle`, `TrophyType.tier`); тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
+| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`; крупный кубок — `TrophyCupPicture`, полка платин — `PlatinumShelf` (`Support/TrophyCupPicture.swift`): картинки PlayStation, не `TrophyCup` DesignKit; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
 | Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `ScoreCard` (сложность), `InfoTip` (откуда цифра) |
 | Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
@@ -16,10 +16,10 @@
 | Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
 | Гардероб Плати | `PickerCarousel`, `ParticleCreature(accessory:)` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
-| Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCup`, `ShareCardSheet`, `AuroraBackground` |
+| Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
 | Все трофеи в профиле | `HeroValueChart` |
-| Platina Pro | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
+| Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
 
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR
@@ -30,7 +30,7 @@
 - Строка счётчиков трофеев по типам (`🏆 1 · 12 · 30 · 48`) — возможно `StatsStrip` со стилем.
 - Цвета бронзы, серебра, золота и платины как токены (или палитра в приложении через
   `AppColors.readable` / `pale`).
-- Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Pro» (`ProComparison`) и низ экрана с
+- Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Plus» (`ProComparison`) и низ экрана с
   главной кнопкой (`PinnedBar`): собраны в приложении из токенов DesignKit; пригодятся и Tenra.
 
 Проценты — только через `PercentText` (`ios/Shared`, приложение и виджеты): «55 %» по-русски, «55%»
@@ -90,7 +90,10 @@ Apple. `Image(systemName:)` и `systemImage:` у системных вью ли�
   приложении и виджетах), имена `PlatinaPalette.cup(_:)`, `hiddenCup` — тёмный кубок скрытого
   трофея. `TrophyType.systemImage` — имя кубка: DesignKit рисует его картинкой везде, где берёт
   символ (`DesignKitSymbols.images`, задаётся в `PlatinaApp` и `PlatinaWidgets`). На экране
-  блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется.
+  блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется. Те же картинки стоят и крупно:
+  экран трофея, новая платина, полка в профиле, итоги года
+  ([решение владельца](../decisions/2026-12-24-psn-cups-everywhere.md)). Файлы 192×192, поэтому крупный
+  кубок — 132 pt (`TrophyCupPicture.heroSize`): больше он мылит.
 - DesignKit не несёт строк: его ключи в `Localizable.xcstrings` пишет
   `scripts/designkit_strings.py` (английский — из Gallery DesignKit, русский — из Dalada и Tenra
   или `RU_OVERRIDES` в скрипте). Workflow запускает его при каждом подъёме версии; ключ без

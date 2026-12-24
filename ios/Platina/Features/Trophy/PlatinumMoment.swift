@@ -14,7 +14,7 @@ struct PlatinumMoment: Equatable {
 
 extension View {
     /// Shows a new platinum over the whole app, its sheets included (docs/domains/screens.md §3.5):
-    /// the cup in 3D, the game, a picture to share.
+    /// the cup, the game, a picture to share.
     func platinumMoment() -> some View {
         modifier(PlatinumMomentModifier())
     }
@@ -59,7 +59,7 @@ private struct PlatinumMomentModifier: ViewModifier {
                 },
                 dismissTitle: String(localized: "common.close")
             ) {
-                TrophyCup(systemImage: TrophyCupStyle.symbol, tier: .platinum, size: 220)
+                TrophyCupPicture(type: .platinum)
             }
         }
     }
