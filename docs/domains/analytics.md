@@ -32,7 +32,7 @@
 | `onboarding_done` | первый запуск пройден: вход есть, библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); раз на установку | |
 | `game_opened` | открыт экран игры | `platform`: `ps5`, `ps4` |
 | `trophy_opened` | открыт трофей | |
-| `guide_opened` | открыт гайд, прохождение или глава | `kind`: `guide`, `walkthrough`, `chapter` |
+| `guide_opened` | открыт гайд, прохождение, глава или «По шагам» | `kind`: `guide`, `walkthrough`, `chapter` |
 | `guide_requested`, `guide_ready`, `guide_failed` | сервер Плати собирает, собрал, не собрал | `kind`; у сбоя `reason` (код) |
 | `step_done` | отмечен шаг прохождения | |
 | `plati_message` | сообщение Плати | `place`: `general`, `game`; `photo` |
@@ -42,7 +42,7 @@
 | `notification_opened` | нажали на уведомление о трофее | |
 | `paywall` | шаг экрана Platina Plus | `paywall_step`, `paywall_source`, `paywall_plan` |
 | `pro_purchased` | куплена Platina Plus | `plan`: `monthly`, `annual`; `trial` |
-| `session_started` | начата сессия | |
+| `session_started` | сессия началась сама: игра запущена на консоли, приложение открыто (`SessionTracker.onStarted`); записи журнала по времени PSN не считаются | |
 | `app_error` | ошибка, без текста | `area`: `sign_in`, `session_expired`, `sync`, `plati`, `purchase`; `reason`, тип и код |
 | `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) | |
 

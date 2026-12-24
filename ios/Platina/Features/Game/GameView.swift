@@ -62,8 +62,29 @@ enum GameSection: String, CaseIterable, Hashable {
     }
 }
 
+/// The one big button of a game's header.
+enum GameMainAction {
+    case steps, trophiesLeft, share
+
+    var title: String {
+        switch self {
+        case .steps: String(localized: "steps.open")
+        case .trophiesLeft: String(localized: "game.main.left")
+        case .share: String(localized: "game.share")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .steps: "list.bullet"
+        case .trophiesLeft: "trophy"
+        case .share: "square.and.arrow.up"
+        }
+    }
+}
+
 /// A game (docs/domains/screens.md §3.3): its header on the game's cover (progress, trophy counts, time
-/// played, the session button and the person's plan), then chips for its parts: the trophies,
+/// played, the main button and the person's plan), then chips for its parts: the trophies,
 /// the guide, the walkthrough, the sessions and the friends who play it.
 struct GameView: View {
     let gameId: String
@@ -113,11 +134,9 @@ struct GameView: View {
                             GameHeader(
                                 game: game,
                                 status: status,
-                                isSessionRunning: app.sessions.current?.gameId == gameId,
+                                mainAction: mainAction(for: game),
                                 onPlan: { newStatus in _ = try? app.store.setPlan(newStatus, for: gameId) },
-                                onSession: {
-                                    Task { await app.openSession(gameId: gameId) }
-                                }
+                                onMain: { act(mainAction(for: game), scrolling: proxy) }
                             )
                             .gameArt(game)
 
@@ -226,9 +245,33 @@ struct GameView: View {
             await app.sync.refreshGame(gameId)
             if needsDetails { isLoadingTrophies = false }
         }
+        // The header's button: steps when someone has built this game's walkthrough.
+        .task(id: gameId) {
+            await app.assistant.walkthroughs.fetchCached(gameId: gameId)
+        }
         .task(id: gameId) {
             if let game = games.first { ProductAnalytics.shared.capture(.gameOpened(isPS4: game.isPS4)) }
             helpedTrophies = await app.gameHelp.helpedTrophyIds(gameId: gameId)
+        }
+    }
+
+    /// What the header's button offers: the steps of the walkthrough, without one the trophies
+    /// left, and once there is nothing to go for, the picture to share.
+    private func mainAction(for game: GameRecord) -> GameMainAction {
+        if game.isPlatinumEarned || game.isCompleted { return .share }
+        return app.assistant.walkthroughs.walkthrough(for: gameId) == nil ? .trophiesLeft : .steps
+    }
+
+    private func act(_ action: GameMainAction, scrolling proxy: ScrollViewProxy) {
+        switch action {
+        case .steps:
+            app.stepsGameId = gameId
+        case .trophiesLeft:
+            filter = .notEarned
+            section = .trophies
+            withAnimation(AppAnimation.gentleSpring) { proxy.scrollTo(Self.sectionsAnchor, anchor: .top) }
+        case .share:
+            isShowingShare = true
         }
     }
 
@@ -420,15 +463,15 @@ private extension View {
 
 /// The top of a game's screen, as a film's page in the TV app (`.heroBackground(picture:)`):
 /// the game's art from the top of the screen with its title logo (the name where it has none) at
-/// the foot of the art's room, then centred on the art's own darkened colours: the session button
+/// the foot of the art's room, then centred on the art's own darkened colours: the main button
 /// with the plan beside it, and one frosted card with the progress, the trophy counts and the
 /// numbers, across the hero's foot, where the art fades into the page behind it.
 private struct GameHeader: View {
     let game: GameRecord
     let status: GamePlanStatus
-    let isSessionRunning: Bool
+    let mainAction: GameMainAction
     let onPlan: (GamePlanStatus) -> Void
-    let onSession: () -> Void
+    let onMain: () -> Void
 
     /// The art's own room below the bars, sharp with nothing over it but the logo at its foot:
     /// tall, so the logo, the buttons and the card stand low and the card meets the page.
@@ -441,7 +484,7 @@ private struct GameHeader: View {
             GameTitleLogo(game: game)
                 .frame(maxWidth: .infinity, minHeight: Self.room - AppSpacing.lg, alignment: .bottom)
 
-            // The session and the plan side by side, one height; the plan keeps only its symbol
+            // The main button and the plan side by side, one height; the plan keeps only its symbol
             // where its name does not fit beside the button.
             ViewThatFits(in: .horizontal) {
                 actions(showsPlanTitle: true)
@@ -476,12 +519,7 @@ private struct GameHeader: View {
 
     private func actions(showsPlanTitle: Bool) -> some View {
         HStack(spacing: AppSpacing.sm) {
-            DSButton(
-                isSessionRunning ? String(localized: "game.session.open") : String(localized: "game.session.start"),
-                systemImage: isSessionRunning ? "record.circle" : "play.fill",
-                fullWidth: true,
-                action: onSession
-            )
+            DSButton(mainAction.title, systemImage: mainAction.systemImage, fullWidth: true, action: onMain)
             Menu {
                 ForEach(GamePlanStatus.allCases, id: \.self) { option in
                     Button {

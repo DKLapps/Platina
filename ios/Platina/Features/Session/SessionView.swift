@@ -220,6 +220,7 @@ private struct GoalsSection: View {
     @Environment(AppModel.self) private var app
     let session: PlaySessionRecord
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
+    @State private var isPlanning = false
 
     var body: some View {
         let goals = app.sessions.goalTrophies()
@@ -242,6 +243,20 @@ private struct GoalsSection: View {
                     GoalPicker(gameId: session.gameId, initial: Set(session.goalTrophyIds))
                 }
             )
+            if goals.isEmpty, app.assistant.isConfigured, PlatiAvailability.current.canWrite {
+                UniversalRow(
+                    isPlanning ? String(localized: "session.goals.plati.working") : String(localized: "session.goals.plati"),
+                    icon: "sparkles",
+                    accessory: .action {
+                        guard !isPlanning else { return }
+                        isPlanning = true
+                        Task {
+                            await app.assistant.planSession(session)
+                            isPlanning = false
+                        }
+                    }
+                )
+            }
         }
     }
 }
@@ -283,12 +298,14 @@ struct GoalPicker: View {
     }
 }
 
-/// What a finished session brought: time, trophies, progress, the note; Plati's summary when
-/// it has written one.
+/// What a finished session brought: time, trophies, progress; the note where the person stopped,
+/// written here too; Plati's summary, or a button to ask for it.
 struct SessionSummaryView: View {
     let session: PlaySessionRecord
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @State private var note = ""
+    @State private var isSummarizing = false
 
     var body: some View {
         let game = try? app.store.game(session.gameId)
@@ -304,8 +321,16 @@ struct SessionSummaryView: View {
                     }
                     .frame(maxWidth: .infinity)
 
+                    FormSection(header: String(localized: "session.note.header"), footer: String(localized: "session.note.footer")) {
+                        FormTextField(
+                            text: $note,
+                            placeholder: String(localized: "session.note.placeholder"),
+                            style: .rowMultiline(min: 2, max: 6)
+                        )
+                    }
+
                     StatsStrip(items: [
-                        .init(value: PlayTimeText.duration(session.elapsed(at: Date())), title: String(localized: "session.summary.time")),
+                        .init(value: PlayTimeText.duration(session.playedSeconds), title: String(localized: "session.summary.time")),
                         .init(value: trophies.count.formatted(), title: CounterLabel.trophies(trophies.count)),
                         .init(
                             value: "\(PercentText.whole(session.startProgress)) → \(PercentText.whole(session.endProgress ?? session.startProgress))",
@@ -330,10 +355,20 @@ struct SessionSummaryView: View {
                             SectionHeader(String(localized: "session.summary.plati"), systemImage: "sparkles")
                             ArticleBody(Self.blocks(summary: summary, nextSteps: session.nextSteps))
                         }
-                    }
-
-                    if !session.note.isEmpty {
-                        StatusBanner(session.note, status: .neutral, systemImage: "bookmark.fill")
+                    } else if app.assistant.isConfigured, PlatiAvailability.current.canWrite {
+                        DSButton(
+                            String(localized: "session.summary.ask"),
+                            systemImage: "sparkles",
+                            appearance: .secondary,
+                            fullWidth: true,
+                            isLoading: isSummarizing
+                        ) {
+                            isSummarizing = true
+                            Task {
+                                await app.assistant.summarizeSession(session)
+                                isSummarizing = false
+                            }
+                        }
                     }
                 }
                 .screenPadding()
@@ -348,7 +383,20 @@ struct SessionSummaryView: View {
                     Button(String(localized: "session.summary.done")) { dismiss() }
                 }
             }
+            .onAppear { note = session.note }
+            // Saved after a pause in typing, as the running session's.
+            .task(id: note) {
+                try? await Task.sleep(for: .milliseconds(700))
+                guard !Task.isCancelled else { return }
+                saveNote()
+            }
+            .onDisappear { saveNote() }
         }
+    }
+
+    private func saveNote() {
+        guard note != session.note else { return }
+        try? app.store.setNote(note, for: session)
     }
 
     private static func blocks(summary: String, nextSteps: String?) -> [ArticleBody.Block] {

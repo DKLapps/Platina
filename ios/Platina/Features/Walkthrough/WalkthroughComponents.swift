@@ -252,7 +252,6 @@ struct WalkthroughStepRow: View {
     let onOpenImage: (WalkthroughImage) -> Void
     let onPlayVideo: (WalkthroughVideo) -> Void
 
-    @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
 
     private var isHidden: Bool { step.spoiler && !isRevealed && !showsSpoilers }
@@ -271,45 +270,65 @@ struct WalkthroughStepRow: View {
                 verticalPadding: AppSpacing.sm,
                 onToggle: onToggle
             )
-            details
-                .padding(.leading, AppSpacing.xxl + AppSpacing.sm)
+            Group {
+                if isHidden {
+                    RevealStepButton(action: onReveal)
+                } else {
+                    WalkthroughStepDetails(
+                        step: step, source: source, trophies: trophies, onOpenImage: onOpenImage, onPlayVideo: onPlayVideo
+                    )
+                }
+            }
+            .padding(.leading, AppSpacing.xxl + AppSpacing.sm)
         }
     }
+}
 
-    @ViewBuilder
-    private var details: some View {
-        if isHidden {
-            RevealStepButton(action: onReveal)
-        } else {
-            let badges = badgeItems
-            if !badges.isEmpty {
-                FlowLayout(spacing: AppSpacing.sm) {
-                    ForEach(badges, id: \.text) { badge in
-                        Badge(badge.text, systemImage: badge.systemImage, color: badge.color)
-                    }
+/// What goes with a step: the collectible's number and the trophies, the picture of the spot, the
+/// video. In a chapter's row and on the full-screen steps.
+struct WalkthroughStepDetails: View {
+    let step: ChapterSteps.Step
+    let source: Guide.Source?
+    let trophies: [TrophyRecord]
+    var showsCollectible = true
+    /// A picture no higher than this, where the screen's height counts.
+    var pictureHeight: CGFloat?
+    let onOpenImage: (WalkthroughImage) -> Void
+    let onPlayVideo: (WalkthroughVideo) -> Void
+
+    @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
+
+    /// No stack of its own: a step with nothing beside it takes no room in the row.
+    var body: some View {
+        let badges = badgeItems
+        if !badges.isEmpty {
+            FlowLayout(spacing: AppSpacing.sm) {
+                ForEach(badges, id: \.text) { badge in
+                    Badge(badge.text, systemImage: badge.systemImage, color: badge.color)
                 }
             }
-            if let image = step.image, let url = URL(string: image.url) {
-                let credit = source?.title ?? url.host() ?? ""
-                Button {
-                    onOpenImage(WalkthroughImage(url: url, credit: credit))
-                } label: {
-                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                        RemotePhoto(key: "walkthrough-\(image.url)", url: url)
-                            .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: AppRadius.md))
-                        Text("walkthrough.image.credit \(credit)")
-                            .font(AppTypography.caption2)
-                            .foregroundStyle(AppColors.Text.secondary)
-                    }
+        }
+        if let image = step.image, let url = URL(string: image.url) {
+            let credit = source?.title ?? url.host() ?? ""
+            Button {
+                onOpenImage(WalkthroughImage(url: url, credit: credit))
+            } label: {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    RemotePhoto(key: "walkthrough-\(image.url)", url: url)
+                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                        .frame(maxHeight: pictureHeight, alignment: .leading)
+                        .clipShape(RoundedRectangle(cornerRadius: AppRadius.md))
+                    Text("walkthrough.image.credit \(credit)")
+                        .font(AppTypography.caption2)
+                        .foregroundStyle(AppColors.Text.secondary)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("walkthrough.image.open \(credit)"))
             }
-            if let video = step.video {
-                DSButton(String(localized: "walkthrough.step.video"), systemImage: "play.rectangle.fill", appearance: .flat, size: .small) {
-                    onPlayVideo(WalkthroughVideo(youtubeId: video.youtubeId, startSeconds: video.startSeconds, credit: source?.title))
-                }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("walkthrough.image.open \(credit)"))
+        }
+        if let video = step.video {
+            DSButton(String(localized: "walkthrough.step.video"), systemImage: "play.rectangle.fill", appearance: .flat, size: .small) {
+                onPlayVideo(WalkthroughVideo(youtubeId: video.youtubeId, startSeconds: video.startSeconds, credit: source?.title))
             }
         }
     }
@@ -322,7 +341,7 @@ struct WalkthroughStepRow: View {
 
     private var badgeItems: [BadgeItem] {
         var items: [BadgeItem] = []
-        if let collectible = step.collectible {
+        if showsCollectible, let collectible = step.collectible {
             items.append(.init(
                 text: String(localized: "walkthrough.collectible \(collectible.kind) \(collectible.number)"),
                 systemImage: "sparkles",

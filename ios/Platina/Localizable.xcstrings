@@ -1572,13 +1572,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starts a session in the game you play."
+            "value": "Opens the next step in your game."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начинает сессию в игре, в которую вы играете."
+            "value": "Открывает следующий шаг в вашей игре."
           }
         }
       }
@@ -1589,30 +1589,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina session"
+            "value": "What's next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сессия Platina"
-          }
-        }
-      }
-    },
-    "control.session.running": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сессия"
+            "value": "Что дальше"
           }
         }
       }
@@ -1623,13 +1606,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start"
+            "value": "What's next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начать"
+            "value": "Что дальше"
           }
         }
       }
@@ -3229,6 +3212,23 @@
         }
       }
     },
+    "game.main.left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What’s left"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что осталось"
+          }
+        }
+      }
+    },
     "game.missing": {
       "extractionState": "manual",
       "localizations": {
@@ -3382,53 +3382,19 @@
         }
       }
     },
-    "game.session.open": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open session"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть сессию"
-          }
-        }
-      }
-    },
-    "game.session.start": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a session"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать сессию"
-          }
-        }
-      }
-    },
     "game.sessions.empty.message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a session when you sit down to play."
+            "value": "The journal fills itself while you play."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начните сессию, когда садитесь играть."
+            "value": "Журнал заполняется сам, когда вы играете."
           }
         }
       }
@@ -4970,13 +4936,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens a session in the game you play."
+            "value": "Opens the next step in your game."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает сессию в игре, в которую вы играете."
+            "value": "Открывает следующий шаг в вашей игре."
           }
         }
       }
@@ -4987,13 +4953,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a session"
+            "value": "What's next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начать сессию"
+            "value": "Что дальше"
           }
         }
       }
@@ -5900,70 +5866,87 @@
         }
       }
     },
-    "path.chasing.empty.message": {
+    "path.chapters.all": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark a game “Going for platinum” and it will show up here."
+            "value": "All chapters"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отметьте игру «Иду на платину», и она появится здесь."
+            "value": "Все главы"
           }
         }
       }
     },
-    "path.chasing.empty.title": {
+    "path.empty.message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No targets yet"
+            "value": "Play a game with trophies, or pick a target in the Games tab."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока ни одной цели"
+            "value": "Сыграйте в игру с трофеями или отметьте цель во вкладке «Игры»."
           }
         }
       }
     },
-    "path.chasing.header": {
+    "path.empty.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Going for platinum"
+            "value": "Your path will show up here"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Иду на платину"
+            "value": "Здесь появится ваш путь"
           }
         }
       }
     },
-    "path.close.header": {
+    "path.game.open": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close to platinum"
+            "value": "Opens the game’s screen"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Близко к платине"
+            "value": "Открывает экран игры"
+          }
+        }
+      }
+    },
+    "path.games.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your games"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши игры"
           }
         }
       }
@@ -6074,53 +6057,72 @@
         }
       }
     },
-    "path.play": {
+    "path.playing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play"
+            "value": "Playing now"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Играть"
+            "value": "Сейчас играете"
           }
         }
       }
     },
-    "path.play.accessibility %@ %@": {
+    "path.progress.platinum %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophy to platinum"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophies to platinum"
+                }
+              }
+            }
           }
         },
         "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@"
-          }
-        }
-      }
-    },
-    "path.play.open": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофей до платины"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофея до платины"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофеев до платины"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофея до платины"
+                }
+              }
+            }
           }
         }
       }
@@ -6142,74 +6144,6 @@
         }
       }
     },
-    "path.running.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a session?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать сессию?"
-          }
-        }
-      }
-    },
-    "path.running.start": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a session"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать сессию"
-          }
-        }
-      }
-    },
-    "path.running.title %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On your PS5 now: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сейчас на PS5: %@"
-          }
-        }
-      }
-    },
-    "path.session.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session in progress"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Идёт сессия"
-          }
-        }
-      }
-    },
     "path.sessions.header": {
       "extractionState": "manual",
       "localizations": {
@@ -6227,6 +6161,284 @@
         }
       }
     },
+    "path.since.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note where you stopped"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать, где остановились"
+          }
+        }
+      }
+    },
+    "path.since.source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "according to PSN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "по данным PSN"
+          }
+        }
+      }
+    },
+    "path.since.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since last time in %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С прошлого раза в %@"
+          }
+        }
+      }
+    },
+    "path.since.trophies %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophy"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trophies"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофей"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофея"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофеев"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld трофея"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "path.step.hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to show"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите, чтобы открыть"
+          }
+        }
+      }
+    },
+    "path.step.now %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас: %@"
+          }
+        }
+      }
+    },
+    "path.steps.more %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more step"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more steps"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld шаг"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld шага"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld шагов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld шага"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "path.steps.passed %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld step done"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steps done"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пройден %lld шаг"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пройдено %lld шага"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пройдено %lld шагов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пройдено %lld шага"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "path.steps.passed.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свёрнуто"
+          }
+        }
+      }
+    },
+    "path.steps.passed.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развёрнуто"
+          }
+        }
+      }
+    },
     "path.title": {
       "extractionState": "manual",
       "localizations": {
@@ -6240,6 +6452,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Путь"
+          }
+        }
+      }
+    },
+    "path.trophies.more %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more trophy"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more trophies"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld трофей"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld трофея"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld трофеев"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ещё %lld трофея"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "path.trophy.counter %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you have %1$lld of %2$lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у вас %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "path.trophy.how": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to earn it"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как получить"
+          }
+        }
+      }
+    },
+    "path.trophy.missable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can be missed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно упустить"
+          }
+        }
+      }
+    },
+    "path.walkthrough.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati will put the walkthrough together"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати соберёт прохождение игры"
+          }
+        }
+      }
+    },
+    "path.walkthrough.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go step by step"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пройти по шагам"
           }
         }
       }
@@ -6689,13 +7039,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Session ended"
+            "value": "Session summary"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сессия закончена"
+            "value": "Итог сессии"
           }
         }
       }
@@ -6706,13 +7056,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Session started"
+            "value": "Session plan"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сессия началась"
+            "value": "План на сессию"
           }
         }
       }
@@ -9353,23 +9703,6 @@
         }
       }
     },
-    "session.bar.accessibility %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session in progress: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Идёт сессия: %@"
-          }
-        }
-      }
-    },
     "session.check": {
       "extractionState": "manual",
       "localizations": {
@@ -9519,6 +9852,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цели сессии"
+          }
+        }
+      }
+    },
+    "session.goals.plati": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick with Plati"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подобрать с Плати"
+          }
+        }
+      }
+    },
+    "session.goals.plati.working": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati is picking…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати подбирает…"
           }
         }
       }
@@ -9710,6 +10077,23 @@
         }
       }
     },
+    "session.summary.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sum up with Plati"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подвести итог с Плати"
+          }
+        }
+      }
+    },
     "session.summary.done": {
       "extractionState": "manual",
       "localizations": {
@@ -9808,74 +10192,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Итог сессии"
-          }
-        }
-      }
-    },
-    "session.switch.confirm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End it and start a new one"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить и начать новую"
-          }
-        }
-      }
-    },
-    "session.switch.keep": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep it"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оставить"
-          }
-        }
-      }
-    },
-    "session.switch.message %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A session is running in %@. Its time and trophies are kept."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сейчас идёт сессия в игре %@. Её время и трофеи сохранятся."
-          }
-        }
-      }
-    },
-    "session.switch.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End the running session?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить идущую сессию?"
           }
         }
       }
@@ -11216,6 +11532,246 @@
         }
       }
     },
+    "steps.chapter.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next chapter"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующая глава"
+          }
+        }
+      }
+    },
+    "steps.choice.missable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A choice: a trophy can be missed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбор: можно упустить трофей"
+          }
+        }
+      }
+    },
+    "steps.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "steps.end.finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish the walkthrough"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить прохождение"
+          }
+        }
+      }
+    },
+    "steps.end.left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to the first one"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К первому из них"
+          }
+        }
+      }
+    },
+    "steps.end.stepsLeft %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld step left in this chapter"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld steps left in this chapter"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "В главе остался %lld шаг"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "В главе осталось %lld шага"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "В главе осталось %lld шагов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "В главе осталось %lld шага"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "steps.end.story": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The story is behind you"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История пройдена"
+          }
+        }
+      }
+    },
+    "steps.hidden.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It gives away the story. Tap “Show” when you’re ready."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раскрывает сюжет. Нажмите «Показать», если готовы."
+          }
+        }
+      }
+    },
+    "steps.hidden.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This step is hidden"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот шаг скрыт"
+          }
+        }
+      }
+    },
+    "steps.next %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дальше: %@"
+          }
+        }
+      }
+    },
+    "steps.next.end": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the end of the chapter"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "конец главы"
+          }
+        }
+      }
+    },
+    "steps.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step by step"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По шагам"
+          }
+        }
+      }
+    },
     "steps.position": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -11230,6 +11786,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шаг %lld из %lld"
+          }
+        }
+      }
+    },
+    "steps.position %@ %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, step %2$lld of %3$lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, шаг %2$lld из %3$lld"
+          }
+        }
+      }
+    },
+    "steps.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снять отметку"
           }
         }
       }

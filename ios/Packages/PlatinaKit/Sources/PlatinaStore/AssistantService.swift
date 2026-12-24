@@ -379,7 +379,7 @@ public final class AssistantService {
         UserDefaults.standard.set(try? JSONEncoder().encode(monthly), forKey: Self.quotaKey)
     }
 
-    /// The start of a session: Plati looks at the guide and the trophies and sets 2–4 goals.
+    /// Asked for on the session's screen: Plati looks at the guide and the trophies and sets 2–4 goals.
     public func planSession(_ session: PlaySessionRecord) async {
         guard isConfigured else { return }
         let text = language == "en"
@@ -388,10 +388,10 @@ public final class AssistantService {
         await thread(gameId: session.gameId).send(text, as: .event)
     }
 
-    /// The end of a session: Plati writes its summary and what to do next into the journal.
+    /// A finished session, asked for on its summary: Plati writes its summary and what to do next into the journal.
     public func summarizeSession(_ session: PlaySessionRecord) async {
         guard isConfigured else { return }
-        let minutes = Int(session.elapsed(at: now()) / 60)
+        let minutes = Int(session.playedSeconds / 60)
         let text = language == "en"
             ? "The session is over: \(minutes) min, \(session.earnedTrophyIds.count) trophies. Write its summary and next steps (save_session_summary, session \(session.sessionId))."
             : "Сессия закончена: \(minutes) мин, трофеев: \(session.earnedTrophyIds.count). Подведи итог и что дальше (save_session_summary, сессия \(session.sessionId))."

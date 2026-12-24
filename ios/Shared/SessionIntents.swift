@@ -4,11 +4,11 @@ import Foundation
 // In both the app and the widget extension (project.yml): the Control Center's button runs this
 // intent, and the system opens the app with it only when the intent is in both targets.
 
-/// What the app does when a session is asked for outside it (the Control Center, the lock
+/// What the app does when the next step is asked for outside it (the Control Center, the lock
 /// screen's buttons, the Action button). The app sets it at launch.
 @MainActor
 enum SessionIntentHandler {
-    /// Starts a session, or shows the running one.
+    /// Opens the step to do now.
     static var start: (() -> Void)? {
         didSet {
             // Asked before the app was ready (a cold launch): done as soon as it is.
@@ -22,7 +22,8 @@ enum SessionIntentHandler {
     static var isPending = false
 }
 
-/// Opens the app on a session: the running one, or a new one in the game the person plays.
+/// Opens the app on the step to do now. The type keeps its name: the person's shortcuts and the
+/// Action button know it by that.
 struct StartSessionIntent: AppIntent {
     static let title: LocalizedStringResource = "intent.startSession.title"
     static let description = IntentDescription("intent.startSession.description")

@@ -4,9 +4,10 @@ import Observation
 import PSNKit
 import PlatinaCore
 
-/// The running session (docs/domains/screens.md §3.5): start, pause, goals, the check for new trophies,
-/// the end. The app shows it, mirrors it into the Live Activity (`onChange`) and celebrates
-/// (`onEarned`); this class keeps it in the store.
+/// The running session (docs/domains/screens.md §3.5): it starts and ends by itself, by what PSN says
+/// runs on the console (`observe`, `AutoSession`); pause, goals, the check for new trophies. The app
+/// shows it, mirrors it into the Live Activity (`onChange`) and celebrates (`onEarned`); this class
+/// keeps it in the store.
 @MainActor
 @Observable
 public final class SessionTracker {
@@ -20,24 +21,36 @@ public final class SessionTracker {
     @ObservationIgnored public var onChange: ((PlaySessionRecord?) -> Void)?
     /// New trophies were found during the session.
     @ObservationIgnored public var onEarned: (([TrophyRecord], PlaySessionRecord) -> Void)?
-    /// A session just ended: Plati writes its summary (stage 3).
+    /// The person ended the session: its summary shows.
     @ObservationIgnored public var onEnded: ((PlaySessionRecord) -> Void)?
-
-    /// A session ended because one in another game started: Plati writes its summary into the
-    /// journal, and no sheet stands in the way of the new session.
-    @ObservationIgnored public var onReplaced: ((PlaySessionRecord) -> Void)?
+    /// A session started by itself.
+    @ObservationIgnored public var onStarted: ((PlaySessionRecord) -> Void)?
+    /// A session ended by itself: the game was closed, or another one started. No sheet.
+    @ObservationIgnored public var onEndedByItself: ((PlaySessionRecord) -> Void)?
 
     /// How often the screen checks for new trophies while the app is open.
     public let checkInterval: TimeInterval
 
     private let store: LibraryStore
     private let sync: LibrarySync
+    private let defaults: UserDefaults
     private let now: () -> Date
 
-    public init(store: LibraryStore, sync: LibrarySync, checkInterval: TimeInterval = 120, now: @escaping () -> Date = { Date() }) {
+    /// When the console last ran the running session's game (`SessionWatch`): kept between launches.
+    private static let watchKey = "session.watch"
+    /// The game whose session was ended by hand while it ran.
+    private static let stoppedKey = "session.stoppedGame"
+    /// Shorter than this with nothing in it, a session is not kept.
+    private static let shortest: TimeInterval = 60
+
+    public init(
+        store: LibraryStore, sync: LibrarySync, checkInterval: TimeInterval = 120,
+        defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() }
+    ) {
         self.store = store
         self.sync = sync
         self.checkInterval = checkInterval
+        self.defaults = defaults
         self.now = now
         current = try? store.runningSession()
     }
@@ -52,21 +65,111 @@ public final class SessionTracker {
         onChange?(current)
     }
 
-    /// Starts a session in a game. The session already running in it stays as it is; one in
-    /// another game ends first, the way `end()` ends it, only without its summary on the screen.
-    public func start(gameId: String) async {
-        if let running = current {
-            guard running.gameId != gameId else { return }
-            await finish(running)
-            onReplaced?(running)
+    // MARK: By itself
+
+    @ObservationIgnored private var isObserving = false
+
+    /// A fresh look at the console: starts the session of the game that runs, ends the one whose game
+    /// was closed.
+    public func observe(_ console: ConsoleState) async {
+        guard !isObserving else { return }
+        isObserving = true
+        defer { isObserving = false }
+        if console == .idle || console == .otherGame || (console.gameId != nil && console.gameId != stoppedGameId) {
+            stoppedGameId = nil
         }
-        // Time played before the session: what PSN says now, so the end can tell the difference.
-        await sync.refreshPlayTime()
-        guard let session = try? store.startSession(gameId: gameId, at: now()) else { return }
+        let running = current.map { AutoSession.Running(gameId: $0.gameId, watch: watch(of: $0)) }
+        switch AutoSession.decide(running: running, console: console, stoppedGameId: stoppedGameId, now: now()) {
+        case .nothing:
+            break
+        case .seen:
+            if let current { savedWatch = SessionWatch(sessionId: current.sessionId, lastSeen: now()) }
+        case .missed:
+            if let watch = running?.watch {
+                savedWatch = SessionWatch(sessionId: watch.sessionId, lastSeen: watch.lastSeen, missedAt: now())
+            }
+        case .start(let gameId):
+            await start(gameId: gameId)
+        case .end:
+            await endByItself()
+        case .replace(let gameId):
+            await endByItself()
+            await start(gameId: gameId)
+        }
+    }
+
+    /// Starts a session in a game: the one already running in it goes on, one in another game ends
+    /// first.
+    func start(gameId: String) async {
+        if let current {
+            guard current.gameId != gameId else { return }
+            await endByItself()
+        }
+        if let running = try? store.runningSession(), running.gameId == gameId {
+            // Another device's, brought by iCloud: one evening, one session.
+            savedWatch = SessionWatch(sessionId: running.sessionId, lastSeen: now())
+            current = running
+            onChange?(running)
+            return
+        }
+        // PSN's count before the session, so the end can tell the difference; what it has just added
+        // to the game is this session's own start.
+        let already = await sync.refreshPlayTime(startingGameId: gameId)
+        let date = now()
+        let startedAt = already.map { max($0.since, date.addingTimeInterval(-$0.seconds)) } ?? date
+        guard let session = try? store.startSession(gameId: gameId, at: startedAt, startPlaySeconds: already?.from) else { return }
+        savedWatch = SessionWatch(sessionId: session.sessionId, lastSeen: date)
         current = session
         lastEarned = []
+        onStarted?(session)
         onChange?(session)
     }
+
+    /// The last look for trophies and at the time played, then the journal, with the time the game was
+    /// really closed at.
+    private func endByItself() async {
+        guard let session = current else { return }
+        let lastSeen = watch(of: session).lastSeen
+        await check()
+        await sync.refreshPlayTime()
+        let game = try? store.game(session.gameId)
+        let played = game?.playSeconds.flatMap { count in session.startPlaySeconds.map { count - $0 } }
+        let end = AutoSession.endDate(
+            startedAt: session.startedAt, lastSeen: lastSeen, lastPlayed: game?.lastPlayed, played: played, now: now()
+        )
+        try? store.endSession(session, at: end)
+        try? store.attachEarned(to: session)
+        savedWatch = nil
+        current = nil
+        lastEarned = []
+        let isEmpty = session.playedSeconds < Self.shortest && session.earnedTrophyIds.isEmpty && session.note.isEmpty
+        if isEmpty {
+            // Seen once and gone: PSN's count tells it later, if there was any play.
+            try? store.deleteSession(session)
+            onChange?(nil)
+        } else {
+            onChange?(nil)
+            onEndedByItself?(session)
+        }
+    }
+
+    private func watch(of session: PlaySessionRecord) -> SessionWatch {
+        if let savedWatch, savedWatch.sessionId == session.sessionId { return savedWatch }
+        // Another device's, or an earlier version's: seen when it started.
+        return SessionWatch(sessionId: session.sessionId, lastSeen: session.startedAt)
+    }
+
+    private var savedWatch: SessionWatch? {
+        get { defaults.data(forKey: Self.watchKey).flatMap { try? JSONDecoder().decode(SessionWatch.self, from: $0) } }
+        set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.watchKey) }
+    }
+
+    private var stoppedGameId: String? {
+        get { defaults.string(forKey: Self.stoppedKey) }
+        set { defaults.set(newValue, forKey: Self.stoppedKey) }
+    }
+
+    // MARK: By hand
 
     public func pause() {
         guard let current else { return }
@@ -121,20 +224,20 @@ public final class SessionTracker {
         try? store.setNote(text, for: current)
     }
 
-    /// Ends the session: a last look for trophies and at the time played, then the journal.
+    /// The person ends the session: a last look for trophies and at the time played, then the journal.
+    /// The game may still run: its session does not start again until it has been closed.
     public func end() async {
         guard let session = current else { return }
-        await finish(session)
-        onEnded?(session)
-    }
-
-    private func finish(_ session: PlaySessionRecord) async {
         await check()
         await sync.refreshPlayTime()
         try? store.endSession(session, at: now())
+        try? store.attachEarned(to: session)
+        stoppedGameId = session.gameId
+        savedWatch = nil
         current = nil
         lastEarned = []
         onChange?(nil)
+        onEnded?(session)
     }
 
     /// The goals of the running session as trophies, in the order they were set.
