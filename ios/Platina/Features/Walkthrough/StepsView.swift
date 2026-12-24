@@ -46,9 +46,10 @@ struct StepsView: View {
                 ))
                 .ignoresSafeArea(edges: .vertical)
             }
-            .background(AppColors.Background.page)
+            .modifier(StepsBar())
+            // The page in the cover's colour, as the game's own screen; what opens over it is outside.
+            .pageColour(of: games.first?.pageArt)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -485,18 +486,22 @@ private struct StepsPage<Words: View, Foot: View>: View {
     @ViewBuilder
     private var cover: some View {
         if let game {
-            if let art = game.artURL {
-                RemotePhoto(key: "game-art-\(game.id)", url: art, placeholderKey: "game-\(game.id)")
-            } else if let backdrop = game.backdropURL {
-                RemotePhoto(key: "game-backdrop-\(game.id)", url: backdrop, placeholderKey: "game-\(game.id)")
-            } else if let cover = game.coverURL {
-                RemotePhoto(key: "game-cover-\(game.id)", url: cover, placeholderKey: "game-\(game.id)")
-            } else {
-                RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
-            }
+            RemotePhoto(game.flatArt)
         } else {
             Color.clear
         }
+    }
+}
+
+/// The bar lies on the cover: no background of its own, its items and the status bar light on a dark
+/// cover and dark on a light one.
+private struct StepsBar: ViewModifier {
+    @Environment(\.pagePalette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbarColorScheme(palette.map { $0.isPictureTopLight ? .light : .dark }, for: .navigationBar)
     }
 }
 
@@ -521,6 +526,6 @@ private struct StepSegments: View {
 
     private func style(_ index: Int) -> AnyShapeStyle {
         if index == current { return AnyShapeStyle(AppColors.Text.primary) }
-        return done[index] ? AnyShapeStyle(AppColors.accent) : AnyShapeStyle(AppColors.Background.containerStrong)
+        return done[index] ? AnyShapeStyle(.accentOnPage) : AnyShapeStyle(AppColors.Background.containerStrong)
     }
 }

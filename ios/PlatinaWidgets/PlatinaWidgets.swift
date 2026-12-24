@@ -10,6 +10,7 @@ import PlatinaShared
 struct PlatinaWidgets: WidgetBundle {
     init() {
         DesignKitTheme.accent = PlatinaPalette.accent
+        DesignKitTheme.secondaryText = .readable
         // Phosphor icons, as in PlatinaApp: the extension is its own process.
         DesignKitTheme.symbols = .phosphor
         DesignKitFonts.registerIfNeeded()

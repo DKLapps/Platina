@@ -17,6 +17,8 @@ struct PlatinaApp: App {
         // Cards and sections are a grey fill on the white page, not Liquid Glass (DesignKit
         // 8.12.0, the owner's choice: less glass). Buttons and the tab bar stay glass.
         DesignKitTheme.surface = .fill
+        // Secondary text at 4.5:1 in light mode, where the system's grey is 3.4:1 (DesignKit 9.23.0).
+        DesignKitTheme.secondaryText = .readable
         // Every symbol DesignKit draws, and every Image(symbol:) / Label(_:symbol:) here, is a
         // Phosphor icon from the DesignKitPhosphor product (DesignKit 8.30.0, project.yml); a name
         // with no Phosphor pair stays Apple's. Siri's App Shortcuts keep Apple symbols. The widget
