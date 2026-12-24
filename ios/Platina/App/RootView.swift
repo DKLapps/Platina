@@ -75,6 +75,19 @@ struct MainTabView: View {
             }
         }
         .proSheet(isPresented: $isShowingDemoPro)
+        .sheet(isPresented: .constant(ScreenshotDemo.screen == .settings)) { NavigationStack { SettingsView() } }
+        .sheet(isPresented: .constant(ScreenshotDemo.screen == .names)) {
+            ScrollView {
+                VStack(spacing: AppSpacing.xl) {
+                    FreeLimitCard {}
+                    BuildFailureBanner(text: "", code: "pro") {}
+                    StatusBanner(String(localized: "pro.active"), status: .positive, systemImage: "checkmark.seal")
+                    DSButton(String(localized: "pro.buy"), fullWidth: true) {}
+                    ProComparison(isPro: true)
+                }
+                .padding(AppSpacing.lg)
+            }
+        }
         .sheet(isPresented: $app.isShowingSession) {
             SessionView()
                 .platinumShareSheet(on: .session)
