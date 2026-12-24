@@ -1,5 +1,7 @@
 import Foundation
 import DesignSupport
+import DesignComponents
+import PSNKit
 import PlatinaCore
 import PlatinaStore
 
@@ -58,7 +60,11 @@ enum PlayTimeText {
 
     /// Whole hours, for a counter.
     static func hours(_ seconds: TimeInterval) -> String {
-        Int((seconds / 3600).rounded(.down)).formatted()
+        wholeHours(seconds).formatted()
+    }
+
+    static func wholeHours(_ seconds: TimeInterval) -> Int {
+        Int((seconds / 3600).rounded(.down))
     }
 
     /// A game's time on its counter: "53 h" from ten hours, "3 h 20 min" under them.
@@ -97,7 +103,8 @@ enum LastPlayedText {
 }
 
 /// What is left in a game, in words: the way to the platinum, or the trophies left once it is
-/// earned, the game has none or its trophies are still to come.
+/// earned, the game has none or its trophies are still to come. Reads no trophies of the game, so
+/// every row of the library can say it (`GameRecord.trophiesToPlatinum`).
 enum TrophiesLeftText {
     @MainActor
     static func line(_ game: GameRecord) -> String {
@@ -106,4 +113,28 @@ enum TrophiesLeftText {
         }
         return String(localized: "path.left \(game.defined.total - game.earned.total)")
     }
+
+    /// The same for a game's row, where a finished game says what it ended with.
+    @MainActor
+    static func row(_ game: GameRecord) -> MetaItem {
+        if game.isPlatinumEarned {
+            return .label(String(localized: "shelf.platinum"), systemImage: TrophyType.platinum.systemImage)
+        }
+        return .text(game.isCompleted ? PercentText.whole(100) : line(game))
+    }
+}
+
+/// The word under a counter, by its number: "3 платины", "141 трофей", "204 часа". The number itself
+/// stands over it (`StatsStrip`).
+enum CounterLabel {
+    static func platinums(_ count: Int) -> String { String(localized: "count.platinums \(count)") }
+    static func trophies(_ count: Int) -> String { String(localized: "count.trophies \(count)") }
+    static func hours(_ count: Int) -> String { String(localized: "count.hours \(count)") }
+    static func games(_ count: Int) -> String { String(localized: "count.games \(count)") }
+    static func launches(_ count: Int) -> String { String(localized: "count.launches \(count)") }
+    static func playthroughs(_ count: Int) -> String { String(localized: "count.playthroughs \(count)") }
+    static func missable(_ count: Int) -> String { String(localized: "count.missable \(count)") }
+    static func chapters(_ count: Int) -> String { String(localized: "count.chapters \(count)") }
+    static func trophyDays(_ count: Int) -> String { String(localized: "count.trophyDays \(count)") }
+    static func daysInARow(_ count: Int) -> String { String(localized: "count.daysInARow \(count)") }
 }

@@ -46,6 +46,8 @@ struct LibraryView: View {
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $compactColumn) {
             list
+                // Wide enough for a row's words beside its cover and ring on an iPad.
+                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 400)
                 // A tap on a trophy notification opens its game.
                 .onChange(of: app.alerts.openRequest, initial: true) { _, request in
                     guard let request, request.isFresh else { return }
@@ -96,7 +98,8 @@ struct LibraryView: View {
         }
         .background(AppColors.Background.page)
         .navigationTitle(Text("library.title"))
-        .searchable(text: $query, prompt: Text("library.search"))
+        // Always on view: under the title of a phone it hid until the list was pulled down.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("library.search"))
         .dsRefreshable { await app.sync.sync(force: true) }
         // The store's games for the same words, once the typing stops.
         .task(id: query) {

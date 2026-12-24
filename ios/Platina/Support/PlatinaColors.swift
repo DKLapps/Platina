@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import DesignComponents
 import PSNKit
 import PlatinaShared
@@ -8,6 +9,19 @@ enum PlatinaColors {
     /// Plasma, #D6006F in light mode and #FF4FA0 in dark (PlatinaPalette). The asset catalog's
     /// AccentColor is the same pair (system chrome reads that one).
     static let accent = PlatinaPalette.accent
+
+    /// A colour deep enough for the year's stories: DesignKit's `StorySlide` sets white and pale
+    /// grey text on an aurora of the tint and its neighbours on the colour wheel, and round gold
+    /// those are bright yellow and green. The hue stays; at this brightness the brightest of them
+    /// leaves the pale text about 4:1 and the white one over 10:1.
+    static func story(_ color: Color) -> Color {
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+            .getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        return Color(hue: Double(hue), saturation: Double(saturation), brightness: Double(min(brightness, storyBrightness)))
+    }
+
+    private static let storyBrightness: CGFloat = 0.24
 }
 
 /// The colours of the four trophy metals (PlatinaPalette, shared with the widgets).
@@ -24,6 +38,18 @@ extension TrophyType {
         case .gold: String(localized: "trophy.type.gold")
         case .silver: String(localized: "trophy.type.silver")
         case .bronze: String(localized: "trophy.type.bronze")
+        }
+    }
+}
+
+extension TrophyType {
+    /// The metal alone, under a counter: "Серебряный" broke in the middle of a strip's column.
+    var metalTitle: String {
+        switch self {
+        case .platinum: String(localized: "trophy.metal.platinum")
+        case .gold: String(localized: "trophy.metal.gold")
+        case .silver: String(localized: "trophy.metal.silver")
+        case .bronze: String(localized: "trophy.metal.bronze")
         }
     }
 }

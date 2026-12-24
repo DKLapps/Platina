@@ -143,7 +143,8 @@ public final class WalkthroughService {
     }
 
     /// The game's collectibles found of how many, per kind; with `chapterId`, that chapter's
-    /// alone. Steps not built yet count as not found.
+    /// alone. Steps not built yet count as not found, but a kind PSN counts itself (the counter of
+    /// its trophy) shows at least PSN's number; that counter is the whole game's, never a chapter's.
     public func collectibles(gameId: String, chapterId: String? = nil) -> [CollectibleTally] {
         guard let plan = walkthrough(for: gameId) else { return [] }
         let chapters = plan.chapters.filter { chapterId == nil || $0.id == chapterId }
@@ -153,7 +154,10 @@ public final class WalkthroughService {
         )
         let built = chapters.compactMap { chapter(gameId: gameId, chapterId: $0.id) }
         let current = progress(of: gameId)
-        return CollectibleTally.tally(plan: scope, chapters: built, earned: current.earned, marks: current.marks)
+        let counters = chapterId == nil ? (try? store.trophyCounters(gameId: gameId)) ?? [] : []
+        return CollectibleTally.tally(
+            plan: scope, chapters: built, earned: current.earned, marks: current.marks, counters: counters
+        )
     }
 
     // MARK: Fetching and building

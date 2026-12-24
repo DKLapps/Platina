@@ -89,7 +89,7 @@ private struct YearStorySlide: View {
     var body: some View {
         switch slide {
         case .opening:
-            StorySlide(eyebrow: onlineId, title: title, message: String(localized: "year.story.opening"), tint: AppColors.accent) {
+            StorySlide(eyebrow: onlineId, title: title, message: String(localized: "year.story.opening"), tint: PlatinaColors.story(AppColors.accent)) {
                 // The best metal of the year.
                 TrophyCup(systemImage: TrophyCupStyle.symbol, tier: bestType.tier, isInteractive: false)
             }
@@ -98,7 +98,7 @@ private struct YearStorySlide: View {
                 eyebrow: title,
                 title: String(localized: "year.story.trophies"),
                 message: String(localized: "year.story.trophies.message \(review.gameCount) \(review.activeDays)"),
-                tint: TrophyType.gold.color
+                tint: PlatinaColors.story(TrophyType.gold.color)
             ) {
                 StoryNumber(value: Double(review.earned.total))
             }
@@ -107,7 +107,7 @@ private struct YearStorySlide: View {
                 eyebrow: title,
                 title: String(localized: "year.platinums.header"),
                 message: String(localized: "year.story.platinums.message \(review.platinums.count)"),
-                tint: TrophyType.platinum.color
+                tint: PlatinaColors.story(TrophyType.platinum.color)
             ) {
                 TrophyShelf(review.platinums.suffix(Self.shelfCount).reversed().map(TrophyShelf.Item.init(platinum:)), style: .cup)
             }
@@ -117,7 +117,7 @@ private struct YearStorySlide: View {
                     eyebrow: YearText.month(month.month),
                     title: String(localized: "year.bestMonth.header"),
                     message: String(localized: "profile.months.header"),
-                    tint: AppColors.accent
+                    tint: PlatinaColors.story(AppColors.accent)
                 ) {
                     VStack(spacing: AppSpacing.xl) {
                         StoryNumber(value: Double(month.count))
@@ -136,7 +136,7 @@ private struct YearStorySlide: View {
                     eyebrow: title,
                     title: String(localized: "year.rarest.header"),
                     message: "\(rarest.gameName) · \(TrophyMeta.rateText(rarest.earnedRate ?? 0))",
-                    tint: rarest.type.color
+                    tint: PlatinaColors.story(rarest.type.color)
                 ) {
                     VStack(spacing: AppSpacing.lg) {
                         picture(key: "trophy-row-\(rarest.id)", url: rarest.iconURL)
@@ -153,7 +153,7 @@ private struct YearStorySlide: View {
                     eyebrow: title,
                     title: String(localized: "year.longest.header"),
                     message: longest.name,
-                    tint: AppColors.Status.info
+                    tint: PlatinaColors.story(AppColors.Status.info)
                 ) {
                     VStack(spacing: AppSpacing.lg) {
                         picture(key: "game-\(longest.id)", url: longest.iconURL)
@@ -166,7 +166,7 @@ private struct YearStorySlide: View {
                 eyebrow: title,
                 title: String(localized: "year.story.streak"),
                 message: String(localized: "year.story.streak.message"),
-                tint: AppColors.Status.warning
+                tint: PlatinaColors.story(AppColors.Status.warning)
             ) {
                 StoryNumber(value: Double(review.bestStreak))
             }

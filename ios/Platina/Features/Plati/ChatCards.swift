@@ -89,9 +89,7 @@ private struct ChatChecklistCard: View {
                         walkthroughs.setStep(step.id, done: !done, gameId: gameId, chapterId: chapterId)
                     }
                     if hidden {
-                        DSButton(String(localized: "walkthrough.step.reveal"), systemImage: "eye", appearance: .flat, size: .small) {
-                            revealed.insert(step.id)
-                        }
+                        RevealStepButton { revealed.insert(step.id) }
                         .padding(.leading, AppSpacing.xxl + AppSpacing.sm)
                     }
                 }

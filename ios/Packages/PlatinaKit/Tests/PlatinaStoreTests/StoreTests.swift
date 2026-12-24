@@ -486,6 +486,17 @@ struct StoreTests {
         let ember = try #require(games.first { $0.name.hasPrefix("Emberfall") })
         #expect(ember.defined.total - ember.earned.total == 6)
         #expect(ember.trophiesToPlatinum == 4)
+        // Stored with the trophies; a store older than the field counts it once, the same.
+        #expect(ember.baseTrophiesLeft == 4)
+        ember.baseTrophiesLeft = nil
+        #expect(ember.trophiesToPlatinum == 4)
+        try store.countTrophiesLeft()
+        #expect(ember.baseTrophiesLeft == 4)
+        // Without DLC the game's own counts say it.
+        for game in games where !game.hasTrophyGroups && game.definedPlatinum > 0 && !game.isPlatinumEarned {
+            let left = game.trophies.count { $0.type != .platinum && !$0.isEarned }
+            #expect(game.trophiesToPlatinum == (left > 0 ? left : nil))
+        }
         // The platinum is on the shelf: nothing to count to.
         let starwake = try #require(games.first { $0.name == "Starwake" })
         #expect(starwake.trophiesToPlatinum == nil)
