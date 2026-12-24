@@ -375,7 +375,8 @@ struct PathChapter: View {
                         .font(AppTypography.body)
                         .foregroundStyle(AppColors.Text.primary)
                 } else {
-                    Text(verbatim: text.headline)
+                    // A title over the rest: without the sentence's dot.
+                    Text(verbatim: text.rest.isEmpty || !text.headline.hasSuffix(".") ? text.headline : String(text.headline.dropLast()))
                         .font(AppTypography.bodyEmphasis)
                         .foregroundStyle(AppColors.Text.primary)
                     if !text.rest.isEmpty {

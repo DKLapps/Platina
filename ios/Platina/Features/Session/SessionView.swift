@@ -159,6 +159,13 @@ private struct SessionHeader: View {
     let session: PlaySessionRecord
     let game: GameRecord?
 
+    /// "55 % → 58 %", and only the percent while it has not moved.
+    private var progress: Text {
+        let start = PercentText.whole(session.startProgress)
+        let now = PercentText.whole(game?.progress ?? session.startProgress)
+        return start == now ? Text("session.progress.still \(now)") : Text("session.progress \(start) \(now)")
+    }
+
     var body: some View {
         HStack(spacing: AppSpacing.lg) {
             RemotePhoto(key: "game-\(session.gameId)", url: game?.iconURL)
@@ -182,7 +189,7 @@ private struct SessionHeader: View {
                 if session.isPaused {
                     Badge(String(localized: "session.paused"), systemImage: "pause.fill", color: AppColors.Status.warning)
                 }
-                Text("session.progress \(PercentText.whole(session.startProgress)) \(PercentText.whole(game?.progress ?? session.startProgress))")
+                progress
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -307,6 +314,10 @@ struct SessionSummaryView: View {
     @State private var note = ""
     @State private var isSummarizing = false
 
+    private static func span(_ start: Int, _ end: Int) -> String {
+        start == end ? PercentText.whole(start) : "\(PercentText.whole(start)) → \(PercentText.whole(end))"
+    }
+
     var body: some View {
         let game = try? app.store.game(session.gameId)
         let trophies = session.earnedTrophyIds.compactMap { id in game?.trophies.first { $0.trophyId == id } }
@@ -333,7 +344,7 @@ struct SessionSummaryView: View {
                         .init(value: PlayTimeText.duration(session.playedSeconds), title: String(localized: "session.summary.time")),
                         .init(value: trophies.count.formatted(), title: CounterLabel.trophies(trophies.count)),
                         .init(
-                            value: "\(PercentText.whole(session.startProgress)) → \(PercentText.whole(session.endProgress ?? session.startProgress))",
+                            value: Self.span(session.startProgress, session.endProgress ?? session.startProgress),
                             title: String(localized: "session.summary.progress")
                         ),
                     ])
