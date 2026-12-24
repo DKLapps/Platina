@@ -13,7 +13,7 @@
 | Сессия | `LiveSessionBar` (+ `.liveSessionAccessory`), `RelativeTime(.clock)`, `ChecklistRow`, `.completionMoment`, `.celebration`, `.sparkleBurst` |
 | Журнал, лента | `ActivityTimeline`, `CalendarHeatmap`, `StreakCard` |
 | Статистика | `BarChart`, `LineChart`, `ChartSwitcher`, `MetricCard`, `InsightsStatCard` |
-| Чат | `ParticleCreature`, `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
+| Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCup`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |

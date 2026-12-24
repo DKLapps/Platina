@@ -351,7 +351,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить (%lld)"
+            "value": "Удалить (%d)"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собрано"
+            "value": "Готово"
           }
         }
       }

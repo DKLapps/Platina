@@ -13,6 +13,8 @@
 #   scripts/capture_screenshots.sh
 #   DEVICES=iphone LANGUAGES=ru scripts/capture_screenshots.sh
 #   SCREENS=game,plati scripts/capture_screenshots.sh
+#   APPEARANCES="light dark" scripts/capture_screenshots.sh   (light alone by default; the dark
+#                                       pictures go to <language>-dark beside the light ones)
 #
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +22,7 @@ cd "$(dirname "$0")/.."
 DEVICES="${DEVICES:-iphone ipad}"
 LANGUAGES="${LANGUAGES:-ru en}"
 SCREENS="${SCREENS:-}"
+APPEARANCES="${APPEARANCES:-light}"
 OUT_ROOT="screenshots/raw"
 RESULTS_ROOT="ios/build/screenshot-results"
 mkdir -p "$OUT_ROOT" "$RESULTS_ROOT"
@@ -61,14 +64,18 @@ for device in $DEVICES; do
   xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 \
     --cellularMode active --cellularBars 4 --wifiBars 3 2>/dev/null || true
 
+  for appearance in $APPEARANCES; do
+  xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
+  suffix=""
+  [[ "$appearance" == light ]] || suffix="-$appearance"
   for language in $LANGUAGES; do
     case "$language" in
       en) locale="en_US" ;;
       *) locale="ru_RU" ;;
     esac
-    result="$RESULTS_ROOT/$device-$language.xcresult"
+    result="$RESULTS_ROOT/$device-$language$suffix.xcresult"
     rm -rf "$result"
-    echo "▶ $language"
+    echo "▶ $language $appearance"
     TEST_RUNNER_SCREENSHOT_LANGUAGE="$language" \
     TEST_RUNNER_SCREENSHOT_LOCALE="$locale" \
     TEST_RUNNER_SCREENSHOT_SCREENS="$SCREENS" \
@@ -83,7 +90,7 @@ for device in $DEVICES; do
       CODE_SIGNING_ALLOWED=NO \
       2>&1 | grep -aE "Test [Cc]ase .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|error:" | head -40
 
-    dest="$OUT_ROOT/$device/$language"
+    dest="$OUT_ROOT/$device/$language$suffix"
     rm -rf "$dest"
     mkdir -p "$dest"
     export_dir="$(mktemp -d)"
@@ -114,12 +121,13 @@ print(f"  exported {count} screenshots -> {dest}")
 PY
     else
       echo "  ⚠️ could not export the attachments"
-      failures+=("$device-$language")
+      failures+=("$device-$language$suffix")
     fi
     rm -rf "$export_dir"
     if [[ -z "$(ls "$dest")" ]]; then
-      failures+=("$device-$language")
+      failures+=("$device-$language$suffix")
     fi
+  done
   done
   xcrun simctl shutdown "$udid" 2>/dev/null || true
 done

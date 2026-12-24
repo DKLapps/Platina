@@ -124,7 +124,7 @@ struct WalkthroughBuildingCard: View {
 
     var body: some View {
         HStack(spacing: AppSpacing.md) {
-            ParticleCreature(mood: .working(progress: WalkthroughText.buildProgress(step)), style: .compact)
+            PlatiCreature(mood: .working(progress: WalkthroughText.buildProgress(step)), style: .compact)
                 .frame(width: AppIconSize.xxl, height: AppIconSize.xxl)
                 .accessibilityHidden(true)
             Text(verbatim: WalkthroughText.buildStep(step))

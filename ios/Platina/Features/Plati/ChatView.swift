@@ -144,7 +144,7 @@ struct ChatView: View {
 
     private var intro: some View {
         VStack(spacing: AppSpacing.lg) {
-            ParticleCreature(mood: .happy, style: .hero, isInteractive: true)
+            PlatiCreature(mood: .happy, style: .hero, isInteractive: true)
                 .frame(width: 180, height: 180)
                 // Still while the person types: the keyboard's own animation and the field come
                 // first.
@@ -226,7 +226,7 @@ private struct RespondingView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             if thread.streamingText.isEmpty {
                 HStack(spacing: AppSpacing.sm) {
-                    ParticleCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
+                    PlatiCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
                         .frame(width: 32, height: 32)
                         .accessibilityHidden(true)
                     Text(stepText)
