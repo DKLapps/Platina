@@ -40,7 +40,7 @@ struct OnboardingView: View {
                     title: String(localized: "onboarding.plati.title"),
                     message: String(localized: "onboarding.plati.message")
                 ) { size in
-                    ParticleCreature(mood: .happy, style: .hero, isInteractive: true)
+                    PlatiCreature(mood: .happy, style: .hero, isInteractive: true)
                         .frame(width: size * 1.4, height: size * 1.4)
                         .accessibilityHidden(true)
                 }

@@ -144,7 +144,7 @@ struct ChatView: View {
 
     private var intro: some View {
         VStack(spacing: AppSpacing.lg) {
-            ParticleCreature(mood: .happy, style: .hero, isInteractive: true)
+            PlatiCreature(mood: .happy, style: .hero, isInteractive: true)
                 .frame(width: 180, height: 180)
                 // Still while the person types: the keyboard's own animation and the field come
                 // first.
@@ -226,7 +226,7 @@ private struct RespondingView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             if thread.streamingText.isEmpty {
                 HStack(spacing: AppSpacing.sm) {
-                    ParticleCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
+                    PlatiCreature(mood: thread.step == nil ? .thinking : .working(progress: 0.5), style: .compact)
                         .frame(width: 32, height: 32)
                         .accessibilityHidden(true)
                     Text(stepText)
@@ -319,6 +319,7 @@ private struct InlineRetry: View {
 struct PlatiView: View {
     @Environment(AppModel.self) private var app
     @State private var isConfirmingClear = false
+    @State private var isShowingWardrobe = false
 
     var body: some View {
         let thread = app.assistant.thread(gameId: nil)
@@ -334,6 +335,13 @@ struct PlatiView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        isShowingWardrobe = true
+                    } label: {
+                        Label(String(localized: "plati.wardrobe.title"), symbol: "hanger")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         isConfirmingClear = true
                     } label: {
                         Label(String(localized: "plati.new"), symbol: "square.and.pencil")
@@ -343,6 +351,15 @@ struct PlatiView: View {
             }
             .confirmationDialog(Text("plati.new.confirm"), isPresented: $isConfirmingClear, titleVisibility: .visible) {
                 Button(String(localized: "plati.new"), role: .destructive) { thread.clear() }
+            }
+            .navigationDestination(isPresented: $isShowingWardrobe) {
+                PlatiWardrobeView()
+            }
+            .task {
+                guard ScreenshotDemo.screen?.triesOn != nil else { return }
+                // As a person would: from the chat, once it is on the screen.
+                try? await Task.sleep(for: .seconds(2))
+                isShowingWardrobe = true
             }
         }
     }

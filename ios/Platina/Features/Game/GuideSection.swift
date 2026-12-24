@@ -79,7 +79,7 @@ struct GuideSection: View {
 
     private func building(_ step: String) -> some View {
         HStack(spacing: AppSpacing.md) {
-            ParticleCreature(mood: .working(progress: progress(of: step)), style: .compact)
+            PlatiCreature(mood: .working(progress: progress(of: step)), style: .compact)
                 .frame(width: 40, height: 40)
                 .accessibilityHidden(true)
             Text(stepText(step))

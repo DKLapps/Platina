@@ -14,7 +14,7 @@ struct SignInView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AppSpacing.xxl) {
-                ParticleCreature(mood: isSigningIn ? .thinking : .happy, style: .hero, isInteractive: true)
+                PlatiCreature(mood: isSigningIn ? .thinking : .happy, style: .hero, isInteractive: true)
                     .frame(width: 220, height: 220)
                     // Still under the sign-in sheets: a sheet leaves this screen in the window,
                     // and the creature drew every frame behind Sony's page.

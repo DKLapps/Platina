@@ -138,7 +138,12 @@ jobs:
           xcrun simctl list devices | grep "$DEVICE_ID" || true
           python3 ../scripts/hang_probe.py --device "$DEVICE_ID" \
             --app build/Build/Products/Debug-iphonesimulator/Platina.app \
-            --out "$RUNNER_TEMP/hang-probe" pathGame path library game plati profile
+            --out "$RUNNER_TEMP/hang-probe" pathGame path library game plati profile wardrobe || HUNG=1
+          # The wardrobe again while it opens: nine still Platis are drawn then.
+          python3 ../scripts/hang_probe.py --device "$DEVICE_ID" --wait 12 \
+            --app build/Build/Products/Debug-iphonesimulator/Platina.app \
+            --out "$RUNNER_TEMP/hang-open" wardrobe || true
+          exit "${HUNG:-0}"
 
       - name: Run package tests on a simulator
         working-directory: ios/Packages/PlatinaKit
