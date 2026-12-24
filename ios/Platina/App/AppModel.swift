@@ -54,6 +54,21 @@ final class AppModel {
         let isPlatinum: Bool
     }
 
+    /// The game running on the console now, as PSN says.
+    private(set) var runningGameId: String?
+    /// What happened in the last play the app saw by itself, until the person closes it.
+    private(set) var sinceLastTime: SinceLastTime?
+
+    struct SinceLastTime: Equatable {
+        let sessionId: String
+        let gameId: String
+        let seconds: Double
+        let trophyNames: [String]
+    }
+
+    func dismissSinceLastTime() { sinceLastTime = nil }
+    func openSinceLastTimeNote() {}
+
     /// A platinum just earned, until its moment is on the screen (PlatinumMoment.swift).
     private(set) var platinumMoment: PlatinumMoment?
     /// The game whose picture to share, chosen on its platinum's moment.
