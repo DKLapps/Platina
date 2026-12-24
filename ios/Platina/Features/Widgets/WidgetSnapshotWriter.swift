@@ -58,7 +58,6 @@ enum WidgetSnapshotWriter {
                 "stepEmpty": String(localized: "widget.step.empty"),
                 "stepDone": String(localized: "walkthrough.activity.done"),
                 "sessionStart": String(localized: "control.session.start"),
-                "sessionRunning": String(localized: "control.session.running"),
             ],
             step: step,
             session: session

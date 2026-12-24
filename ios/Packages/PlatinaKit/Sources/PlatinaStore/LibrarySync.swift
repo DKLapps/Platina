@@ -32,6 +32,8 @@ public final class LibrarySync {
     /// Trophies a sync found earned since the store last saw them (not on a first fill): the
     /// background refresh tells the person about them.
     @ObservationIgnored public var onNewTrophies: (([TrophyRecord]) -> Void)?
+    /// The journal got what was played with the app closed (`PlayJournal`).
+    @ObservationIgnored public var onJournaled: (([PlaySessionRecord]) -> Void)?
     /// After every finished sync: the widgets' snapshot follows.
     @ObservationIgnored public var onSynced: (() -> Void)?
 
@@ -101,6 +103,7 @@ public final class LibrarySync {
             pendingGames = plan.deferred
 
             try await syncPlayTime()
+            try store.tidyJournal()
 
             let finished = now()
             try store.markSynced(at: finished)
@@ -122,7 +125,7 @@ public final class LibrarySync {
         pendingGames = 0
         lastSyncedAt = nil
         presenceCheckedAt = nil
-        presenceGameId = nil
+        presenceState = .unknown
     }
 
     /// The trophies of one game now, when its screen opens and they are missing or behind.
@@ -170,39 +173,54 @@ public final class LibrarySync {
     }
 
     /// The time played, now: at the start and the end of a session.
-    public func refreshPlayTime() async {
+    /// - Parameter startingGameId: The game a session is about to start in. Time PSN has just added to
+    ///   it is the start of that session, seen late: it comes back instead of going into the journal.
+    @discardableResult
+    public func refreshPlayTime(startingGameId: String? = nil) async -> PlayGrowth? {
         do {
-            try await syncPlayTime()
+            return try await syncPlayTime(startingGameId: startingGameId)
         } catch {
             fail(error)
+            return nil
         }
     }
 
     @ObservationIgnored private var presenceCheckedAt: Date?
-    @ObservationIgnored private var presenceGameId: String?
+    @ObservationIgnored private var presenceState = ConsoleState.unknown
 
-    /// The stored game running on the console now, if any. PSN is asked at most every three
-    /// minutes; the answer is kept in between.
-    public func runningGame(force: Bool = false) async -> String? {
-        if !force, let checked = presenceCheckedAt, now().timeIntervalSince(checked) < 180 {
-            return presenceGameId
+    /// What runs on the console now. PSN is asked at most every three minutes; in between the last
+    /// answer comes back, not `isFresh`.
+    public func console(force: Bool = false) async -> (state: ConsoleState, isFresh: Bool) {
+        if !force, let checked = presenceCheckedAt, now().timeIntervalSince(checked) < Self.presenceInterval {
+            return (presenceState, false)
         }
         presenceCheckedAt = now()
-        guard let presence = try? await client.presence(), let running = presence.runningGame else {
-            presenceGameId = nil
-            return nil
+        guard let presence = try? await client.presence() else {
+            // No network, or the person hides what they play: that says nothing about the game.
+            presenceState = .unknown
+            return (.unknown, true)
+        }
+        guard let running = presence.runningGame else {
+            presenceState = .idle
+            return (.idle, true)
         }
         var links = (try? store.titleLinks()) ?? [:]
         if links[running.npTitleId] == nil {
             if let answer = try? await client.trophyLinks(forTitleIds: [running.npTitleId]) {
                 try? store.save(links: answer, asked: [running.npTitleId], at: now())
                 links = (try? store.titleLinks()) ?? links
+            } else {
+                // Which game it is is not known: it may be the session's.
+                presenceState = .unknown
+                return (.unknown, true)
             }
         }
         let gameId = links[running.npTitleId]?.first { (try? store.game($0)) != nil }
-        presenceGameId = gameId
-        return gameId
+        presenceState = gameId.map(ConsoleState.game) ?? .otherGame
+        return (presenceState, true)
     }
+
+    static let presenceInterval: TimeInterval = 180
 
     /// How many games' trophies a sync fetches between two saves.
     static let gamesPerSave = 5
@@ -220,7 +238,8 @@ public final class LibrarySync {
 
     /// The time played. Only a session or rate-limit error stops the sync: without the game
     /// list the library is still whole.
-    private func syncPlayTime() async throws {
+    @discardableResult
+    private func syncPlayTime(startingGameId: String? = nil) async throws -> PlayGrowth? {
         do {
             // PS5 and PS4 titles alike (the game list asks for both): a PS4 game's time, cover and
             // art come only through its title's link to the trophy list.
@@ -230,11 +249,18 @@ public final class LibrarySync {
                 let links = try await client.trophyLinks(forTitleIds: unlinked)
                 try store.save(links: links, asked: unlinked, at: now())
             }
-            try store.save(playTime: PlayTimeLinker.playTime(played: played, links: try store.titleLinks()))
+            var grown = try store.save(playTime: PlayTimeLinker.playTime(played: played, links: try store.titleLinks()))
+            var starting: PlayGrowth?
+            if let index = grown.firstIndex(where: { $0.gameId == startingGameId && PlayJournal.isStillPlaying($0, now: now()) }) {
+                starting = grown.remove(at: index)
+            }
+            let journaled = try store.journal(grown)
+            if !journaled.isEmpty { onJournaled?(journaled) }
+            return starting
         } catch let error as PSNError {
             switch error {
             case .sessionExpired, .notSignedIn, .rateLimited: throw error
-            default: return
+            default: return nil
             }
         }
     }

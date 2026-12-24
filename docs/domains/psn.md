@@ -32,7 +32,7 @@
 | Мои трофеи: получен ли, дата, прогресс счётчика на PS5 («37 из 50») | `trophy/v1/users/me/npCommunicationIds/{id}/trophyGroups/all/trophies` |
 | Уровень трофеев профиля, итоги по типам | `trophy/v1/users/me/trophySummary` |
 | Время в игре (с точностью до секунды), первый и последний запуск, число запусков, обложки | `gamelist/v2/users/me/titles` (только PS4 и PS5) |
-| Что запущено на консоли прямо сейчас | `userProfile/v1/internal/users/me/basicPresences` |
+| Что запущено на консоли прямо сейчас (не чаще раза в три минуты) | `userProfile/v1/internal/users/me/basicPresences` |
 | Поиск по каталогу PlayStation Store (игры PS5 и PS4: название, платформы, арт, id игры) | GraphQL `graphql/v1/op`, `metGetContextSearchResults` (сохранённый хэш приложения PlayStation) |
 
 Трофеи любой игры (без игрока) отдаёт тот же `trophy/v1/npCommunicationIds/{id}/…`. Но связь

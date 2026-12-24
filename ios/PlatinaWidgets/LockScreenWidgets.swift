@@ -120,14 +120,14 @@ private struct DoneButton: View {
 
 // MARK: - Control Center
 
-/// "Start a session" in Control Center, on the lock screen and on the Action button: opens the
-/// app on the running session, or on a new one in the game the person plays.
+/// "What's next" in Control Center, on the lock screen and on the Action button: opens the app on
+/// the step to do now, in the running session's game or else in the one the person plays.
 struct SessionControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "dakacom.Platina.Session", provider: SessionControlProvider()) { value in
             ControlWidgetButton(action: StartSessionIntent()) {
                 // Control Center draws only Apple's symbols, as Siri does (CLAUDE.md, DesignKit).
-                Label(value.title, systemImage: value.isRunning ? "gamecontroller.fill" : "play.fill") // design-lint:ignore Control Center draws only Apple symbols
+                Label(value.title, systemImage: value.isRunning ? "gamecontroller.fill" : "arrow.forward.circle.fill") // design-lint:ignore Control Center draws only Apple symbols
             }
         }
         .displayName("control.session.name")
@@ -150,8 +150,8 @@ struct SessionControlProvider: ControlValueProvider {
         let session = snapshot?.session
         let title: String
         if let session, let snapshot {
-            // "Session: Astro Bot" while it runs; the game it starts otherwise.
-            title = "\(snapshot.title(session.isRunning ? "sessionRunning" : "sessionStart")): \(session.gameName)"
+            // "What's next: Astro Bot".
+            title = "\(snapshot.title("sessionStart")): \(session.gameName)"
         } else {
             title = String(localized: "control.session.name")
         }

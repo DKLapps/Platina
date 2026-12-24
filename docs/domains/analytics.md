@@ -22,7 +22,7 @@
 | `Application Installed`, `Application Opened`, `Application Backgrounded` | SDK сам |
 | `onboarding_done` | первый запуск пройден: вход есть, первая библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); один раз на установку, после `psn_signed_in` |
 | `psn_signed_in` | вход в PSN (`AppModel.signIn`) |
-| `session_started` | начата сессия (`AppModel.startSession`) |
+| `session_started` | сессия началась сама: игра запущена на консоли, приложение открыто (`SessionTracker.onStarted`); записи журнала по времени PSN не считаются |
 | `plati_message` | сообщение Плати (`ChatView`) |
 | `app_error` | `area`: `sign_in`, `session_expired`, `plati`; тип и код ошибки, без текста |
 | `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) |

@@ -10,7 +10,7 @@
 | Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `ScoreCard` (сложность), `InfoTip` (откуда цифра) |
 | Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
-| Сессия | `LiveSessionBar` (+ `.liveSessionAccessory`), `RelativeTime(.clock)`, `ChecklistRow`, `.completionMoment`, `.celebration`, `.sparkleBurst` |
+| Сессия | `RelativeTime(.clock)`, `ChecklistRow`, `.completionMoment`, `.celebration`, `.sparkleBurst` |
 | Журнал, лента | `ActivityTimeline`, `CalendarHeatmap`, `StreakCard` |
 | Статистика | `BarChart`, `LineChart`, `ChartSwitcher`, `MetricCard`, `InsightsStatCard` |
 | Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |

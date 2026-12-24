@@ -576,6 +576,18 @@ public final class PlaySessionRecord {
         return end - start
     }
 
+    /// The stretch of PSN's count a finished session covers, nil where PSN had not both ends.
+    public var playSpan: ClosedRange<Double>? {
+        guard let start = startPlaySeconds, let end = endPlaySeconds, end >= start else { return nil }
+        return start...end
+    }
+
+    /// How long a finished session was: PSN's count where it has one, else the clock.
+    public var playedSeconds: Double {
+        if let psnSeconds, psnSeconds > 0 { return psnSeconds }
+        return elapsed(at: endedAt ?? startedAt)
+    }
+
     public func isGoalDone(_ trophyId: Int) -> Bool {
         earnedTrophyIds.contains(trophyId) || checkedGoalTrophyIds.contains(trophyId)
     }

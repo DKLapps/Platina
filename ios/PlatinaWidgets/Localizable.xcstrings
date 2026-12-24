@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starts a session in the game you play."
+            "value": "Opens the next step in your game."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начинает сессию в игре, в которую вы играете."
+            "value": "Открывает следующий шаг в вашей игре."
           }
         }
       }
@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platina session"
+            "value": "What's next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сессия Platina"
+            "value": "Что дальше"
           }
         }
       }
@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens a session in the game you play."
+            "value": "Opens the next step in your game."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает сессию в игре, в которую вы играете."
+            "value": "Открывает следующий шаг в вашей игре."
           }
         }
       }
@@ -58,13 +58,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a session"
+            "value": "What's next"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начать сессию"
+            "value": "Что дальше"
           }
         }
       }

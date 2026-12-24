@@ -282,9 +282,18 @@ public final class LibraryStore {
         try commit()
     }
 
-    public func save(playTime: [String: PlayTime]) throws {
+    /// The time played, as PSN has it now. Returns the games whose time grew since the store last saw
+    /// it: what the journal is written from.
+    @discardableResult
+    public func save(playTime: [String: PlayTime]) throws -> [PlayGrowth] {
+        var grown: [PlayGrowth] = []
         for game in try games() {
             guard let time = playTime[game.id] else { continue }
+            if let growth = PlayJournal.growth(
+                gameId: game.id, from: game.playSeconds, since: game.lastPlayed, to: time.seconds, until: time.lastPlayed
+            ) {
+                grown.append(growth)
+            }
             game.assign(\.playSeconds, time.seconds)
             game.assign(\.firstPlayed, time.firstPlayed)
             game.assign(\.lastPlayed, time.lastPlayed)
@@ -296,6 +305,7 @@ public final class LibraryStore {
             game.assign(\.characterURLString, time.heroLayers?.character.absoluteString)
         }
         try commit()
+        return grown
     }
 
     /// Everything PSN gave: on sign-out, or when another account signs in. The person's own data
@@ -477,7 +487,9 @@ public final class LibraryStore {
     }
 
     /// Starts a session in a game; a session still running in another game ends first.
-    public func startSession(gameId: String, at date: Date) throws -> PlaySessionRecord {
+    /// - Parameter startPlaySeconds: PSN's count at the start, where the game was on before the app
+    ///   looked; else the count it has now.
+    public func startSession(gameId: String, at date: Date, startPlaySeconds: Double? = nil) throws -> PlaySessionRecord {
         if let running = try runningSession() {
             finish(running, at: date)
         }
@@ -488,7 +500,7 @@ public final class LibraryStore {
             gameName: game?.name ?? "",
             startedAt: date,
             startProgress: game?.progress ?? 0,
-            startPlaySeconds: game?.playSeconds
+            startPlaySeconds: startPlaySeconds ?? game?.playSeconds
         )
         // The goals the last session of this game did not reach carry over.
         if let previous = try sessions(gameId: gameId, limit: 1).first {
@@ -515,6 +527,118 @@ public final class LibraryStore {
         let game = try? self.game(session.gameId)
         session.endProgress = game?.progress
         session.endPlaySeconds = game?.playSeconds
+    }
+
+    public func deleteSession(_ session: PlaySessionRecord) throws {
+        context.delete(session)
+        try context.save()
+    }
+
+    // MARK: The journal of what was played with the app closed
+
+    /// Writes the time that grew into the journal: into the session it goes on from, or as a finished
+    /// session of its own; what a session already has is left alone (`PlayJournal`). Returns the
+    /// sessions written or made longer.
+    @discardableResult
+    public func journal(_ growths: [PlayGrowth]) throws -> [PlaySessionRecord] {
+        var written: [PlaySessionRecord] = []
+        for growth in growths {
+            guard let game = try game(growth.gameId) else { continue }
+            let finished = try sessions(gameId: growth.gameId, limit: 60)
+            let running = try runningSession().flatMap { $0.gameId == growth.gameId ? $0 : nil }
+            if running == nil,
+               let last = finished.max(by: { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }),
+               let endedAt = last.endedAt, let endPlaySeconds = last.endPlaySeconds,
+               PlayJournal.continues(endedAt: endedAt, endPlaySeconds: endPlaySeconds, growth: growth) {
+                last.endPlaySeconds = growth.to
+                last.endedAt = max(endedAt, growth.until)
+                last.endProgress = game.progress
+                attachEarned(to: last, from: last.startedAt)
+                written.append(last)
+                continue
+            }
+            let spans = finished.compactMap(\.playSpan) + (running.map { [($0.startPlaySeconds ?? 0)...Double.infinity] } ?? [])
+            guard let span = PlayJournal.uncovered(growth, by: spans) else { continue }
+            let entry = PlayJournal.entry(for: growth, span)
+            // Already here from another device.
+            guard try session(entry.sessionId) == nil else { continue }
+            let session = PlaySessionRecord(
+                sessionId: entry.sessionId,
+                gameId: game.id,
+                gameName: game.name,
+                // Under a second of chance: two devices that journal one evening keep the same one
+                // of the two (`PlayJournal.redundant`).
+                startedAt: entry.startedAt.addingTimeInterval(-Double.random(in: 0..<1)),
+                startProgress: game.progress,
+                startPlaySeconds: span.lowerBound
+            )
+            session.endedAt = entry.endedAt
+            session.endPlaySeconds = span.upperBound
+            session.endProgress = game.progress
+            context.insert(session)
+            attachEarned(to: session, from: growth.since)
+            session.startProgress = max(0, game.progress - progressShare(of: session.earnedTrophyIds, in: game))
+            written.append(session)
+        }
+        if !written.isEmpty { try context.save() }
+        return written
+    }
+
+    /// Removes the journal's entries that the game's other sessions already tell: another device's
+    /// arrive with iCloud.
+    public func tidyJournal() throws {
+        let finished = try context.fetch(FetchDescriptor<PlaySessionRecord>(predicate: #Predicate { $0.endedAt != nil }))
+        var isChanged = false
+        for (_, sessions) in Dictionary(grouping: finished, by: \.gameId) where sessions.contains(where: { PlayJournal.isJournaled($0.sessionId) }) {
+            let known = sessions.filter { $0.playSpan != nil }
+            let kept = known.map { session in
+                PlayJournal.Kept(
+                    sessionId: session.sessionId, startedAt: session.startedAt, span: session.playSpan ?? 0...0,
+                    hasWords: !session.note.isEmpty || session.summary != nil
+                )
+            }
+            for index in PlayJournal.redundant(kept) {
+                context.delete(known[index])
+                isChanged = true
+            }
+        }
+        if isChanged { try context.save() }
+    }
+
+    /// The trophies earned while the session ran join it: the sync may have seen them first.
+    public func attachEarned(to session: PlaySessionRecord) throws {
+        attachEarned(to: session, from: session.startedAt.addingTimeInterval(-60))
+        if context.hasChanges { try context.save() }
+    }
+
+    private func attachEarned(to session: PlaySessionRecord, from start: Date) {
+        guard let endedAt = session.endedAt, let game = try? game(session.gameId) else { return }
+        // PSN dates a trophy and the last play apart by a little.
+        let window = start...max(start, endedAt.addingTimeInterval(5 * 60))
+        let earned = game.trophies
+            .filter { trophy in trophy.isEarned && (trophy.earnedAt.map(window.contains) ?? false) }
+            .sorted { ($0.earnedAt ?? .distantPast) < ($1.earnedAt ?? .distantPast) }
+            .map(\.trophyId)
+        let missing = earned.filter { !session.earnedTrophyIds.contains($0) }
+        if !missing.isEmpty { session.earnedTrophyIds += missing }
+    }
+
+    /// What share of the game's progress the trophies are, in percent, by PSN's points.
+    private func progressShare(of trophyIds: [Int], in game: GameRecord) -> Int {
+        func points(_ trophies: [TrophyRecord]) -> Double {
+            trophies.reduce(0) { total, trophy in
+                switch trophy.type {
+                case .bronze: total + 15
+                case .silver: total + 30
+                case .gold: total + 90
+                case .platinum: total
+                }
+            }
+        }
+        let all = points(game.trophies)
+        guard all > 0 else { return 0 }
+        let ids = Set(trophyIds)
+        return Int((points(game.trophies.filter { ids.contains($0.trophyId) }) / all * 100).rounded())
     }
 
     public func pause(_ session: PlaySessionRecord, at date: Date) throws {

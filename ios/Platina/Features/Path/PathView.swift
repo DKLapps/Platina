@@ -91,6 +91,7 @@ struct PathView: View {
             .background(AppColors.Background.page)
             .navigationTitle(Text("path.title"))
             .dsRefreshable {
+                await app.watchConsole(force: true)
                 await app.sync.sync(force: true)
             }
             .navigationDestination(item: $route) { route in
@@ -260,7 +261,7 @@ struct SessionRow: View {
             meta: [
                 MetaLine([
                     .text(session.startedAt.formatted(date: .abbreviated, time: .shortened)),
-                    .label(PlayTimeText.duration(session.elapsed(at: session.endedAt ?? Date())), systemImage: "clock"),
+                    .label(PlayTimeText.duration(session.playedSeconds), systemImage: "clock"),
                     .label(session.earnedTrophyIds.count.formatted(), systemImage: "trophy.fill"),
                 ]),
             ],
