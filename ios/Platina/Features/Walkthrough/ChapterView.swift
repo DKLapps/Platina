@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaCore
 import PlatinaAssistant
 import PlatinaStore
 
@@ -80,6 +81,7 @@ struct ChapterView: View {
             }
         }
         .task(id: chapterId) {
+            ProductAnalytics.shared.capture(.guideOpened(.chapter))
             await walkthroughs.fetchCachedChapter(gameId: gameId, chapterId: chapterId)
             let isCurrent = walkthroughs.position(gameId: gameId)?.currentChapterId == chapterId
             if isCurrent, walkthroughs.chapter(gameId: gameId, chapterId: chapterId) == nil {
@@ -171,7 +173,7 @@ struct ChapterView: View {
                 case .building(let step):
                     WalkthroughBuildingCard(step: step)
                 case .failed(let code):
-                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: true), code: code) {
+                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: true), code: code, source: .chapter) {
                         Task { await walkthroughs.buildChapter(gameId: gameId, chapterId: chapter.id) }
                     }
                 case .idle:

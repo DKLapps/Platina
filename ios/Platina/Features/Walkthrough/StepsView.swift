@@ -77,6 +77,7 @@ struct StepsView: View {
                 }
             }
         }
+        .task { ProductAnalytics.shared.capture(.guideOpened(.chapter)) }
         .task {
             await walkthroughs.fetchCached(gameId: gameId)
             if chapterId == nil { chapterId = startChapterId }
@@ -419,7 +420,7 @@ private struct StepsLoading: View {
                     case .building(let step):
                         WalkthroughBuildingCard(step: step)
                     case .failed(let code):
-                        BuildFailureBanner(text: WalkthroughText.failure(code, steps: true), code: code, retry: onBuild)
+                        BuildFailureBanner(text: WalkthroughText.failure(code, steps: true), code: code, source: .chapter, retry: onBuild)
                     case .idle:
                         DSButton(String(localized: "walkthrough.steps.build"), systemImage: "sparkles", fullWidth: true, action: onBuild)
                     }

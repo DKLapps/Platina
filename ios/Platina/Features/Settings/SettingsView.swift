@@ -2,6 +2,7 @@ import SwiftUI
 import DesignTokens
 import DesignSupport
 import DesignComponents
+import PlatinaCore
 import PlatinaStore
 import PSNKit
 
@@ -90,7 +91,7 @@ struct SettingsView: View {
         .background(AppColors.Background.page)
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .proSheet(isPresented: $isShowingPro)
+        .proSheet(isPresented: $isShowingPro, from: .settings)
         .sheet(isPresented: $isShowingAlertsSignIn) {
             SonyLoginSheet { result in
                 isShowingAlertsSignIn = false

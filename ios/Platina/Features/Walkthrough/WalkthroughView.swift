@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaCore
 import PlatinaAssistant
 import PlatinaStore
 
@@ -37,7 +38,7 @@ struct WalkthroughSection: View {
                 case .building(let step):
                     WalkthroughBuildingCard(step: step)
                 case .failed(let code):
-                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: false), code: code) {
+                    BuildFailureBanner(text: WalkthroughText.failure(code, steps: false), code: code, source: .walkthrough) {
                         Task { await walkthroughs.build(gameId: game.id) }
                     }
                 case .idle:

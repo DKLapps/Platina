@@ -163,6 +163,27 @@ struct AssistantStoreTests {
         #expect(thread.messages.first?.failed == false)
     }
 
+    @Test("The statistics hear of the person's messages and how each ended, not of the app's own")
+    func turnsAreReported() async throws {
+        let (assistant, _, _, _) = try await makeAssistant([
+            [.error(code: "pro", retryable: false)],
+            [answer("Привет!")],
+            [answer("Удачной игры!")],
+        ])
+        var turns: [ChatTurn] = []
+        var places: [Bool] = []
+        assistant.onTurn = { isGame, turn in
+            places.append(isGame)
+            turns.append(turn)
+        }
+        let thread = assistant.thread(gameId: nil)
+        await thread.send("Привет")
+        await thread.retry()
+        await thread.send("Начинаю сессию", as: .event)
+        #expect(turns == [.asked(hasPhoto: false), .failed("pro"), .answered])
+        #expect(places == [false, false, false])
+    }
+
     @Test("The free limit is not a failed message, and the question goes again with Pro")
     func freeLimit() async throws {
         let (assistant, _, _, _) = try await makeAssistant([
@@ -215,11 +236,15 @@ struct AssistantStoreTests {
     @Test("get_guide builds the guide once and keeps it")
     func guide() async throws {
         let (assistant, _, _, _) = try await makeAssistant([])
+        var reports: [BuildReport] = []
+        assistant.guides.onBuild = { reports.append($0) }
         #expect(assistant.guides.guide(for: "NPWR28536_00") == nil)
         let built = await assistant.guides.guideBuildingIfNeeded(gameId: "NPWR28536_00")
         #expect(built?.summary.difficulty == 4)
         #expect(assistant.guides.guide(for: "NPWR28536_00")?.tip(for: 12)?.text == "Играйте в кости.")
         #expect(assistant.guides.state(for: "NPWR28536_00") == .idle)
+        _ = await assistant.guides.guideBuildingIfNeeded(gameId: "NPWR28536_00")
+        #expect(reports == [.requested, .ready])
     }
 }
 #endif

@@ -125,8 +125,13 @@ struct WalkthroughStoreTests {
     func chapter() async throws {
         let server = ScriptedWalkthroughs()
         let (service, store) = try await makeService(server)
+        var reports: [String] = []
+        service.onBuild = { isChapter, report in reports.append("\(isChapter ? "chapter" : "plan") \(report)") }
+        var ticks = 0
+        service.onStepDone = { ticks += 1 }
         let steps = await service.chapterBuildingIfNeeded(gameId: gameId, chapterId: "c2")
         #expect(steps?.steps.count == 3)
+        #expect(reports == ["plan requested", "plan ready", "chapter requested", "chapter ready"])
         #expect(server.builds.plans == 1)
         #expect(server.builds.chapters == ["c2"])
         #expect(service.chapter(gameId: gameId, chapterId: "c2")?.steps.first?.text == "Иди налево.")
@@ -138,6 +143,10 @@ struct WalkthroughStoreTests {
         // Its trophy is earned: done without a tick.
         #expect(service.isStepDone(try #require(steps?.steps.last), gameId: gameId, chapterId: "c2"))
         #expect(try store.walkthroughMarks(gameId: gameId).checkedSteps == ["c2/s1"])
+
+        service.setStep("s1", done: false, gameId: gameId, chapterId: "c2")
+        #expect(ticks == 1)
+        service.setStep("s1", done: true, gameId: gameId, chapterId: "c2")
 
         _ = await service.buildChapter(gameId: gameId, chapterId: "c2", refresh: true)
         #expect(try store.walkthroughMarks(gameId: gameId).checkedSteps.isEmpty)

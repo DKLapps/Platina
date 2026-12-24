@@ -2,6 +2,7 @@ import SwiftUI
 import DesignTokens
 import DesignComponents
 import PSNKit
+import PlatinaCore
 
 /// The first screen: what the app shows once signed in (two made-up games), Plati, and the two ways
 /// to sign in to PSN. The sign-in button is on the screen whatever the text size.
@@ -53,6 +54,7 @@ struct SignInView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PinnedBar(showsDivider: false) {
                 DSButton(String(localized: "signIn.psn"), fullWidth: true, isLoading: isSigningIn) {
+                    ProductAnalytics.shared.capture(.signInStarted(.sony))
                     isShowingSonyLogin = true
                 }
                 if !isLargeText { otherWays }
@@ -79,7 +81,7 @@ struct SignInView: View {
         }
         .sheet(isPresented: $isShowingNPSSO) {
             NPSSOSheet { token in
-                try await model.signIn(npsso: token)
+                try await model.signIn(npsso: token, method: .npsso)
             }
         }
     }
@@ -94,6 +96,7 @@ struct SignInView: View {
                 .foregroundStyle(AppColors.Text.secondary)
                 .multilineTextAlignment(.center)
             Button {
+                ProductAnalytics.shared.capture(.signInStarted(.npsso))
                 isShowingNPSSO = true
             } label: {
                 Text("signIn.npsso")
@@ -113,6 +116,7 @@ struct SignInView: View {
     private func signIn(with result: SonyLoginResult) async {
         errorMessage = nil
         guard case .npsso(let token) = result else {
+            ProductAnalytics.shared.error(.signIn, reason: "no_token")
             errorMessage = String(localized: "error.signInFailed")
             return
         }

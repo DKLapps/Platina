@@ -4,6 +4,15 @@ import Observation
 import SwiftData
 import PlatinaAssistant
 
+/// How a build of a guide, a walkthrough or a chapter goes, for the anonymous statistics
+/// (docs/domains/analytics.md): no game in it.
+public enum BuildReport: Equatable, Sendable {
+    case requested
+    case ready
+    /// The failure's short code.
+    case failed(String)
+}
+
 /// Guides to games (docs/assistant.md §4): the stored one first, then the server's cache, then
 /// a build (Stratege.ru and the web, a minute or two). A build costs money, so it runs when the
 /// person asks for it or Plati needs it, never on its own.
@@ -19,6 +28,9 @@ public final class GuideService {
     public private(set) var states: [String: BuildState] = [:]
     /// Bumped on every stored guide, so views reading `guide(for:)` redraw.
     public private(set) var revision = 0
+
+    /// Called as a build starts and ends, whoever asked for it (the person or Plati).
+    @ObservationIgnored public var onBuild: ((BuildReport) -> Void)?
 
     private let store: LibraryStore
     private let transport: (any AssistantTransport)?
@@ -81,8 +93,20 @@ public final class GuideService {
         if case .building = state(for: gameId) { return nil }
         let request = GuideRequest(language: language, refresh: refresh, game: game)
         states[gameId] = .building(step: "start")
+        onBuild?(.requested)
+        let guide = await run(transport.guide(request), gameId: gameId)
+        if guide != nil {
+            onBuild?(.ready)
+        } else if case .failed(let code) = state(for: gameId) {
+            onBuild?(.failed(code))
+        }
+        return guide
+    }
+
+    /// Runs a build's stream, keeping its state; the guide is stored when it comes.
+    private func run(_ stream: AsyncThrowingStream<GuideStreamEvent, Error>, gameId: String) async -> Guide? {
         do {
-            for try await event in transport.guide(request) {
+            for try await event in stream {
                 switch event {
                 case .progress(let step):
                     states[gameId] = .building(step: step)
