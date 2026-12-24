@@ -59,6 +59,8 @@ public final class AssistantConversation {
         case search(String)
         /// The reply's text so far (of the current model call).
         case text(String)
+        /// The month's count, after every model call.
+        case quota(AssistantQuota)
     }
 
     public struct Reply: Equatable, Sendable {
@@ -190,6 +192,7 @@ public final class AssistantConversation {
                     onProgress?(.search(query))
                 case .done(let turn):
                     finished = turn
+                    if let quota = turn.quota { onProgress?(.quota(quota)) }
                 case .error(let code, let retryable):
                     throw AssistantConversationError.stream(code: code, retryable: retryable)
                 }

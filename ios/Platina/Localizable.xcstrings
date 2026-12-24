@@ -5987,23 +5987,6 @@
         }
       }
     },
-    "plati.error.pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This month’s free questions are used up. Tap to get Platina Pro."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бесплатные вопросы этого месяца закончились. Нажмите, чтобы открыть Platina Pro."
-          }
-        }
-      }
-    },
     "plati.error.quota": {
       "extractionState": "manual",
       "localizations": {
@@ -6136,6 +6119,127 @@
           "stringUnit": {
             "state": "translated",
             "value": "Привет! Я Плати. Помогу дойти до платины."
+          }
+        }
+      }
+    },
+    "plati.left %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At most %lld free question left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At most %lld free questions left"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатного вопроса"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатных вопросов"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатных вопросов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Осталось не больше %lld бесплатного вопроса"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plati.left.none %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No free questions left. New ones come on %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатные вопросы закончились. Новые появятся %@."
+          }
+        }
+      }
+    },
+    "plati.limit.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Platina Pro"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Platina Pro"
+          }
+        }
+      }
+    },
+    "plati.limit.message %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New ones come on %1$@. With Pro, up to %2$@ questions a month."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новые появятся %1$@. С Pro до %2$@ вопросов в месяц."
+          }
+        }
+      }
+    },
+    "plati.limit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free questions are used up"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатные вопросы закончились"
           }
         }
       }

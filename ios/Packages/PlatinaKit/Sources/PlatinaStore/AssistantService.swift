@@ -109,7 +109,8 @@ public final class ChatThread {
     public private(set) var step: String?
     /// The reply as it streams.
     public private(set) var streamingText = ""
-    /// The last turn's failure, for its Retry: the server's code.
+    /// The last turn's failure, for its Retry: the server's code. "pro" is the free limit: its
+    /// message is not marked as failed.
     public private(set) var failure: String?
 
     private let conversation: AssistantConversation?
@@ -117,6 +118,7 @@ public final class ChatThread {
     private let record: ConversationRecord
     private let store: LibraryStore
     private let context: () -> String
+    private let onQuota: (AssistantQuota) -> Void
     @ObservationIgnored private var lastContext: String?
     @ObservationIgnored private var lastQuestion: (text: String, role: ChatMessage.Role, image: AssistantImage?)?
     private let now: () -> Date
@@ -129,9 +131,11 @@ public final class ChatThread {
         toolkit: AssistantToolkit,
         language: String,
         context: @escaping () -> String,
+        onQuota: @escaping (AssistantQuota) -> Void,
         now: @escaping () -> Date
     ) {
         self.gameId = gameId
+        self.onQuota = onQuota
         self.record = record
         self.store = store
         self.context = context
@@ -210,6 +214,7 @@ public final class ChatThread {
                 case .tool(let name): step = name
                 case .search: step = "web_search"
                 case .text(let text): streamingText = text
+                case .quota(let quota): onQuota(quota)
                 }
             }
             lastContext = current
@@ -234,6 +239,8 @@ public final class ChatThread {
     }
 
     private func markFailed(_ text: String) {
+        // The free limit is not the message's failure: the chat says it in a card of its own.
+        guard failure != "pro" else { return }
         if let index = messages.lastIndex(where: { $0.text == text }) {
             messages[index].failed = true
         }
@@ -276,7 +283,10 @@ public final class AssistantService {
     public let isConfigured: Bool
     public let guides: GuideService
     public let walkthroughs: WalkthroughService
+    /// The month's count from the server's last answer, kept for the next launch.
+    public private(set) var quota: MonthlyQuota?
 
+    private static let quotaKey = "plati.quota"
     @ObservationIgnored private var threads: [String: ChatThread] = [:]
     private let store: LibraryStore
     private let sessions: SessionTracker
@@ -309,6 +319,8 @@ public final class AssistantService {
         toolkit = AssistantToolkit(
             store: store, sessions: sessions, guides: guides, gameHelp: gameHelp, walkthroughs: walkthroughs, now: now
         )
+        quota = UserDefaults.standard.data(forKey: Self.quotaKey)
+            .flatMap { try? JSONDecoder().decode(MonthlyQuota.self, from: $0) }
     }
 
     /// The conversation about a game (nil: the general one).
@@ -326,13 +338,21 @@ public final class AssistantService {
         }
         let thread = ChatThread(
             gameId: key, record: record, store: store, transport: transport, toolkit: toolkit,
-            language: language, context: { [weak self] in self?.appContext(gameId: gameId) ?? "" }, now: now
+            language: language, context: { [weak self] in self?.appContext(gameId: gameId) ?? "" },
+            onQuota: { [weak self] in self?.keep($0) }, now: now
         )
         thread.conversationReset = { [weak self] in
             self?.threads[key] = nil
         }
         threads[key] = thread
         return thread
+    }
+
+    private func keep(_ new: AssistantQuota) {
+        let monthly = MonthlyQuota(new, at: now())
+        guard monthly != quota else { return }
+        quota = monthly
+        UserDefaults.standard.set(try? JSONEncoder().encode(monthly), forKey: Self.quotaKey)
     }
 
     /// The start of a session: Plati looks at the guide and the trophies and sets 2–4 goals.

@@ -123,21 +123,64 @@ public struct AssistantUsage: Sendable, Equatable, Decodable {
     }
 }
 
+/// The month's allowance as the server counts it (docs/assistant.md §2). It counts model calls,
+/// and one question can take several (a call after every round of tools): what is left is the
+/// most questions left, not their exact number.
+public struct AssistantQuota: Sendable, Equatable, Codable {
+    public let used: Int
+    public let limit: Int
+
+    public init(used: Int, limit: Int) {
+        self.used = used
+        self.limit = limit
+    }
+
+    public var remaining: Int { max(0, limit - used) }
+}
+
+/// A quota with the month it is for: the server starts a new count on the first day of every
+/// month, by UTC.
+public struct MonthlyQuota: Sendable, Equatable, Codable {
+    public let quota: AssistantQuota
+    public let renewsAt: Date
+
+    public init(_ quota: AssistantQuota, at date: Date) {
+        self.quota = quota
+        renewsAt = Self.renewal(after: date)
+    }
+
+    /// The calls left, nil once the month is over: the server has not told the new one's yet.
+    public func remaining(at date: Date) -> Int? {
+        date < renewsAt ? quota.remaining : nil
+    }
+
+    /// When the count starts over: the next month's first moment, UTC.
+    public static func renewal(after date: Date) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let start = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        return calendar.date(byAdding: .month, value: 1, to: start) ?? date
+    }
+}
+
 /// The `done` event: the assistant turn to append verbatim, and how it ended.
 public struct AssistantTurnDone: Sendable, Equatable, Decodable {
     public let content: [JSONValue]
     public let stopReason: String?
     public let usage: AssistantUsage?
+    /// The month's count after this call.
+    public let quota: AssistantQuota?
 
     enum CodingKeys: String, CodingKey {
-        case content, usage
+        case content, usage, quota
         case stopReason = "stop_reason"
     }
 
-    public init(content: [JSONValue], stopReason: String?, usage: AssistantUsage? = nil) {
+    public init(content: [JSONValue], stopReason: String?, usage: AssistantUsage? = nil, quota: AssistantQuota? = nil) {
         self.content = content
         self.stopReason = stopReason
         self.usage = usage
+        self.quota = quota
     }
 }
 
