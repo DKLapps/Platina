@@ -59,8 +59,12 @@
 - Политика конфиденциальности описывает статистику и запросы об играх, которые приложение делает
   само; журнал запросов сервера выключен.
 
-Подписки Platina Pro в `main` нет: она в открытом
-[PR #58](https://github.com/DKLapps/Platina/pull/58).
+Подписка Platina Pro уже в `main` ([PR #58](https://github.com/DKLapps/Platina/pull/58)).
+
+## 1.4: в работе
+
+- **События главных путей и воронки** в PostHog, подписка в **RevenueCat**
+  ([задача](backlog/2026-12-24-analytics-revenuecat.md)).
 
 ## Чего не будет
 

@@ -27,8 +27,8 @@ import PSNKit
             ProductEvent.platiAnswer(.general, result: typed), .guideFailed(.guide, reason: typed), .onboardingStep(typed),
         ] {
             for value in event.properties.values {
-                #expect(!value.contains(" ") && !value.contains("@") && value.count <= 80)
-                #expect(value.unicodeScalars.allSatisfy(\.isASCII))
+                let isPlain = value.utf8.allSatisfy { $0 > 32 && $0 < 127 } && !value.contains("@") && value.count <= 80
+                #expect(isPlain, "\(value)")
             }
         }
     }
