@@ -33,11 +33,17 @@ final class AnalyticsCheckTests: XCTestCase {
     func test2Screens() throws {
         let game = launch(["-ScreenshotDemo", "-ScreenshotScreen", "game"])
         sleep(8)
-        // The chip starts under the tab bar, where a tap would not reach it.
+        // The chip starts under the glass tab bar: XCTest calls it hittable there, and the tap goes
+        // to the bar. So it is scrolled up first, and the tap has to pick it.
         let guide = game.buttons["Guide"].firstMatch
-        for _ in 0..<4 where !guide.isHittable { game.swipeUp(velocity: .slow) }
-        XCTAssertTrue(guide.isHittable, "Guide: not on the screen")
-        tap(guide, "Guide")
+        XCTAssertTrue(guide.waitForExistence(timeout: 30), "Guide: not on the screen")
+        for _ in 0..<4 where guide.frame.maxY > game.frame.height * 0.6 { game.swipeUp(velocity: .slow) }
+        guide.tap()
+        let picked = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: guide)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [picked], timeout: 5), .completed,
+            "Guide: the tap at \(guide.frame) of \(game.frame) did not pick it"
+        )
         sleep(2)
         leave(game)
         for screen in ["trophy", "chapter", "year"] {
