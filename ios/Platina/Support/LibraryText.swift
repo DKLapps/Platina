@@ -1,6 +1,7 @@
 import Foundation
 import DesignSupport
 import PlatinaCore
+import PlatinaStore
 
 // The words for the core's values: shelves, orders, plans, durations.
 
