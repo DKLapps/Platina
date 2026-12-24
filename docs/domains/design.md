@@ -19,7 +19,7 @@
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
 | Все трофеи в профиле | `HeroValueChart` |
-| Platina Pro | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
+| Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
 
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR
@@ -30,7 +30,7 @@
 - Строка счётчиков трофеев по типам (`🏆 1 · 12 · 30 · 48`) — возможно `StatsStrip` со стилем.
 - Цвета бронзы, серебра, золота и платины как токены (или палитра в приложении через
   `AppColors.readable` / `pale`).
-- Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Pro» (`ProComparison`) и низ экрана с
+- Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Plus» (`ProComparison`) и низ экрана с
   главной кнопкой (`PinnedBar`): собраны в приложении из токенов DesignKit; пригодятся и Tenra.
 
 Проценты — только через `PercentText` (`ios/Shared`, приложение и виджеты): «55 %» по-русски, «55%»
