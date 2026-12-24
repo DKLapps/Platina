@@ -116,11 +116,7 @@ struct GameView: View {
                                 isSessionRunning: app.sessions.current?.gameId == gameId,
                                 onPlan: { newStatus in _ = try? app.store.setPlan(newStatus, for: gameId) },
                                 onSession: {
-                                    if app.sessions.current?.gameId == gameId {
-                                        app.isShowingSession = true
-                                    } else {
-                                        Task { await app.startSession(gameId: gameId) }
-                                    }
+                                    Task { await app.openSession(gameId: gameId) }
                                 }
                             )
                             .gameArt(game)

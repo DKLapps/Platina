@@ -88,6 +88,18 @@ struct MainTabView: View {
             SessionSummaryView(session: session)
                 .platinumShareSheet(on: .summary)
         }
+        .alert(
+            Text("session.switch.title"),
+            isPresented: Binding(get: { app.sessionSwitch != nil }, set: { if !$0 { app.sessionSwitch = nil } }),
+            presenting: app.sessionSwitch
+        ) { request in
+            Button(String(localized: "session.switch.confirm")) {
+                Task { await app.startSession(gameId: request.gameId) }
+            }
+            Button(String(localized: "session.switch.keep"), role: .cancel) {}
+        } message: { request in
+            Text("session.switch.message \(request.runningGame)")
+        }
         .platinumMoment()
         .platinumShareSheet(on: .tabs)
         // A tap on a trophy notification: the games tab, where the library opens the game.

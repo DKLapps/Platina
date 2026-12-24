@@ -23,6 +23,10 @@ public final class SessionTracker {
     /// A session just ended: Plati writes its summary (stage 3).
     @ObservationIgnored public var onEnded: ((PlaySessionRecord) -> Void)?
 
+    /// A session ended because one in another game started: Plati writes its summary into the
+    /// journal, and no sheet stands in the way of the new session.
+    @ObservationIgnored public var onReplaced: ((PlaySessionRecord) -> Void)?
+
     /// How often the screen checks for new trophies while the app is open.
     public let checkInterval: TimeInterval
 
@@ -48,8 +52,14 @@ public final class SessionTracker {
         onChange?(current)
     }
 
-    /// Starts a session in a game (ending one in another game first).
+    /// Starts a session in a game. The session already running in it stays as it is; one in
+    /// another game ends first, the way `end()` ends it, only without its summary on the screen.
     public func start(gameId: String) async {
+        if let running = current {
+            guard running.gameId != gameId else { return }
+            await finish(running)
+            onReplaced?(running)
+        }
         // Time played before the session: what PSN says now, so the end can tell the difference.
         await sync.refreshPlayTime()
         guard let session = try? store.startSession(gameId: gameId, at: now()) else { return }
@@ -114,13 +124,17 @@ public final class SessionTracker {
     /// Ends the session: a last look for trophies and at the time played, then the journal.
     public func end() async {
         guard let session = current else { return }
+        await finish(session)
+        onEnded?(session)
+    }
+
+    private func finish(_ session: PlaySessionRecord) async {
         await check()
         await sync.refreshPlayTime()
         try? store.endSession(session, at: now())
         current = nil
         lastEarned = []
         onChange?(nil)
-        onEnded?(session)
     }
 
     /// The goals of the running session as trophies, in the order they were set.

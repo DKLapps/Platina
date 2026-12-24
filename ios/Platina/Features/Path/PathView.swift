@@ -97,7 +97,7 @@ struct PathView: View {
                 message: String(localized: "path.running.message"),
                 actionTitle: String(localized: "path.running.start"),
                 actionSystemImage: "play.fill",
-                action: { Task { await app.startSession(gameId: game.id) } },
+                action: { Task { await app.openSession(gameId: game.id) } },
                 onHide: { self.runningGameId = nil }
             ) {
                 RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
@@ -247,17 +247,22 @@ private struct ChasingGameCard: View {
     @Environment(AppModel.self) private var app
     let game: GameRecord
 
+    private var isRunning: Bool { app.sessions.current?.gameId == game.id }
+    private var playTitle: String { String(localized: isRunning ? "path.play.open" : "path.play") }
+
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             GameRow(game: game, status: .none)
             HStack {
-                Text("path.left \(game.defined.total - game.earned.total)")
+                Text(verbatim: TrophiesLeftText.line(game))
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.Text.secondary)
                 Spacer()
-                DSButton(String(localized: "path.play"), systemImage: "play.fill", size: .small) {
-                    Task { await app.startSession(gameId: game.id) }
+                DSButton(playTitle, systemImage: isRunning ? "record.circle" : "play.fill", size: .small) {
+                    Task { await app.openSession(gameId: game.id) }
                 }
+                // Several cards stand one under another: each button says which game it is for.
+                .accessibilityLabel(Text("path.play.accessibility \(playTitle) \(game.name)"))
             }
         }
     }
