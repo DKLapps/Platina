@@ -198,8 +198,9 @@ struct ProComparison: View {
             ),
             Line(
                 title: String(localized: "pro.table.questions"),
-                free: ProLimits.freeQuestions.formatted(),
-                pro: ProLimits.proQuestions.formatted()
+                // "Up to": the server counts the model's calls, and a question can take several.
+                free: String(localized: "pro.table.upTo \(ProLimits.freeQuestions.formatted())"),
+                pro: String(localized: "pro.table.upTo \(ProLimits.proQuestions.formatted())")
             ),
         ]
     }

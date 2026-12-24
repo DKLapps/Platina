@@ -7434,6 +7434,23 @@
         }
       }
     },
+    "pro.table.upTo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до %@"
+          }
+        }
+      }
+    },
     "pro.terms": {
       "extractionState": "manual",
       "localizations": {
