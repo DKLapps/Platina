@@ -23,6 +23,7 @@ struct WalkthroughSection: View {
                         WalkthroughView(gameId: game.id)
                     } label: {
                         Text("walkthrough.all \(plan.chapters.count)")
+                            .tapTarget()
                     }
                 }
                 if case .building(let step) = walkthroughs.state(for: game.id) {
@@ -244,11 +245,11 @@ struct WalkthroughView: View {
     private func overview(_ plan: Walkthrough, position: WalkthroughPosition?) -> some View {
         let done = plan.chapters.filter { position?.state(of: $0.id) == .done }.count
         var items: [StatsStrip.Item] = [
-            .init(value: plan.chapters.count.formatted(), title: String(localized: "walkthrough.stat.chapters")),
+            .init(value: plan.chapters.count.formatted(), title: CounterLabel.chapters(plan.chapters.count)),
             .init(value: done.formatted(), title: String(localized: "walkthrough.stat.done")),
         ]
         if let playthroughs = plan.playthroughs {
-            items.append(.init(value: playthroughs.formatted(), title: String(localized: "guide.playthroughs")))
+            items.append(.init(value: playthroughs.formatted(), title: CounterLabel.playthroughs(playthroughs)))
         }
         return VStack(alignment: .leading, spacing: AppSpacing.lg) {
             StatsStrip(items: items)
@@ -317,6 +318,7 @@ struct SessionChapterCard: View {
                         ChapterView(gameId: gameId, chapterId: id)
                     } label: {
                         Text("walkthrough.session.open")
+                            .tapTarget()
                     }
                 }
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {

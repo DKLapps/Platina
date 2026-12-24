@@ -82,7 +82,7 @@ private struct LockScreenView: View {
             ProgressView(value: Double(state.progress), total: 100) {
                 EmptyView()
             } currentValueLabel: {
-                Text(verbatim: "\(state.progress)%")
+                Text(verbatim: PercentText.whole(state.progress))
             }
             .tint(AppColors.accent)
             HStack {

@@ -130,7 +130,7 @@ private struct SharedGameRow: View {
                 .foregroundStyle(leads ? AppColors.Text.primary : AppColors.Text.secondary)
                 .lineLimit(1)
             LinearProgressBar(value: Double(value) / 100, color: leads ? AppColors.accent : AppColors.Text.tertiary, height: 6)
-            Text(verbatim: "\(value)%")
+            Text(verbatim: PercentText.whole(value))
                 .font(AppTypography.caption)
                 .monospacedDigit()
                 .foregroundStyle(leads ? AppColors.Text.primary : AppColors.Text.secondary)

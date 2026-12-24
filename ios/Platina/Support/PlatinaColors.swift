@@ -28,6 +28,18 @@ extension TrophyType {
     }
 }
 
+extension TrophyType {
+    /// The metal alone, under a counter: "Серебряный" broke in the middle of a strip's column.
+    var metalTitle: String {
+        switch self {
+        case .platinum: String(localized: "trophy.metal.platinum")
+        case .gold: String(localized: "trophy.metal.gold")
+        case .silver: String(localized: "trophy.metal.silver")
+        case .bronze: String(localized: "trophy.metal.bronze")
+        }
+    }
+}
+
 /// DesignKit's 3D cups (TrophyCup, TrophyShelf) as the app draws them.
 enum TrophyCupStyle {
     /// The symbol on every cup: a real symbol, since a cup's picture cannot be struck on metal.

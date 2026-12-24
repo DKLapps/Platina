@@ -77,6 +77,10 @@ struct MainTabView: View {
                 ) {
                     app.isShowingSession = true
                 }
+                // One line, as the bar is one line high: a long name ends in dots. The type stops
+                // growing where the clock would lose its seconds, as the tab bar's does.
+                .lineLimit(1)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .proSheet(isPresented: $isShowingDemoPro)
