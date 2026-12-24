@@ -2,6 +2,7 @@ import SwiftUI
 import DesignTokens
 import DesignSupport
 import DesignComponents
+import PlatinaCore
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -74,7 +75,7 @@ struct MainTabView: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
-        .proSheet(isPresented: $isShowingDemoPro)
+        .proSheet(isPresented: $isShowingDemoPro, from: .settings)
         .sheet(isPresented: $app.isShowingSession) {
             SessionView()
                 .platinumShareSheet(on: .session)

@@ -5,6 +5,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PSNKit
+import PlatinaCore
 import PlatinaAssistant
 import PlatinaStore
 
@@ -159,7 +160,7 @@ struct WalkthroughRebuildControl: View {
         case .building(let step):
             WalkthroughBuildingCard(step: step)
         case .failed(let code):
-            BuildFailureBanner(text: WalkthroughText.failure(code, steps: steps), code: code) { start() }
+            BuildFailureBanner(text: WalkthroughText.failure(code, steps: steps), code: code, source: steps ? .chapter : .walkthrough) { start() }
         case .idle:
             DSButton(title, systemImage: "arrow.clockwise", appearance: .flat, size: .small) {
                 isConfirming = true

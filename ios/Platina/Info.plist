@@ -29,6 +29,8 @@
 	<false/>
 	<key>PostHogAPIKey</key>
 	<string>phc_tJfdnDNBqetdpNgbfTcHGXDwZffNscKxah9GuY7tZRkb</string>
+	<key>RevenueCatAPIKey</key>
+	<string>appl_vzHrLiTUVuzoEPfoCpvcFbbrIZy</string>
 	<key>PostHogHost</key>
 	<string>https://us.i.posthog.com</string>
 	<key>PlatinaAssistantHost</key>

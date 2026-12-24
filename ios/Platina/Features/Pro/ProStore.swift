@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PlatinaCore
 import StoreKit
 import Synchronization
 
@@ -59,14 +60,17 @@ final class ProStore {
     /// The person's current Pro transaction: its JWS goes to the server.
     func refresh() async {
         var current: String?
+        var tier = ProTier.free
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   Self.productIds.contains(transaction.productID),
                   transaction.revocationDate == nil else { continue }
             current = result.jwsRepresentation
+            tier = transaction.offer?.paymentMode == .freeTrial ? .trial : .pro
         }
         subscription.set(current)
         isPro = current != nil
+        ProductAnalytics.shared.setTier(tier)
     }
 
     /// What `purchase(_:)` of SwiftUI returned: a verified transaction becomes Pro at once.
@@ -76,6 +80,7 @@ final class ProStore {
             await transaction.finish()
         }
         await refresh()
+        SubscriptionReports.shared.record(result)
         return isPro
     }
 

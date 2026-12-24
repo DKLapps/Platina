@@ -1,6 +1,7 @@
 import BackgroundTasks
 import Foundation
 import UserNotifications
+import PlatinaCore
 import PlatinaStore
 
 /// The sync while the app is away (docs/archive/plans/2026-11-20-stages.md, stage 4): iOS wakes the app now and then
@@ -23,7 +24,11 @@ enum BackgroundRefresh {
 
     /// Whether the person said yes to notifications.
     static func requestPermission() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        let center = UNUserNotificationCenter.current()
+        let isFirst = await center.notificationSettings().authorizationStatus == .notDetermined
+        let isGranted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        if isFirst { await ProductAnalytics.shared.capture(.notifications(isGranted ? .granted : .denied)) }
+        return isGranted
     }
 
     /// One notification per new trophy (three at most, then a summary).

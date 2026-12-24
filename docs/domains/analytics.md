@@ -1,8 +1,8 @@
-# Анонимная статистика (PostHog)
+# Анонимная статистика (PostHog) и RevenueCat
 
 Сколько людей доходит до главного, возвращаются ли они и где ломается приложение
 ([решение](../decisions/2026-12-15-posthog.md)). Цифры видны в Warehouse на странице «Бизнес»
-(активные, новые, знакомство пройдено, ошибки, удержание) и в самом PostHog, проект «Platina».
+(активные, новые, первый запуск пройден, ошибки, удержание) и в самом PostHog, проект «Platina».
 
 ## Как устроено
 
@@ -13,24 +13,90 @@
 - Человек — случайный id установки, который делает SDK; `identify()` нет. Без IP (у проекта
   включено «Discard client IP data») и GeoIP, без записи экрана, имён экранов и нажатий.
 - Выключатель: Настройки › Конфиденциальность › Анонимная статистика (`analytics.enabled`,
-  включено по умолчанию). Выключено — `optOut`, ничего не уходит. В демо скриншотов молчит.
+  включено по умолчанию). Выключено — `optOut`, ничего не уходит. Отладочная сборка, симулятор и
+  демо скриншотов молчат.
 
 ## События
 
-| Событие | Когда |
-|---|---|
-| `Application Installed`, `Application Opened`, `Application Backgrounded` | SDK сам |
-| `onboarding_done` | первый запуск пройден: вход есть, первая библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); один раз на установку, после `psn_signed_in` |
-| `psn_signed_in` | вход в PSN (`AppModel.signIn`) |
-| `session_started` | начата сессия (`AppModel.startSession`) |
-| `plati_message` | сообщение Плати (`ChatView`) |
-| `app_error` | `area`: `sign_in`, `session_expired`, `plati`; тип и код ошибки, без текста |
-| `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) |
+Список событий и их свойств — [`ProductEvent`](../../ios/Packages/PlatinaKit/Sources/PlatinaCore/ProductEvent.swift):
+и имена, и значения из закрытых списков. Названий игр и трофеев, текста сообщений, PSN ID и токенов
+в событиях нет, это держит тест `ProductEventTests`.
+
+| Событие | Когда | Свойства |
+|---|---|---|
+| `Application Installed`, `Application Opened`, `Application Backgrounded` | SDK сам | |
+| `notifications` | ответ на запрос уведомлений | `answer`: `granted`, `denied`, `later` |
+| `sign_in_started` | открыт вход в PSN | `method`: `sony`, `npsso` |
+| `psn_signed_in` | вход в PSN удался | `method` |
+| `library_loaded` | первая синхронизация закончилась, видны игры (раз на установку) | |
+| `onboarding_done` | первый запуск пройден: вход есть, библиотека загружена, об уведомлениях спросили (`NotificationQuestion`); раз на установку | |
+| `game_opened` | открыт экран игры | `platform`: `ps5`, `ps4` |
+| `trophy_opened` | открыт трофей | |
+| `guide_opened` | открыт гайд, прохождение или глава | `kind`: `guide`, `walkthrough`, `chapter` |
+| `guide_requested`, `guide_ready`, `guide_failed` | сервер Плати собирает, собрал, не собрал | `kind`; у сбоя `reason` (код) |
+| `step_done` | отмечен шаг прохождения | |
+| `plati_message` | сообщение Плати | `place`: `general`, `game`; `photo` |
+| `plati_answer` | чем кончился ответ | `place`; `result`: `answered` или код (`pro` — кончились бесплатные вопросы) |
+| `year_review` | итоги года | `step`: `opened`, `share` |
+| `trophy_alerts` | уведомления о трофеях с сервера | `state`: `on`, `off`, `failed` |
+| `notification_opened` | нажали на уведомление о трофее | |
+| `paywall` | шаг экрана Platina Plus | `paywall_step`, `paywall_source`, `paywall_plan` |
+| `pro_purchased` | куплена Platina Plus | `plan`: `monthly`, `annual`; `trial` |
+| `session_started` | начата сессия | |
+| `app_error` | ошибка, без текста | `area`: `sign_in`, `session_expired`, `sync`, `plati`, `purchase`; `reason`, тип и код |
+| `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) | |
+
+- `paywall_step`: `shown` (экран открыт), `ready` (цены на экране), `closed`, `purchase_started`,
+  `purchased`, `cancelled`, `pending`, `failed`, `restored`. `paywall_source`: `settings`, `plati`,
+  `guide`, `walkthrough`, `chapter`. Имена и шаги те же, что в Tenra.
+- С каждым событием идёт `plan`: `free`, `trial`, `pro`, поэтому любой график делится по подписке.
+- На `session_started` воронок нет: сессия может уйти из приложения.
 
 Имена `Application Opened`, `Application Installed`, `onboarding_done`, `app_error` — общие для
 приложений владельца: по ним Warehouse считает свои цифры. Новое событие — строка в этой таблице,
 в `ProductEvent` и в политике (`docs/public/privacy-policy.html`, раздел 6), если оно меняет то,
 что уходит с телефона.
+
+## Воронки
+
+Доска [«Platina: воронки и удержание»](https://us.posthog.com/project/806320/dashboard/2554106):
+
+- первый запуск: установка → вход в PSN → библиотека → первая игра, вход по способам;
+- игра → гайд → отмеченный шаг, сборка гайда;
+- Плати: вопрос → ответ, чем кончаются вопросы;
+- Platina Plus: экран → цены → покупка, по тому, что открыло экран;
+- удержание по неделям, доля Pro среди открывших, ошибки, уведомления, итоги года.
+
+Переименовал событие или значение — поправь графики доски тем же днём.
+
+## Проверка
+
+Свои запуски молчат: отладочная сборка, симулятор и демо скриншотов событий не шлют
+(`ProductAnalytics.isOwnRun`). Чтобы увидеть события, есть Actions → **Analytics check**: приложение
+идёт на симуляторе с `-AnalyticsCheck` (первый экран и страница Sony, экраны демо, покупка из
+тестового магазина StoreKit), его события помечены `is_check` и `$is_emulator`. После прогона их
+видно в PostHog → Activity по `is_check` = `true`.
+
+На графики проверочные события не попадают: тестовый фильтр проекта исключает когорту «Internal /
+Test users», а в ней установки из TestFlight и симулятора. Вход в PSN, загрузку библиотеки и
+настоящую покупку видно только с телефона (сборка TestFlight, песочница Apple).
+
+## RevenueCat
+
+Пробные периоды, продления, отмены и выручка Platina Plus в графиках RevenueCat
+([решение](../decisions/2026-12-24-revenuecat.md)).
+
+- [`SubscriptionReports`](../../ios/Platina/App/SubscriptionReports.swift) — единственный файл,
+  который импортирует RevenueCat (`purchases-ios-spm`, версия в `ios/project.yml`).
+- RevenueCat только наблюдает (`purchasesAreCompletedBy: .myApp`): покупает и завершает покупки
+  приложение (`ProStore`, StoreKit 2), подпись Apple проверяет сервер Плати. RevenueCat недоступен
+  или не настроен — Pro покупается, восстанавливается и работает как прежде.
+- Подписку, купленную в версии без RevenueCat, SDK находит сам при первом открытии новой версии.
+- Человек — случайный id RevenueCat. К нему привязан id установки из PostHog, чтобы события
+  подписки попали к тому же человеку. Выключатель статистики на RevenueCat не действует, об этом
+  говорит политика (раздел 6a).
+- Ключ — `RevenueCatAPIKey` в `Info.plist`, публичный `appl_…`. Пустой — SDK не запускается.
+  Секретные ключи RevenueCat (`sk_…`) и ключ `.p8` из App Store Connect в репозиторий не попадают.
 
 ## Сбои
 

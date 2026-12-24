@@ -30,6 +30,10 @@ packages:
   PostHog:
     url: https://github.com/PostHog/posthog-ios
     exactVersion: "4.5.1"
+  # Platina Pro's subscriptions in RevenueCat (docs/domains/analytics.md); Tenra's version.
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm
+    exactVersion: "5.78.0"
 
 targets:
   Platina:
@@ -64,6 +68,8 @@ targets:
         product: PlatinaAssistant
       - package: PostHog
         product: PostHog
+      - package: RevenueCat
+        product: RevenueCat
       - target: PlatinaWidgets
     # The App Store's screenshots run as its UI tests (scripts/capture_screenshots.sh).
     scheme:
@@ -144,6 +150,10 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: PlatinaUITests
+        excludes: ["*.storekit"]
+      # The StoreKit test store of AnalyticsCheckTests, read from the test bundle.
+      - path: PlatinaUITests/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: Platina
     settings:
