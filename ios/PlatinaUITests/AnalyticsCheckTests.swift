@@ -33,7 +33,12 @@ final class AnalyticsCheckTests: XCTestCase {
     func test2Screens() throws {
         let game = launch(["-ScreenshotDemo", "-ScreenshotScreen", "game"])
         sleep(8)
-        tap(game.buttons["Guide"], "Guide")
+        // The chip starts under the tab bar, where a tap would not reach it.
+        let guide = game.buttons["Guide"].firstMatch
+        for _ in 0..<4 where !guide.isHittable { game.swipeUp(velocity: .slow) }
+        XCTAssertTrue(guide.isHittable, "Guide: not on the screen")
+        tap(guide, "Guide")
+        sleep(2)
         leave(game)
         for screen in ["trophy", "chapter", "year"] {
             let app = launch(["-ScreenshotDemo", "-ScreenshotScreen", screen])
