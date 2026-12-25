@@ -100,7 +100,7 @@ struct YearInReviewView: View {
         }
         .sheet(isPresented: $isSharing) {
             if let review {
-                YearShareSheet(review: review, onlineId: profiles.first?.onlineId)
+                YearShareSheet(review: review, onlineId: profiles.first?.onlineId, games: games)
             }
         }
         .fullScreenCover(isPresented: $isShowingStory) {
