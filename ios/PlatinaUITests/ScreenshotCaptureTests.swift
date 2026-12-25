@@ -75,7 +75,7 @@ final class ScreenshotCaptureTests: XCTestCase {
                 app.segmentedControls.buttons.element(boundBy: 1).tap()
                 sleep(2)
                 let post = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-                post.name = String(format: "%02d-%@Post", index + 1, screen)
+                post.name = String(format: "%02d-post", index + 1)
                 post.lifetime = .keepAlways
                 add(post)
             }
