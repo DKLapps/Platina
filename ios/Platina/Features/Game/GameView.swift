@@ -251,8 +251,8 @@ struct GameView: View {
         .task(id: gameId) {
             await app.assistant.walkthroughs.fetchCached(gameId: gameId)
         }
+        .countsOpening(games.first.map { .gameOpened(isPS4: $0.isPS4) }, id: gameId)
         .task(id: gameId) {
-            if let game = games.first { ProductAnalytics.shared.capture(.gameOpened(isPS4: game.isPS4)) }
             helpedTrophies = await app.gameHelp.helpedTrophyIds(gameId: gameId)
         }
     }

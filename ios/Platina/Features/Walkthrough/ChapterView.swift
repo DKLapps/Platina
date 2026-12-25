@@ -80,8 +80,8 @@ struct ChapterView: View {
                 Text("walkthrough.image.credit \(item.credit)")
             }
         }
+        .countsOpening(.guideOpened(.chapter), id: chapterId)
         .task(id: chapterId) {
-            ProductAnalytics.shared.capture(.guideOpened(.chapter))
             await walkthroughs.fetchCachedChapter(gameId: gameId, chapterId: chapterId)
             let isCurrent = walkthroughs.position(gameId: gameId)?.currentChapterId == chapterId
             if isCurrent, walkthroughs.chapter(gameId: gameId, chapterId: chapterId) == nil {
