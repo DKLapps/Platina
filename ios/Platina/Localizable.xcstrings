@@ -11171,7 +11171,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В пределах плана"
+            "value": "По плану"
           }
         }
       }
@@ -11189,7 +11189,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "сверх"
+            "value": "сверх лимита"
           }
         }
       }
@@ -13001,7 +13001,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорю"
+            "value": "Отвечаю"
           }
         }
       }
