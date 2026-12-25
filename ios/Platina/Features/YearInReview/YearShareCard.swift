@@ -42,6 +42,8 @@ struct YearShareModel {
     struct Fact {
         let title: String
         let value: String
+        /// A number after the value, kept whole when the value is long.
+        var detail: String?
     }
 
     /// With the picture loaded: the card is drawn at once, offline.
@@ -57,11 +59,12 @@ struct YearShareModel {
         rarest = review.rarest.map { trophy in
             Fact(
                 title: String(localized: "year.rarest.header"),
-                value: [trophy.name, trophy.earnedRate.map { PercentText.share($0) }].compactMap { $0 }.joined(separator: " · ")
+                value: trophy.name,
+                detail: trophy.earnedRate.map { PercentText.share($0) }
             )
         }
         longest = review.longestGame.map {
-            Fact(title: String(localized: "year.longest.header"), value: "\($0.name) · \(PlayTimeText.counter($0.playTime))")
+            Fact(title: String(localized: "year.longest.header"), value: $0.name, detail: PlayTimeText.counter($0.playTime))
         }
         let leadId = review.longestGame?.id ?? review.platinums.last?.gameId ?? review.rarest?.gameId
         cover = await SharePicture.cover(of: games.first { $0.id == leadId })
@@ -143,12 +146,24 @@ private struct YearShareCard: View {
                     .opacity(0.78)
                     .fixedSize()
                 Spacer(minLength: 0)
-                Text(verbatim: fact.value)
-                    .font(ShareCard.font(14, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .truncationMode(.middle)
+                ViewThatFits(in: .horizontal) {
+                    value(of: fact, size: 14)
+                    value(of: fact, size: 12)
+                }
             }
         }
+    }
+
+    /// The value and its number on a line: the value is cut where both do not fit.
+    private func value(of fact: YearShareModel.Fact, size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(verbatim: fact.value)
+                .lineLimit(1)
+            if let detail = fact.detail {
+                Text(verbatim: " · \(detail)")
+                    .fixedSize()
+            }
+        }
+        .font(ShareCard.font(size, weight: .semibold))
     }
 }
