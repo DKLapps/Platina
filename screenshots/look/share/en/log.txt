@@ -1,0 +1,30 @@
+Emberfall: The Last Crown load 107 ms
+NPWR90001_00 story 1080x1920 draw 565 ms
+NPWR90001_00 post 1080x1350 draw 103 ms
+Neon Rally Zero load 157 ms
+NPWR90003_00 story 1080x1920 draw 69 ms
+NPWR90003_00 post 1080x1350 draw 72 ms
+Lumen Tide load 102 ms
+NPWR90006_00 story 1080x1920 draw 105 ms
+NPWR90006_00 post 1080x1350 draw 87 ms
+Mosswick load 98 ms
+NPWR90004_00 story 1080x1920 draw 75 ms
+NPWR90004_00 post 1080x1350 draw 69 ms
+Ironclad Vanguard load 103 ms
+NPWR90007_00 story 1080x1920 draw 101 ms
+NPWR90007_00 post 1080x1350 draw 77 ms
+Skyforge Tactics load 106 ms
+NPWR90008_00 story 1080x1920 draw 97 ms
+NPWR90008_00 post 1080x1350 draw 81 ms
+Starwake load 119 ms
+NPWR90002_00 story 1080x1920 draw 79 ms
+NPWR90002_00 post 1080x1350 draw 71 ms
+Hollowmere load 116 ms
+NPWR90005_00 story 1080x1920 draw 90 ms
+NPWR90005_00 post 1080x1350 draw 64 ms
+square story 1080x1920 draw 282 ms
+none story 1080x1920 draw 125 ms
+square post 1080x1350 draw 82 ms
+none post 1080x1350 draw 63 ms
+year-2026 story 1080x1920 draw 141 ms
+year-2026 post 1080x1350 draw 57 ms
