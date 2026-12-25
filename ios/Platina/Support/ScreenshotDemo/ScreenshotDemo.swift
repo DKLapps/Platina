@@ -172,6 +172,7 @@ enum ScreenshotDemo {
             app.celebratePlatinum(gameId: game.id)
         }
         if screen == .share {
+            await ShareExport.run(store)
             app.sharedGame = (try? store.games())?.first(where: \.isPlatinumEarned)
         }
     }

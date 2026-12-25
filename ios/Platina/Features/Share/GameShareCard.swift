@@ -23,13 +23,13 @@ struct GameShareSheet: View {
 
 @MainActor
 struct GameShareModel {
-    let name: String
+    var name: String
     let progress: Int
     let isPlatinum: Bool
-    let earned: TrophyCounts
-    let defined: TrophyCounts
+    var earned: TrophyCounts
+    var defined: TrophyCounts
     let hours: Int?
-    let cover: ShareCard.Cover
+    var cover: ShareCard.Cover
 
     /// With the game's pictures loaded: the card is drawn at once, offline.
     init(game: GameRecord) async {
@@ -62,7 +62,7 @@ struct GameShareModel {
     func count(_ type: TrophyType) -> String { "\(earned[type])/\(defined[type])" }
 }
 
-private struct GameShareCard: View {
+struct GameShareCard: View {
     let model: GameShareModel
     let format: ShareCard.Format
 

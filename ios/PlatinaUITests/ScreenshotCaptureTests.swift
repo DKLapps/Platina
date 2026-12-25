@@ -52,7 +52,7 @@ final class ScreenshotCaptureTests: XCTestCase {
                 // The demo syncs its library and seeds the person's side in memory, then the
                 // screen draws its art and settles its entrances.
                 // The wardrobe opens over the chat and draws nine still Platis, slow without a GPU.
-                sleep(["wardrobe", "closet"].contains(screen) ? 20 : screen == "plati" || screen == "session" ? 10 : 8)
+                sleep(["wardrobe", "closet", "share"].contains(screen) ? 20 : screen == "plati" || screen == "session" ? 10 : 8)
                 let signIn = app.descendants(matching: .any).matching(identifier: "signIn").firstMatch
                 guard signIn.exists, attempt < 3 else { break }
                 print("\(screen): the sign-in, not the demo; launching again")

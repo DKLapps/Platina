@@ -72,7 +72,7 @@ struct YearShareModel {
     }
 }
 
-private struct YearShareCard: View {
+struct YearShareCard: View {
     let model: YearShareModel
     let format: ShareCard.Format
 

@@ -80,6 +80,7 @@ jobs:
             mkdir -p "screenshots/look/$(dirname "$picture")"
             sips --resampleHeight 1400 "screenshots/raw/$picture" --out "screenshots/look/$picture" >/dev/null
           done
+          cp -R /tmp/platina-share screenshots/look/share || true
           git add -f screenshots/look
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
           git commit -m "Pictures of the app to look at [skip ci]"
