@@ -36,41 +36,25 @@ final class ScreenshotCaptureTests: XCTestCase {
             .map { Set($0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }) }
             .flatMap { $0.isEmpty ? nil : $0 }
 
-        for (index, screen) in Self.screens.enumerated() where only?.contains(screen) ?? !Self.extras.contains(screen) {
-            let app = XCUIApplication()
-            app.launchArguments = [
-                "-ScreenshotDemo",
-                "-ScreenshotScreen", screen,
-                "-AppleLanguages", "(\(language))",
-                "-AppleLocale", locale,
-            ]
-            // Once in 36 (2026-11-25, the iPhone's English Path) the picture caught the app signed out:
-            // an instance not in the demo. Such a launch goes again.
-            for attempt in 1...3 {
+        // Temporary: a flat button before and after, on the screens that have one.
+        for look in ["old", "new"] {
+            for (screen, shots) in [("chapter", 5), ("profile", 5)] {
+                let app = XCUIApplication()
+                app.launchArguments = ["-ScreenshotDemo", "-ScreenshotScreen", screen,
+                                       "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+                    + (look == "old" ? ["-OldFlat"] : [])
                 app.launch()
-                XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60), "\(screen): the app did not start")
-                // The demo syncs its library and seeds the person's side in memory, then the
-                // screen draws its art and settles its entrances.
-                // The wardrobe opens over the chat and draws nine still Platis, slow without a GPU.
-                sleep(["wardrobe", "closet"].contains(screen) ? 20 : screen == "plati" || screen == "session" ? 10 : 8)
-                let signIn = app.descendants(matching: .any).matching(identifier: "signIn").firstMatch
-                guard signIn.exists, attempt < 3 else { break }
-                print("\(screen): the sign-in, not the demo; launching again")
+                sleep(9)
+                for shot in 1...shots {
+                    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                    attachment.name = "0\(shot)-\(screen)\(look)"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                    drag(app, from: 0.8, to: 0.35)
+                    sleep(2)
+                }
                 app.terminate()
             }
-            // The guide scrolls to its chips by itself (`GameView`), the walkthrough is its own
-            // screen; the chat opens at its end: back a little, to the reply's first line.
-            if screen == "plati" {
-                drag(app, from: 0.35, to: 0.55)
-                sleep(2)
-            }
-
-            let shot = XCUIScreen.main.screenshot()
-            let attachment = XCTAttachment(screenshot: shot)
-            attachment.name = String(format: "%02d-%@", index + 1, screen)
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            app.terminate()
         }
     }
 
