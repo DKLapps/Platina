@@ -53,6 +53,8 @@ struct GameRow: View {
                 }
                 MetaLine(meta)
             }
+            // A narrow column of an iPad cut "35 trophies to the platinum" after its first digit.
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

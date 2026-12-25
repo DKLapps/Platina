@@ -422,6 +422,9 @@ private struct HeroTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .heroScrollEdge(isHeroUnderBar: $isHeroUnderBar)
+            // No background of the bar's own over the cover: an iPad drew a white band there, and the
+            // bar's colour scheme (light items on a dark cover) did not reach its glass.
+            .toolbarBackgroundVisibility(isHeroUnderBar ? .hidden : .automatic, for: .navigationBar)
             .navigationTitle(Text(verbatim: isHeroUnderBar ? "" : title))
     }
 }

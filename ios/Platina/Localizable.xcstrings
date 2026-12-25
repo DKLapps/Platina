@@ -5855,13 +5855,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Almost there"
+            "value": "Almost there: all games"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Почти получены"
+            "value": "Почти получены: все игры"
           }
         }
       }

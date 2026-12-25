@@ -174,6 +174,7 @@ private struct StepsPager: View {
     let onNextChapter: () -> Void
 
     @Environment(AppModel.self) private var app
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
     @State private var pageId: String?
     @State private var revealed: Set<String> = []
@@ -271,14 +272,17 @@ private struct StepsPager: View {
     }
 
     private func words(headline: String, rest: String) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        // Read from beside the controller: an iPad stands further away and has the room.
+        let isWide = horizontalSizeClass == .regular
+        let isLong = headline.count > 90
+        return VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(verbatim: headline)
                 // A long first sentence is a size smaller, so the page keeps it whole.
-                .font(headline.count > 90 ? AppTypography.h3 : AppTypography.h2)
+                .font(isWide ? (isLong ? AppTypography.h2 : AppTypography.h1) : (isLong ? AppTypography.h3 : AppTypography.h2))
                 .foregroundStyle(AppColors.Text.primary)
             if !rest.isEmpty {
                 Text(verbatim: rest)
-                    .font(AppTypography.body)
+                    .font(isWide ? AppTypography.h4.weight(.regular) : AppTypography.body)
                     .foregroundStyle(AppColors.Text.secondary)
             }
         }
@@ -324,8 +328,7 @@ private struct StepsPager: View {
     }
 
     private var chatButton: some View {
-        DSButton(String(localized: "tab.plati"), systemImage: "bubble.left.and.text.bubble.right", appearance: .secondary, action: onChat)
-            .accessibilityLabel(Text("game.askPlati"))
+        DSButton(String(localized: "game.askPlati"), systemImage: "bubble.left.and.text.bubble.right", appearance: .secondary, action: onChat)
     }
 
     /// What comes next: a tap turns the page, as a swipe does.

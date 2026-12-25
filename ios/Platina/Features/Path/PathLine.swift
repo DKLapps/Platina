@@ -171,6 +171,12 @@ extension ChapterSteps.Step {
         return kind.title.lowercased()
     }
 
+    /// The step in one text: a collectible's number first, its words say only where it is.
+    var listText: String {
+        let text = WalkthroughText.plain(text)
+        return collectible == nil ? text : "\(label). \(text)"
+    }
+
     /// The step's words in a row: what it is over what to do; a plain way on is its own words.
     var rowWords: (title: String, detail: String) {
         let text = WalkthroughText.plain(text)
