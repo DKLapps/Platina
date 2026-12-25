@@ -340,7 +340,7 @@ struct SessionChapterCard: View {
                     }
                     ForEach(Array(next)) { step in
                         ChecklistRow(
-                            step.spoiler && !showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(step.text),
+                            step.spoiler && !showsSpoilers ? String(localized: "walkthrough.step.spoiler") : step.listText,
                             isChecked: false,
                             tint: step.kind.tint,
                             accessorySystemImage: step.kind.systemImage,

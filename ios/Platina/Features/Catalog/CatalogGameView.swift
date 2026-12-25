@@ -33,7 +33,7 @@ struct CatalogGameView: View {
                     VStack(alignment: .leading, spacing: AppSpacing.xl) {
                         header
                             .heroBackground(clearHeight: Self.artRoom) {
-                                art
+                                RemotePhoto(pageArt)
                             }
                         content
                             .screenPadding()
@@ -42,7 +42,8 @@ struct CatalogGameView: View {
                     }
                 }
                 .heroScrollEdge()
-                .background(AppColors.Background.page)
+                // As a game's own screen: the page in the picture's colour.
+                .pageColour(of: pageArt)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -70,15 +71,15 @@ struct CatalogGameView: View {
     /// The art's own room under the bars.
     private static let artRoom = AppSpacing.xxxl * 8
 
-    @ViewBuilder
-    private var art: some View {
+    private var pageArt: GameArt {
+        let icon = "game-store-\(game.id)"
         if let layers = game.heroLayers {
-            RemotePhoto(key: "game-backdrop-store-\(game.id)", url: layers.backdrop, placeholderKey: "game-store-\(game.id)")
-        } else if let url = game.keyArtURL {
-            RemotePhoto(key: "game-art-store-\(game.id)", url: url, placeholderKey: "game-store-\(game.id)")
-        } else {
-            RemotePhoto(key: "game-store-\(game.id)", url: game.coverURL)
+            return GameArt(key: "game-backdrop-store-\(game.id)", url: layers.backdrop, placeholderKey: icon)
         }
+        if let url = game.keyArtURL {
+            return GameArt(key: "game-art-store-\(game.id)", url: url, placeholderKey: icon)
+        }
+        return GameArt(key: icon, url: game.coverURL)
     }
 
     private var header: some View {
@@ -351,7 +352,7 @@ private struct CatalogTrophyRow: View {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 if isSpoilerHidden {
                     Text("trophy.hidden.reveal")
-                        .foregroundStyle(AppColors.accent)
+                        .foregroundStyle(.accentOnPage)
                 } else if !trophy.detail.isEmpty {
                     Text(verbatim: trophy.detail)
                         .foregroundStyle(AppColors.Text.secondary)

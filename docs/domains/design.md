@@ -77,8 +77,12 @@ Apple. `Image(systemName:)` и `systemImage:` у системных вью ли�
   8.12.0, решение владельца 2026-11-23: меньше Liquid Glass). Карточки, секции, чипы, плитки и
   плашки иконок — серые на белой странице; кнопки, таб-бар и поле чата остаются стеклом. Фон
   экранов — `AppColors.Background.page` (белый): на сером фоне карточки
-  сольются. Своя серая фигура внутри карточки — `AppColors.Background.container` /
+  сольются. Исключение — страница игры: она в цвете обложки (`.pageColour(of:)`,
+  [screens.md](screens.md), §3.3); акцент на ней — `.accentOnPage`, фон — `.surfaceBackground`, не
+  `AppColors.accent` и не `Background.page`. Своя серая фигура внутри карточки — `AppColors.Background.container` /
   `.containerStrong`, не `Background.card`.
+- Второстепенный текст темнее системного серого: `DesignKitTheme.secondaryText = .readable` в приложении
+  и в `PlatinaWidgets`, 4,5:1 на белом и на карточке (системный 3,4:1).
 - Обновить потягиванием — `.dsRefreshable { … }` (DesignKit 8.21.0): то же замыкание, что у
   `.refreshable`, но над экраном из Dynamic Island вытекает ртуть и становится акцентом. Ставится
   на сам `ScrollView` или `List` (читает его прокрутку), не на `NavigationStack` или контейнер

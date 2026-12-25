@@ -182,17 +182,19 @@ struct GameView: View {
                         proxy.scrollTo(Self.sectionsAnchor, anchor: .top)
                     }
                 }
-                // A panel beside the game on an iPad or a Mac window, a sheet on a phone.
-                .gameChat(isPresented: $isShowingChat, gameId: game.id, gameName: game.name)
-                .sheet(isPresented: $isShowingShare) {
-                    GameShareSheet(game: game)
-                }
             } else {
                 EmptyState(icon: "questionmark.square.dashed", title: String(localized: "game.missing"))
                     .screenPadding()
             }
         }
-        .background(AppColors.Background.page)
+        // The whole page in the cover's colour, text by contrast; the chat, the sheets and the
+        // screens it opens stand outside it, on the app's own page.
+        .pageColour(of: games.first?.pageArt)
+        // A panel beside the game on an iPad or a Mac window, a sheet on a phone.
+        .gameChat(isPresented: $isShowingChat, gameId: gameId, gameName: games.first?.name ?? "")
+        .sheet(isPresented: $isShowingShare) {
+            if let game = games.first { GameShareSheet(game: game) }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -432,30 +434,21 @@ struct TrophySection: Identifiable {
 }
 
 private extension View {
-    /// The game's art behind its header (`.heroBackground(picture:)`). Where the store has the
-    /// game hub's cover in two layers, its backdrop with the hero character standing in front of
-    /// it, whole under the bars (DesignKit 8.17.0): the cover cropped to a phone's width showed a
-    /// shoulder. Else the hub's cover itself (without the title, as the console lays the logo
-    /// over it), else the game list's cover, else the trophy list's icon, until the game list has
-    /// been read. The game's icon, seen in the list already, stands in blurred until the art has
-    /// loaded; the character shows once it is there.
+    /// The game's art behind its header (`.heroBackground(picture:)`, `GameRecord.pageArt`). Where
+    /// the store has the game hub's cover in two layers, the hero character stands in front of its
+    /// backdrop, whole under the bars (DesignKit 8.17.0): the cover cropped to a phone's width
+    /// showed a shoulder. The character shows once it is there.
     @ViewBuilder
     func gameArt(_ game: GameRecord) -> some View {
-        if let backdrop = game.backdropURL, let character = game.characterURL {
+        if game.backdropURL != nil, let character = game.characterURL {
             heroBackground(clearHeight: GameHeader.room) {
-                RemotePhoto(key: "game-backdrop-\(game.id)", url: backdrop, placeholderKey: "game-\(game.id)")
+                RemotePhoto(game.pageArt)
             } subject: {
                 RemotePhoto(key: "game-character-\(game.id)", url: character)
             }
         } else {
             heroBackground(clearHeight: GameHeader.room) {
-                if let art = game.artURL {
-                    RemotePhoto(key: "game-art-\(game.id)", url: art, placeholderKey: "game-\(game.id)")
-                } else if let cover = game.coverURL {
-                    RemotePhoto(key: "game-cover-\(game.id)", url: cover, placeholderKey: "game-\(game.id)")
-                } else {
-                    RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
-                }
+                RemotePhoto(game.pageArt)
             }
         }
     }
@@ -463,7 +456,7 @@ private extension View {
 
 /// The top of a game's screen, as a film's page in the TV app (`.heroBackground(picture:)`):
 /// the game's art from the top of the screen with its title logo (the name where it has none) at
-/// the foot of the art's room, then centred on the art's own darkened colours: the main button
+/// the foot of the art's room, then centred on the page's colour, which the art flows into: the main button
 /// with the plan beside it, and one frosted card with the progress, the trophy counts and the
 /// numbers, across the hero's foot, where the art fades into the page behind it.
 private struct GameHeader: View {
@@ -583,16 +576,25 @@ private struct GameHeader: View {
 }
 
 /// The game's title over its art: the store's logo (a transparent picture) once it has loaded,
-/// the name until then and where the game has none, so the hero never shows an empty box.
+/// the name until then, where the game has none and where the logo would be lost on the page's
+/// colour (a white one on a light page), so the hero never shows an empty box.
 private struct GameTitleLogo: View {
     let game: GameRecord
+    @Environment(\.pagePalette) private var palette
     @State private var logo: UIImage?
+
+    /// The logo, if it reads on the page's colour.
+    private var shownLogo: UIImage? {
+        guard let image = logo ?? DesignKitPhotoLoader.cached?(key) else { return nil }
+        guard let palette, let cutout = image.cgImage else { return image }
+        return palette.reads(cutout) ? image : nil
+    }
 
     private var key: String { "game-logo-\(game.id)" }
 
     var body: some View {
         Group {
-            if let image = logo ?? DesignKitPhotoLoader.cached?(key) {
+            if let image = shownLogo {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
@@ -686,7 +688,7 @@ struct TrophyRow: View {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 if isSpoilerHidden {
                     Text("trophy.hidden.reveal")
-                        .foregroundStyle(AppColors.accent)
+                        .foregroundStyle(.accentOnPage)
                 } else if !trophy.detail.isEmpty {
                     Text(verbatim: trophy.detail)
                         .foregroundStyle(AppColors.Text.secondary)
@@ -747,7 +749,7 @@ enum TrophyMeta {
 
     /// The trophy has PlayStation's Game Help.
     static var gameHelp: MetaItem {
-        .label(String(localized: "trophy.gameHelp.badge"), systemImage: "questionmark.bubble", tint: AppColors.accent)
+        .label(String(localized: "trophy.gameHelp.badge"), systemImage: "questionmark.bubble", tint: AppColors.Text.secondary)
     }
 
     static func rateText(_ rate: Double) -> String {

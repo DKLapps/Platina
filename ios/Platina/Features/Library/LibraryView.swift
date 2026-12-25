@@ -20,7 +20,7 @@ struct LibraryView: View {
     @State private var shelf: GameShelf?
     @State private var sort: GameSort = .recent
     @State private var query = ""
-    @State private var openedGame: String? = ScreenshotDemo.screen?.opensGame == true ? ScreenshotDemo.gameId : nil
+    @State private var openedGame: String? = ScreenshotDemo.screen?.opensGame == true ? ScreenshotDemo.openedGameId : nil
     /// A store game from the search that the person does not have.
     @State private var openedStoreGame: CatalogGame?
     /// The "Want the platinum" list in the detail column.

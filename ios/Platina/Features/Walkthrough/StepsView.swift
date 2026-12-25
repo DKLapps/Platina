@@ -46,9 +46,10 @@ struct StepsView: View {
                 ))
                 .ignoresSafeArea(edges: .vertical)
             }
-            .background(AppColors.Background.page)
+            .modifier(StepsBar())
+            // The page in the cover's colour, as the game's own screen; what opens over it is outside.
+            .pageColour(of: games.first?.pageArt)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -173,6 +174,7 @@ private struct StepsPager: View {
     let onNextChapter: () -> Void
 
     @Environment(AppModel.self) private var app
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
     @State private var pageId: String?
     @State private var revealed: Set<String> = []
@@ -270,14 +272,17 @@ private struct StepsPager: View {
     }
 
     private func words(headline: String, rest: String) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        // Read from beside the controller: an iPad stands further away and has the room.
+        let isWide = horizontalSizeClass == .regular
+        let isLong = headline.count > 90
+        return VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(verbatim: headline)
                 // A long first sentence is a size smaller, so the page keeps it whole.
-                .font(headline.count > 90 ? AppTypography.h3 : AppTypography.h2)
+                .font(isWide ? (isLong ? AppTypography.h2 : AppTypography.h1) : (isLong ? AppTypography.h3 : AppTypography.h2))
                 .foregroundStyle(AppColors.Text.primary)
             if !rest.isEmpty {
                 Text(verbatim: rest)
-                    .font(AppTypography.body)
+                    .font(isWide ? AppTypography.h4.weight(.regular) : AppTypography.body)
                     .foregroundStyle(AppColors.Text.secondary)
             }
         }
@@ -323,8 +328,7 @@ private struct StepsPager: View {
     }
 
     private var chatButton: some View {
-        DSButton(String(localized: "tab.plati"), systemImage: "bubble.left.and.text.bubble.right", appearance: .secondary, action: onChat)
-            .accessibilityLabel(Text("game.askPlati"))
+        DSButton(String(localized: "game.askPlati"), systemImage: "bubble.left.and.text.bubble.right", appearance: .secondary, action: onChat)
     }
 
     /// What comes next: a tap turns the page, as a swipe does.
@@ -486,18 +490,22 @@ private struct StepsPage<Words: View, Foot: View>: View {
     @ViewBuilder
     private var cover: some View {
         if let game {
-            if let art = game.artURL {
-                RemotePhoto(key: "game-art-\(game.id)", url: art, placeholderKey: "game-\(game.id)")
-            } else if let backdrop = game.backdropURL {
-                RemotePhoto(key: "game-backdrop-\(game.id)", url: backdrop, placeholderKey: "game-\(game.id)")
-            } else if let cover = game.coverURL {
-                RemotePhoto(key: "game-cover-\(game.id)", url: cover, placeholderKey: "game-\(game.id)")
-            } else {
-                RemotePhoto(key: "game-\(game.id)", url: game.iconURL)
-            }
+            RemotePhoto(game.flatArt)
         } else {
             Color.clear
         }
+    }
+}
+
+/// The bar lies on the cover: no background of its own, its items and the status bar light on a dark
+/// cover and dark on a light one.
+private struct StepsBar: ViewModifier {
+    @Environment(\.pagePalette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbarColorScheme(palette.map { $0.isPictureTopLight ? .light : .dark }, for: .navigationBar)
     }
 }
 
@@ -522,6 +530,6 @@ private struct StepSegments: View {
 
     private func style(_ index: Int) -> AnyShapeStyle {
         if index == current { return AnyShapeStyle(AppColors.Text.primary) }
-        return done[index] ? AnyShapeStyle(AppColors.accent) : AnyShapeStyle(AppColors.Background.containerStrong)
+        return done[index] ? AnyShapeStyle(.accentOnPage) : AnyShapeStyle(AppColors.Background.containerStrong)
     }
 }
