@@ -39,6 +39,8 @@ enum ScreenshotDemo {
         /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
         /// at on a simulator.
         case trophy, platinum, year
+        /// Not in the store's frames: the sheet with a platinum's picture for Stories and a post.
+        case share
         /// Not in the store's frames: the path of a game with no walkthrough, and a walkthrough's
         /// step on the full screen.
         case pathPlain, steps
@@ -56,7 +58,7 @@ enum ScreenshotDemo {
             case .path, .session, .pathGame, .pathPlain, .steps: .path
             case .library, .game, .gameLight, .guide, .walkthrough, .chapter: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet: .plati
-            case .profile, .pro, .trophy, .platinum, .year: .profile
+            case .profile, .pro, .trophy, .platinum, .year, .share: .profile
             }
         }
 
@@ -168,6 +170,9 @@ enum ScreenshotDemo {
 
         if screen == .platinum, let game = (try? store.games())?.first(where: \.isPlatinumEarned) {
             app.celebratePlatinum(gameId: game.id)
+        }
+        if screen == .share {
+            app.sharedGame = (try? store.games())?.first(where: \.isPlatinumEarned)
         }
     }
 

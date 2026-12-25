@@ -20,7 +20,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// The `extras` last and only when asked: Platina Pro's screen for App Review and the screens
     /// the store does not show.
     private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library"] + extras
-    private static let extras = ["pro", "trophy", "platinum", "year", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "gameLight"]
+    private static let extras = ["pro", "trophy", "platinum", "year", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "gameLight", "share"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -70,6 +70,15 @@ final class ScreenshotCaptureTests: XCTestCase {
             attachment.name = String(format: "%02d-%@", index + 1, screen)
             attachment.lifetime = .keepAlways
             add(attachment)
+            // The same picture as a post.
+            if screen == "share" {
+                app.segmentedControls.buttons.element(boundBy: 1).tap()
+                sleep(2)
+                let post = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                post.name = String(format: "%02d-%@Post", index + 1, screen)
+                post.lifetime = .keepAlways
+                add(post)
+            }
             app.terminate()
         }
     }
