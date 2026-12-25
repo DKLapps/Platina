@@ -64,7 +64,7 @@ private struct GameShareCard: View {
     let format: ShareCard.Format
 
     var body: some View {
-        ShareCardFrame(format: format, brand: "Platina") {
+        ShareCardFrame(format: format, brand: "Platina", brandIcon: UIImage(named: "AppIconImage")) {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 if let icon = model.icon {
                     Image(uiImage: icon)

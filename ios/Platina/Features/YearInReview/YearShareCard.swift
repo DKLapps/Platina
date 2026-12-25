@@ -73,7 +73,7 @@ private struct YearShareCard: View {
     let format: ShareCard.Format
 
     var body: some View {
-        ShareCardFrame(format: format, brand: "Platina") {
+        ShareCardFrame(format: format, brand: "Platina", brandIcon: UIImage(named: "AppIconImage")) {
             VStack(alignment: .leading, spacing: format == .story ? AppSpacing.xxl : AppSpacing.md) {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("year.title \(model.year)")

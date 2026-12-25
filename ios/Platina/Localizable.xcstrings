@@ -10684,13 +10684,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Picture for Stories"
+            "value": "Picture to share"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Картинка для Stories"
+            "value": "Картинка для соцсетей"
           }
         }
       }
