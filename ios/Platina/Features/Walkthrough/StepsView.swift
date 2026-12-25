@@ -78,7 +78,7 @@ struct StepsView: View {
                 }
             }
         }
-        .task { ProductAnalytics.shared.capture(.guideOpened(.chapter)) }
+        .countsOpening(.guideOpened(.chapter), id: gameId)
         .task {
             await walkthroughs.fetchCached(gameId: gameId)
             if chapterId == nil { chapterId = startChapterId }

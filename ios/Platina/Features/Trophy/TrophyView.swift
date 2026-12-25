@@ -98,7 +98,7 @@ struct TrophyView: View {
         }
         .background(AppColors.Background.page)
         .navigationBarTitleDisplayMode(.inline)
-        .task { ProductAnalytics.shared.capture(.trophyOpened) }
+        .countsOpening(.trophyOpened, id: trophies.first?.key)
     }
 
     private func saveNote(for trophy: TrophyRecord) {

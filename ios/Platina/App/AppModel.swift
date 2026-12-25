@@ -105,7 +105,10 @@ final class AppModel {
             gameHelp: gameHelp
         )
         sync.onError = { [weak self] error in
-            if error != .sessionExpired, error != .notSignedIn { ProductAnalytics.shared.error(.sync, error) }
+            // iOS's refresh in the background without a network is not an error anyone met.
+            if self?.isActive == true, error != .sessionExpired, error != .notSignedIn {
+                ProductAnalytics.shared.error(.sync, error)
+            }
             self?.handle(error)
         }
         friends.onError = { [weak self] error in

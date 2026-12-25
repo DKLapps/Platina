@@ -67,6 +67,10 @@ final class ProductAnalytics {
         config.captureApplicationLifecycleEvents = true
         // UIKit controller names say nothing in a SwiftUI app.
         config.captureScreenViews = false
+        // On by default in the SDK: quick taps in one place would go out with the view under the
+        // finger and its text. The policy promises no taps.
+        config.rageClickConfig.enabled = false
+        config.captureAutocaptureElementText = false
         config.disableGeoIp = true
         // Crashes come back as `$exception` on the next launch: stack and type, no data.
         config.errorTrackingConfig.autoCapture = true
@@ -123,6 +127,15 @@ final class ProductAnalytics {
         guard isConfigured, Self.isEnabled else { return }
         PostHogSDK.shared.capture(event.name, properties: event.properties)
     }
+
+    /// A screen opened (`View.countsOpening`): its second copy, built in the same moment, is not
+    /// another opening.
+    func captureOpening(_ event: ProductEvent) {
+        guard openings.counts(event) else { return }
+        capture(event)
+    }
+
+    private var openings = OpeningFilter()
 
     /// The same, once per install: what a person passes only the first time.
     func captureOnce(_ event: ProductEvent) {
