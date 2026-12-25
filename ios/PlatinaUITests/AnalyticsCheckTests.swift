@@ -70,7 +70,19 @@ final class AnalyticsCheckTests: XCTestCase {
         tap(bought.buttons["Try 7 days free"], "The yearly plan's button")
         sleep(8)
         XCTAssertEqual(store.allTransactions().map(\.productIdentifier), ["dakacom.Platina.pro.yearly"])
+        // Bought: the screen closes by itself. A test that only looked at the store passed with the
+        // app stuck or gone after the purchase.
+        XCTAssertEqual(bought.state, .runningForeground, "The app is gone after the purchase")
+        XCTAssertTrue(
+            bought.buttons["Close"].waitForNonExistence(timeout: 15),
+            "Pro's screen did not close after the purchase: \(bought.staticTexts.allElementsBoundByIndex.prefix(20).map(\.label))"
+        )
         leave(bought)
+
+        // Once more, plain: what the last run could not send goes out now, a crash's report too.
+        let after = launch(["-ScreenshotDemo", "-ScreenshotScreen", "profile"])
+        sleep(10)
+        leave(after)
     }
 
     @MainActor
