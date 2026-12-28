@@ -74,6 +74,8 @@ final class AppModel {
     var sharedGame: GameRecord?
 
     private let liveActivity = SessionLiveActivityController()
+    /// Lets a build of Plati's finish when the person leaves the app.
+    private let buildTime = BuildBackgroundTime()
 
     init(container: ModelContainer, client: PSNClient? = nil) {
         let client = client ?? PSNClient(
@@ -204,9 +206,15 @@ final class AppModel {
         }
         func report(_ kind: ProductEvent.GuideKind, _ step: BuildReport) {
             switch step {
-            case .requested: analytics.capture(.guideRequested(kind))
-            case .ready: analytics.capture(.guideReady(kind))
-            case .failed(let code): analytics.capture(.guideFailed(kind, reason: code))
+            case .requested:
+                buildTime.began()
+                analytics.capture(.guideRequested(kind))
+            case .ready:
+                buildTime.ended()
+                analytics.capture(.guideReady(kind))
+            case .failed(let code):
+                buildTime.ended()
+                analytics.capture(.guideFailed(kind, reason: code))
             }
         }
         assistant.guides.onBuild = { report(.guide, $0) }

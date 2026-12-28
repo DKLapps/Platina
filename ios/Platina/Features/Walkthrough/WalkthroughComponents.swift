@@ -96,11 +96,14 @@ enum WalkthroughText {
     static func failure(_ code: String, steps: Bool) -> String {
         switch code {
         case "quota": String(localized: "walkthrough.failed.quota")
-        case "offline", "timeout": String(localized: "walkthrough.failed.offline")
+        case "offline", "timeout", "no_answer": String(localized: "walkthrough.failed.offline")
         case "region_unavailable": String(localized: "plati.error.region")
         case "disabled": String(localized: "plati.error.disabled")
         case "attest": PlatiAvailability.current == .unsupportedDevice ? PlatiAvailability.current.message : String(localized: "plati.error.attest")
         case "no_walkthrough": String(localized: "walkthrough.failed.noPlan")
+        // The model wrote nothing that fits: the code says no more to a person than the words.
+        case "no_result", "invalid", "truncated":
+            steps ? String(localized: "walkthrough.steps.failed") : String(localized: "walkthrough.failed")
         default:
             steps
                 ? String(localized: "walkthrough.steps.failed.code \(code)")

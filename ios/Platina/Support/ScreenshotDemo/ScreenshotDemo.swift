@@ -16,7 +16,7 @@ enum ScreenshotDemo {
 
     /// The game of the screenshots: Emberfall, and the chapter the player is in.
     static let gameId = AssistantDemoTransport.gameId
-    static let chapterId = AssistantDemoTransport.currentChapterId
+    static var chapterId: String { screen == .chapterFailed ? "c7" : AssistantDemoTransport.currentChapterId }
 
     /// The path's game on its pictures: Emberfall, with its walkthrough, or Neon Rally Zero, which has
     /// none. Outside the demo, the person's own.
@@ -44,6 +44,8 @@ enum ScreenshotDemo {
         /// Not in the store's frames: the path of a game with no walkthrough, and a walkthrough's
         /// step on the full screen.
         case pathPlain, steps
+        /// Not in the store's frames: a chapter whose steps Plati's server did not bring.
+        case chapterFailed
         /// Not in the store's frames: a game with a light cover (Skyforge Tactics), its page light too.
         case gameLight
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
@@ -56,14 +58,14 @@ enum ScreenshotDemo {
         var tab: AppTab {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps: .path
-            case .library, .game, .gameLight, .guide, .walkthrough, .chapter: .games
+            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet: .plati
             case .profile, .pro, .trophy, .platinum, .year, .share: .profile
             }
         }
 
         /// The library opens Emberfall: on a phone over the list, on an iPad beside it.
-        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter].contains(self) }
+        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed].contains(self) }
 
         /// A phone shows the open game, not the list.
         var showsGameOnPhone: Bool { self != .library }
@@ -162,6 +164,7 @@ enum ScreenshotDemo {
         }
         await app.assistant.guides.fetchCached(gameId: gameId)
         if screen == .steps { app.stepsGameId = gameId }
+        if screen == .chapterFailed { await walkthroughs.buildChapter(gameId: gameId, chapterId: chapterId) }
 
         if screen?.showsEmptyChat == true { return }
 

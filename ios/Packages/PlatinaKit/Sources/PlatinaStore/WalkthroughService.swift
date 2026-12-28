@@ -11,6 +11,9 @@ private let log = Logger(subsystem: "dakacom.Platina", category: "Plati")
 /// then each chapter's steps, each the stored copy first, then the server's cache (free), then a
 /// build (a minute or two, and money: it runs when the person or Plati asks for it). Where the
 /// player is comes from their trophies and their own marks (`WalkthroughProgressRecord`).
+///
+/// A build is the service's, not the screen's: it goes on when the screen that asked is closed
+/// (SwiftUI cancels a screen's `.task`), and whoever asks meanwhile waits for the same one.
 @MainActor
 @Observable
 public final class WalkthroughService {
@@ -36,6 +39,9 @@ public final class WalkthroughService {
     @ObservationIgnored public var onBuild: ((_ isChapter: Bool, BuildReport) -> Void)?
     /// Called when a step is marked done.
     @ObservationIgnored public var onStepDone: (() -> Void)?
+    /// The builds under way, by the keys of `states`.
+    @ObservationIgnored private var planBuilds: [String: Task<Walkthrough?, Never>] = [:]
+    @ObservationIgnored private var chapterBuilds: [String: Task<ChapterSteps?, Never>] = [:]
     @ObservationIgnored private var plans: [String: Walkthrough] = [:]
     @ObservationIgnored private var chapters: [String: ChapterSteps] = [:]
     /// Games with no stored plan, and the revision that found none: a game's screen asks on every
@@ -185,12 +191,40 @@ public final class WalkthroughService {
     /// Builds (or rebuilds) a game's plan on the server and stores it.
     @discardableResult
     public func build(gameId: String, refresh: Bool = false) async -> Walkthrough? {
+        if let running = planBuilds[gameId] { return await running.value }
+        let task = Task {
+            defer { planBuilds[gameId] = nil }
+            return await buildPlan(gameId: gameId, refresh: refresh)
+        }
+        planBuilds[gameId] = task
+        return await task.value
+    }
+
+    /// Builds (or rebuilds) a chapter's steps; the plan first if there is none.
+    @discardableResult
+    public func buildChapter(gameId: String, chapterId: String, refresh: Bool = false) async -> ChapterSteps? {
+        let key = "\(gameId)/\(chapterId)"
+        if let running = chapterBuilds[key] { return await running.value }
+        let task = Task {
+            defer { chapterBuilds[key] = nil }
+            return await buildSteps(gameId: gameId, chapterId: chapterId, refresh: refresh)
+        }
+        chapterBuilds[key] = task
+        return await task.value
+    }
+
+    private func buildPlan(gameId: String, refresh: Bool) async -> Walkthrough? {
         guard let transport, let game = guideGame(gameId) else { return nil }
-        if case .building = state(for: gameId) { return nil }
+        let old = walkthrough(for: gameId)?.generatedAt
         states[gameId] = .building(step: "start")
         onBuild?(false, .requested)
         let request = GuideRequest(language: language, refresh: refresh, game: game)
-        let outcome = await run(transport.walkthrough(request), key: gameId)
+        let outcome = await run(key: gameId) {
+            transport.walkthrough(request)
+        } finished: {
+            guard let plan = try await transport.cachedWalkthrough(gameId: gameId, language: language), plan.generatedAt != old else { return nil }
+            return .walkthrough(plan)
+        }
         if case .walkthrough(let plan)? = outcome {
             save(plan)
             onBuild?(false, .ready)
@@ -200,17 +234,24 @@ public final class WalkthroughService {
         return nil
     }
 
-    /// Builds (or rebuilds) a chapter's steps; the plan first if there is none.
-    @discardableResult
-    public func buildChapter(gameId: String, chapterId: String, refresh: Bool = false) async -> ChapterSteps? {
+    private func buildSteps(gameId: String, chapterId: String, refresh: Bool) async -> ChapterSteps? {
         guard let transport, let game = guideGame(gameId) else { return nil }
         let key = "\(gameId)/\(chapterId)"
-        if case .building = state(for: gameId, chapterId: chapterId) { return nil }
         if walkthrough(for: gameId) == nil, await walkthroughBuildingIfNeeded(gameId: gameId) == nil { return nil }
+        let old = chapter(gameId: gameId, chapterId: chapterId)?.generatedAt
         states[key] = .building(step: "start")
         onBuild?(true, .requested)
         let request = ChapterRequest(language: language, refresh: refresh, game: game, chapterId: chapterId)
-        var outcome = await run(transport.chapter(request), key: key)
+        func ask() async -> WalkthroughStreamEvent? {
+            await run(key: key) {
+                transport.chapter(request)
+            } finished: {
+                guard let steps = try await transport.cachedChapter(gameId: gameId, language: language, chapterId: chapterId),
+                      steps.generatedAt != old else { return nil }
+                return .chapter(steps)
+            }
+        }
+        var outcome = await ask()
         if case .error("no_walkthrough", _)? = outcome {
             // The server's plan expired before ours: build it there again, then the chapter.
             states[key] = .building(step: "start")
@@ -219,7 +260,7 @@ public final class WalkthroughService {
                 reportFailure(key: key, isChapter: true)
                 return nil
             }
-            outcome = await run(transport.chapter(request), key: key)
+            outcome = await ask()
         }
         if case .chapter(let steps)? = outcome {
             if refresh { clearChecks(gameId: gameId, chapterId: chapterId) }
@@ -301,8 +342,38 @@ public final class WalkthroughService {
         if case .failed(let code)? = states[key] { onBuild?(isChapter, .failed(code)) }
     }
 
-    /// Runs a build's stream, keeping its state; returns how it ended.
-    private func run(_ stream: AsyncThrowingStream<WalkthroughStreamEvent, Error>, key: String) async -> WalkthroughStreamEvent? {
+    /// Runs a build to its end. When the connection breaks half way (iOS froze the app behind
+    /// another one, the network went) or the answer comes empty, the server is asked for what it
+    /// `finished` meanwhile, and if there is nothing, for the build once more. No answer to that
+    /// either: the failure stands, and the screen offers a retry.
+    private func run(
+        key: String,
+        stream: () -> AsyncThrowingStream<WalkthroughStreamEvent, Error>,
+        finished: @MainActor () async throws -> WalkthroughStreamEvent?
+    ) async -> WalkthroughStreamEvent? {
+        if let outcome = await follow(stream(), key: key) { return outcome }
+        guard case .failed(let code)? = states[key], Self.interruptions.contains(code) else { return nil }
+        states[key] = .building(step: "start")
+        do {
+            if let ready = try await finished() {
+                states[key] = .idle
+                return ready
+            }
+        } catch {
+            states[key] = .failed(code)
+            return nil
+        }
+        return await follow(stream(), key: key)
+    }
+
+    /// The codes of a build cut off before its end, not refused.
+    private static let interruptions: Set<String> = ["offline", "timeout", noAnswer]
+    /// The stream ended with neither a result nor an error. Not the server's `no_result`: there
+    /// the model wrote nothing.
+    private static let noAnswer = "no_answer"
+
+    /// Follows a build's stream, keeping its state; returns how it ended, nil when it broke off.
+    private func follow(_ stream: AsyncThrowingStream<WalkthroughStreamEvent, Error>, key: String) async -> WalkthroughStreamEvent? {
         do {
             for try await event in stream {
                 switch event {
@@ -318,7 +389,7 @@ public final class WalkthroughService {
                 }
             }
             log.error("walkthrough \(key, privacy: .public): the stream ended without a result")
-            states[key] = .failed("no_result")
+            states[key] = .failed(Self.noAnswer)
         } catch {
             let code = Self.code(error)
             log.error("walkthrough \(key, privacy: .public): \(code, privacy: .public) (\(String(describing: error), privacy: .public))")
