@@ -57,7 +57,7 @@ struct LibraryView: View {
                 }
         } detail: {
             NavigationStack {
-                if ScreenshotDemo.screen == .chapter {
+                if ScreenshotDemo.screen == .chapter || ScreenshotDemo.screen == .chapterFailed {
                     // The App Store's screenshots of the current chapter and of every chapter.
                     ChapterView(gameId: ScreenshotDemo.gameId, chapterId: ScreenshotDemo.chapterId)
                 } else if ScreenshotDemo.screen == .walkthrough {

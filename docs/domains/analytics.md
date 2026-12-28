@@ -34,7 +34,7 @@
 | `game_opened` | открыт экран игры; возврат с трофея не считается (`countsOpening`) | `platform`: `ps5`, `ps4` |
 | `trophy_opened` | открыт трофей | |
 | `guide_opened` | открыт гайд, прохождение, глава или «По шагам» | `kind`: `guide`, `walkthrough`, `chapter` |
-| `guide_requested`, `guide_ready`, `guide_failed` | сервер Плати собирает, собрал, не собрал | `kind`; у сбоя `reason` (код) |
+| `guide_requested`, `guide_ready`, `guide_failed` | сервер Плати собирает, собрал, не собрал | `kind`; у сбоя `reason` (код): `no_answer` — ответ оборвался и повтор не помог, `no_result` — модель ничего не собрала |
 | `step_done` | отмечен шаг прохождения | |
 | `plati_message` | сообщение Плати | `place`: `general`, `game`; `photo` |
 | `plati_answer` | чем кончился ответ | `place`; `result`: `answered` или код (`pro` — кончились бесплатные вопросы) |

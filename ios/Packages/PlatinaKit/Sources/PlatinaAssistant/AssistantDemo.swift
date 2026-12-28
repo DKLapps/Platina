@@ -102,7 +102,8 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
     public func chapter(_ request: ChapterRequest) -> AsyncThrowingStream<WalkthroughStreamEvent, Error> {
         let steps = Self.chapter(gameId: request.game.npCommunicationId, language: request.language, chapterId: request.chapterId)
         return AsyncThrowingStream { continuation in
-            if let steps { continuation.yield(.chapter(steps)) } else { continuation.yield(.error(code: "unavailable", retryable: false)) }
+            // A chapter with no script: an empty answer, for the picture of a failure.
+            if let steps { continuation.yield(.chapter(steps)) }
             continuation.finish()
         }
     }

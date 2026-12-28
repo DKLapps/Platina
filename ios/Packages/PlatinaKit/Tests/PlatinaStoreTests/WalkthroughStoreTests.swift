@@ -15,6 +15,26 @@ final class ScriptedWalkthroughs: WalkthroughTransport, @unchecked Sendable {
     /// Answers the first chapter build with `no_walkthrough`, as a server whose plan expired.
     var forgetPlanOnce = false
     var cachedPlan: Walkthrough?
+    /// How the next chapter builds go, in order; then every one brings its steps.
+    enum ChapterRun {
+        case steps
+        /// Works until `release()`: a build of a minute or two.
+        case held
+        /// The stream ends with nothing in it.
+        case empty
+        /// The connection breaks half way.
+        case dropped
+    }
+    var chapterRuns: [ChapterRun] = []
+    /// The steps the server has ready, and whether it answers at all.
+    var cachedSteps: ChapterSteps?
+    var isUnreachable = false
+    private var held: (() -> Void)?
+
+    /// The held build brings its steps.
+    func release() {
+        lock.withLock { held }?()
+    }
 
     var builds: (plans: Int, chapters: [String]) { lock.withLock { (plansBuilt, chaptersBuilt) } }
 
@@ -49,9 +69,38 @@ final class ScriptedWalkthroughs: WalkthroughTransport, @unchecked Sendable {
             chaptersBuilt.append(request.chapterId)
             return false
         }
-        let steps = ChapterSteps(
-            gameId: request.game.npCommunicationId, language: request.language, chapterId: request.chapterId,
-            walkthroughGeneratedAt: Self.plan().generatedAt, generatedAt: "2026-11-23T12:05:00Z",
+        let run: ChapterRun = lock.withLock { chapterRuns.isEmpty ? .steps : chapterRuns.removeFirst() }
+        let steps = Self.steps(chapterId: request.chapterId)
+        return AsyncThrowingStream { continuation in
+            continuation.yield(.progress(step: "reading"))
+            if forget {
+                continuation.yield(.error(code: "no_walkthrough", retryable: false))
+                continuation.finish()
+                return
+            }
+            switch run {
+            case .steps:
+                continuation.yield(.chapter(steps))
+                continuation.finish()
+            case .held:
+                lock.withLock {
+                    held = {
+                        continuation.yield(.chapter(steps))
+                        continuation.finish()
+                    }
+                }
+            case .empty:
+                continuation.finish()
+            case .dropped:
+                continuation.finish(throwing: URLError(.networkConnectionLost))
+            }
+        }
+    }
+
+    static func steps(chapterId: String) -> ChapterSteps {
+        ChapterSteps(
+            gameId: "NPWR28536_00", language: "ru", chapterId: chapterId,
+            walkthroughGeneratedAt: plan().generatedAt, generatedAt: "2026-11-23T12:05:00Z",
             steps: [
                 .init(id: "s1", kind: .path, text: "Иди налево."),
                 .init(id: "s2", kind: .choice, text: "Сыграй в кости.", trophyIds: [12]),
@@ -59,15 +108,13 @@ final class ScriptedWalkthroughs: WalkthroughTransport, @unchecked Sendable {
             ],
             sources: []
         )
-        return AsyncThrowingStream { continuation in
-            continuation.yield(.progress(step: "reading"))
-            continuation.yield(forget ? .error(code: "no_walkthrough", retryable: false) : .chapter(steps))
-            continuation.finish()
-        }
     }
 
     func cachedWalkthrough(gameId: String, language: String) async throws -> Walkthrough? { cachedPlan }
-    func cachedChapter(gameId: String, language: String, chapterId: String) async throws -> ChapterSteps? { nil }
+    func cachedChapter(gameId: String, language: String, chapterId: String) async throws -> ChapterSteps? {
+        if isUnreachable { throw URLError(.notConnectedToInternet) }
+        return cachedSteps
+    }
 }
 
 @MainActor
@@ -186,6 +233,106 @@ struct WalkthroughStoreTests {
         #expect(steps != nil)
         #expect(server.builds.plans == 2)
         #expect(server.builds.chapters == ["c1"])
+    }
+
+    // The owner's phone, 2026-12-26: the chapter's screen, open for eight seconds, was closed while
+    // its steps were being built, and the build was counted as failed with an empty answer.
+    @Test("A chapter goes on building when its screen is closed")
+    func closedScreen() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server)
+        _ = await service.build(gameId: gameId)
+        var reports: [BuildReport] = []
+        service.onBuild = { _, report in reports.append(report) }
+        server.chapterRuns = [.held]
+
+        // The screen's `.task`, which SwiftUI cancels when the screen goes.
+        let screen = Task { await service.buildChapter(gameId: gameId, chapterId: "c2") }
+        try await until { service.state(for: gameId, chapterId: "c2") == .building(step: "reading") }
+        screen.cancel()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(service.state(for: gameId, chapterId: "c2") == .building(step: "reading"))
+
+        server.release()
+        try await until { service.state(for: gameId, chapterId: "c2") == .idle }
+        #expect(service.chapter(gameId: gameId, chapterId: "c2")?.steps.count == 3)
+        #expect(server.builds.chapters == ["c2"])
+        #expect(reports == [.requested, .ready])
+    }
+
+    @Test("Asked for twice, a chapter is built once, and both get it")
+    func askedTwice() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server)
+        _ = await service.build(gameId: gameId)
+        server.chapterRuns = [.held]
+        async let first = service.buildChapter(gameId: gameId, chapterId: "c2")
+        try await until { service.state(for: gameId, chapterId: "c2") == .building(step: "reading") }
+        async let second = service.chapterBuildingIfNeeded(gameId: gameId, chapterId: "c2")
+        try await Task.sleep(for: .milliseconds(50))
+        server.release()
+        let built = await (first, second)
+        #expect(built.0?.steps.count == 3)
+        #expect(built.1?.steps.count == 3)
+        #expect(server.builds.chapters == ["c2"])
+    }
+
+    @Test("An empty answer is asked for once more; a second one is a failure, and a retry builds")
+    func emptyAnswer() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server)
+        _ = await service.build(gameId: gameId)
+        var reports: [BuildReport] = []
+        service.onBuild = { _, report in reports.append(report) }
+
+        server.chapterRuns = [.empty]
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c2") != nil)
+        #expect(server.builds.chapters == ["c2", "c2"])
+        #expect(reports == [.requested, .ready])
+
+        reports = []
+        server.chapterRuns = [.empty, .empty]
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c3") == nil)
+        #expect(service.state(for: gameId, chapterId: "c3") == .failed("no_answer"))
+        #expect(reports == [.requested, .failed("no_answer")])
+
+        // The banner's "Tap to retry".
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c3") != nil)
+        #expect(service.state(for: gameId, chapterId: "c3") == .idle)
+    }
+
+    @Test("A lost connection: the steps the server finished meanwhile, no second build; no network, a failure")
+    func lostConnection() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server)
+        _ = await service.build(gameId: gameId)
+        server.chapterRuns = [.dropped]
+        server.cachedSteps = ScriptedWalkthroughs.steps(chapterId: "c2")
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c2") != nil)
+        #expect(server.builds.chapters == ["c2"])
+
+        server.chapterRuns = [.dropped]
+        server.isUnreachable = true
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c3") == nil)
+        #expect(service.state(for: gameId, chapterId: "c3") == .failed("offline"))
+        #expect(server.builds.chapters == ["c2", "c3"])
+    }
+
+    @Test("A rebuild cut off half way does not take the old steps for the new ones")
+    func lostRebuild() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server)
+        _ = await service.chapterBuildingIfNeeded(gameId: gameId, chapterId: "c2")
+        server.chapterRuns = [.dropped]
+        server.cachedSteps = ScriptedWalkthroughs.steps(chapterId: "c2")
+        #expect(await service.buildChapter(gameId: gameId, chapterId: "c2", refresh: true) != nil)
+        #expect(server.builds.chapters == ["c2", "c2", "c2"])
+    }
+
+    /// Waits for what the service does by itself, a few seconds at most.
+    private func until(_ isTrue: () -> Bool) async throws {
+        for _ in 0..<300 where !isTrue() { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(isTrue())
     }
 
     @Test("Plati's tools: the plan with where the person is, a chapter's steps, marking what was done")
