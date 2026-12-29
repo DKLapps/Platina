@@ -55,6 +55,7 @@
 
     <h2>6a. Subscription statistics</h2>
     <p>To see how Platina Plus subscriptions start, renew and end, Apple's record of the subscription (the product, dates, price, country and transaction number) goes to RevenueCat (RevenueCat Inc., USA). Apple sends it there itself, and the app may send it too, with the app version, iOS version and device model. It is tied to a random number, not to you: no name, email, PSN ID, card or Apple ID. RevenueCat processes it on our behalf and does not sell it. RevenueCat passes the subscription's start, renewals and end on to PostHog, so that we see which screen led to a subscription. Turning off anonymous statistics (section 6) stops what the app itself sends to PostHog, not these subscription records. Apple still handles the payment.</p>
+    <p>If you installed Platina from an Apple Ads advertisement, Apple tells RevenueCat which campaign and search word it was, by a token that does not identify you. The app does not send the token while anonymous statistics (section 6) are off.</p>
 
     <h2>6b. What there isn't</h2>
     <p>No ads, no tracking, no accounts with us, and no selling of data. The services that process data for us are named above.</p>
@@ -122,6 +123,7 @@
 
     <h2>6a. Статистика подписок</h2>
     <p>Чтобы видеть, как начинаются, продлеваются и заканчиваются подписки Platina Plus, запись Apple о подписке (продукт, даты, цена, страна и номер транзакции) попадает в RevenueCat (RevenueCat Inc., США). Её передаёт туда сама Apple, а может передать и приложение вместе с версией приложения, версией iOS и моделью устройства. Она привязана к случайному числу, а не к вам: ни имени, ни почты, ни PSN ID, ни карты, ни Apple ID. RevenueCat обрабатывает её по нашему поручению и не продаёт. Начало, продления и конец подписки RevenueCat передаёт в PostHog, чтобы было видно, какой экран к ней привёл. Выключатель анонимной статистики (раздел 6) останавливает то, что приложение само отправляет в PostHog, но не эти записи о подписке. Оплату по-прежнему проводит Apple.</p>
+    <p>Если вы установили Platina по рекламе Apple Ads, Apple сообщает RevenueCat, из какой она кампании и по какому слову поиска, по метке, в которой нет сведений о вас. Если анонимная статистика (раздел 6) выключена, приложение метку не отправляет.</p>
 
     <h2>6b. Чего нет</h2>
     <p>Рекламы, трекинга, аккаунтов у нас, продажи данных. Сервисы, которые обрабатывают данные по нашему поручению, названы выше.</p>
