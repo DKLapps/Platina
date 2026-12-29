@@ -4,6 +4,7 @@ import UserNotifications
 import os
 import PSNKit
 import PlatinaCore
+import PlatinaStore
 import PlatinaAssistant
 
 /// Trophy notifications from Plati's server (docs/assistant.md §9): a push for every trophy, the
@@ -146,7 +147,8 @@ final class TrophyAlerts {
         resumeWaiters(with: nil)
     }
 
-    /// A tap on a notification (the server's or the background refresh's): its game.
+    /// A tap on a notification (the server's or the background refresh's), a search result or a
+    /// widget: its game, and the trophy when it is about one.
     func open(gameId: String?, trophyKey: String? = nil) {
         guard let gameId, !gameId.isEmpty else { return }
         openRequest = OpenRequest(gameId: gameId, trophyKey: trophyKey)
@@ -188,7 +190,7 @@ final class TrophyAlerts {
 }
 
 /// The app's delegate: the device token for trophy notifications, and a tap on a notification
-/// opens its game.
+/// opens its trophy, or the game when it told about several.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -210,10 +212,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let gameId = response.notification.request.content.userInfo["gameId"] as? String
+        let info = response.notification.request.content.userInfo
+        let gameId = info["gameId"] as? String
+        // The server's and the app's own both name the trophies.
+        let trophyIds = info["trophyIds"] as? [Int] ?? []
         await MainActor.run {
             ProductAnalytics.shared.capture(.notificationOpened)
-            TrophyAlerts.shared.open(gameId: gameId)
+            TrophyAlerts.shared.open(
+                gameId: gameId,
+                trophyKey: gameId.flatMap { id in
+                    trophyIds.count == 1 ? trophyIds.first.map { TrophyRecord.key(gameId: id, trophyId: $0) } : nil
+                }
+            )
         }
     }
 }

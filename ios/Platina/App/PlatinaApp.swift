@@ -85,6 +85,10 @@ struct PlatinaApp: App {
             RootView()
                 .environment(model)
                 .task { await model.start() }
+                // A tap on a widget or the Live Activity.
+                .onOpenURL { url in
+                    if let link = WidgetLink(url) { model.open(link) }
+                }
                 // A game or a trophy tapped in the iPhone's search: the games tab opens it.
                 .onContinueUserActivity(CSSearchableItemActionType) { activity in
                     switch SpotlightIndex.target(of: activity) {

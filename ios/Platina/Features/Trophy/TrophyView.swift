@@ -10,13 +10,18 @@ import PlatinaStore
 /// One trophy (docs/domains/screens.md §3.4): its cup once earned (the icon until
 /// then), how rare it is, when it was earned, its progress, PlayStation's Game Help, Plati's tip and the person's note.
 struct TrophyView: View {
+    /// The game's name leads to the game. Off where the game is right under this screen, or in a
+    /// session's sheet, over which the game could not open its steps.
+    let opensGame: Bool
     @Environment(AppModel.self) private var app
     @Query private var trophies: [TrophyRecord]
     @State private var note = ""
     /// The note as last saved: typing saves after a pause, not on every key.
     @State private var savedNote = ""
+    @State private var openedGame: String?
 
-    init(trophyKey: String) {
+    init(trophyKey: String, opensGame: Bool = true) {
+        self.opensGame = opensGame
         let key = trophyKey
         _trophies = Query(filter: #Predicate<TrophyRecord> { $0.key == key })
     }
@@ -43,9 +48,16 @@ struct TrophyView: View {
                                     .multilineTextAlignment(.center)
                             }
                             if let game = trophy.game {
-                                Text(verbatim: game.name)
-                                    .font(AppTypography.caption)
-                                    .foregroundStyle(AppColors.Text.tertiary)
+                                gameName(game)
+                            }
+                            if let earnedAt = trophy.earnedAt {
+                                Label {
+                                    Text("trophy.earnedOn \(earnedAt.formatted(date: .long, time: .shortened))")
+                                } icon: {
+                                    Icon("checkmark.circle.fill", size: AppIconSize.sm)
+                                }
+                                .font(AppTypography.caption)
+                                .foregroundStyle(AppColors.Status.positiveText)
                             }
                         }
 
@@ -78,14 +90,6 @@ struct TrophyView: View {
                             saveNote(for: trophy)
                         }
                         .onDisappear { saveNote(for: trophy) }
-
-                        if let earnedAt = trophy.earnedAt {
-                            StatusBanner(
-                                String(localized: "trophy.earnedOn \(earnedAt.formatted(date: .long, time: .shortened))"),
-                                status: .positive,
-                                systemImage: "checkmark.seal.fill"
-                            )
-                        }
                     }
                     .screenPadding()
                     .readableWidth()
@@ -98,7 +102,35 @@ struct TrophyView: View {
         }
         .background(AppColors.Background.page)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $openedGame) { gameId in
+            GameView(gameId: gameId)
+        }
         .countsOpening(.trophyOpened, id: trophies.first?.key)
+    }
+
+    /// The game under the trophy's name: a tap opens it.
+    @ViewBuilder
+    private func gameName(_ game: GameRecord) -> some View {
+        if opensGame {
+            Button {
+                openedGame = game.id
+            } label: {
+                HStack(spacing: AppSpacing.xs) {
+                    Text(verbatim: game.name)
+                        .font(AppTypography.bodySmall.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                    Icon("chevron.forward", size: AppIconSize.xs)
+                }
+                .foregroundStyle(AppColors.Text.action)
+                .tapTarget()
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("path.game.open"))
+        } else {
+            Text(verbatim: game.name)
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.Text.secondary)
+        }
     }
 
     private func saveNote(for trophy: TrophyRecord) {
@@ -170,7 +202,7 @@ private struct TrophyProgressCard: View {
                     .font(AppTypography.bodyEmphasis)
                     .foregroundStyle(AppColors.Text.primary)
                 Spacer()
-                Text(verbatim: "\(progress.current)/\(progress.target)")
+                Text(verbatim: TrophyMeta.counterText(progress))
                     .font(AppTypography.bodyEmphasis)
                     .monospacedDigit()
                     .foregroundStyle(AppColors.Text.secondary)

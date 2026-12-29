@@ -139,7 +139,7 @@ private struct CurrentChapterCard: View {
                     Text("walkthrough.next")
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.Text.secondary)
-                    Text(verbatim: nextStep.spoiler && !showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(nextStep.text))
+                    Text(verbatim: nextStep.spoiler && !showsSpoilers ? String(localized: "walkthrough.step.spoiler.short") : WalkthroughText.plain(nextStep.text))
                         .font(AppTypography.bodySmall)
                         .foregroundStyle(AppColors.Text.primary)
                         .lineLimit(3)
@@ -305,6 +305,8 @@ struct SessionChapterCard: View {
     let gameId: String
     @Environment(AppModel.self) private var app
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
+    /// The spoiler steps opened by a tap: the next tap ticks them.
+    @State private var revealed: Set<String> = []
 
     var body: some View {
         let walkthroughs = app.assistant.walkthroughs
@@ -339,14 +341,19 @@ struct SessionChapterCard: View {
                             .foregroundStyle(AppColors.Text.secondary)
                     }
                     ForEach(Array(next)) { step in
+                        let isHidden = step.spoiler && !showsSpoilers && !revealed.contains(step.id)
                         ChecklistRow(
-                            step.spoiler && !showsSpoilers ? String(localized: "walkthrough.step.spoiler") : step.listText,
+                            isHidden ? String(localized: "walkthrough.step.spoiler.tap") : step.listText,
                             isChecked: false,
                             tint: step.kind.tint,
                             accessorySystemImage: step.kind.systemImage,
                             accessoryLabel: step.kind.title,
                             verticalPadding: AppSpacing.sm
                         ) {
+                            guard !isHidden else {
+                                withAnimation(AppAnimation.gentleSpring) { _ = revealed.insert(step.id) }
+                                return
+                            }
                             walkthroughs.setStep(step.id, done: true, gameId: gameId, chapterId: id)
                         }
                     }

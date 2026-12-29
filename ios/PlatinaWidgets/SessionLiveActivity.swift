@@ -13,6 +13,7 @@ struct SessionLiveActivityWidget: Widget {
             LockScreenView(attributes: context.attributes, state: context.state)
                 .padding(AppSpacing.lg)
                 .activityBackgroundTint(nil)
+                .widgetURL(WidgetLink.session.url)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -59,6 +60,7 @@ struct SessionLiveActivityWidget: Widget {
                 Image(symbol: "trophy.fill")
                     .foregroundStyle(AppColors.accent)
             }
+            .widgetURL(WidgetLink.session.url)
         }
     }
 }

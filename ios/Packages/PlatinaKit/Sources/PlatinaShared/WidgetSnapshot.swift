@@ -28,12 +28,22 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         /// `platinum`, `gold`, `silver`, `bronze`.
         public let type: String
         public let earnedAt: Date
+        /// What a tap opens (nil in snapshots written before 1.3).
+        public let gameId: String?
+        public let trophyId: Int?
 
-        public init(name: String, gameName: String, type: String, earnedAt: Date) {
+        public init(name: String, gameName: String, type: String, earnedAt: Date, gameId: String? = nil, trophyId: Int? = nil) {
             self.name = name
             self.gameName = gameName
             self.type = type
             self.earnedAt = earnedAt
+            self.gameId = gameId
+            self.trophyId = trophyId
+        }
+
+        public var link: WidgetLink? {
+            guard let gameId, let trophyId else { return nil }
+            return .trophy(gameId: gameId, trophyId: trophyId)
         }
     }
 

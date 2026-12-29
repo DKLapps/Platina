@@ -178,6 +178,7 @@ private struct StepsPager: View {
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
     @State private var pageId: String?
     @State private var revealed: Set<String> = []
+    @State private var isConfirmingEnd = false
 
     init(
         game: GameRecord?, plan: Walkthrough, chapter: Walkthrough.Chapter, steps: ChapterSteps, startId: String, frame: StepsFrame,
@@ -376,9 +377,20 @@ private struct StepsPager: View {
                 DSButton(
                     String(localized: nextChapter == nil ? "steps.end.finish" : "steps.chapter.next"),
                     systemImage: "flag.checkered",
-                    fullWidth: true,
-                    action: onNextChapter
-                )
+                    fullWidth: true
+                ) {
+                    // The chapter counts as done with the steps left in it: the person says so.
+                    if left > 0 { isConfirmingEnd = true } else { onNextChapter() }
+                }
+                .confirmationDialog(
+                    Text("steps.end.stepsLeft \(left)"),
+                    isPresented: $isConfirmingEnd,
+                    titleVisibility: .visible
+                ) {
+                    Button(String(localized: nextChapter == nil ? "steps.end.finish" : "steps.chapter.next"), action: onNextChapter)
+                } message: {
+                    Text("steps.end.confirm.message")
+                }
                 if let firstLeft {
                     DSButton(String(localized: "steps.end.left"), appearance: .secondary, fullWidth: true) { turn(to: firstLeft) }
                 }

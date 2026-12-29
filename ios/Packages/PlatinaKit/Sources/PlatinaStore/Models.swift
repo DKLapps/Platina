@@ -588,6 +588,12 @@ public final class PlaySessionRecord {
         return elapsed(at: endedAt ?? startedAt)
     }
 
+    /// Whether the journal shows it: a minute of play, a trophy or a note. Versions before 1.3 kept
+    /// sessions of a few seconds; they stay in the store and off the screens.
+    public var isWorthShowing: Bool {
+        playedSeconds >= 60 || !earnedTrophyIds.isEmpty || !note.isEmpty
+    }
+
     public func isGoalDone(_ trophyId: Int) -> Bool {
         earnedTrophyIds.contains(trophyId) || checkedGoalTrophyIds.contains(trophyId)
     }

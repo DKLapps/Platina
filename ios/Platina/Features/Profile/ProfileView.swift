@@ -238,7 +238,7 @@ struct ProfileView: View {
                 // The rows show each trophy's share of players; the header says once what it is.
                 SectionHeader(String(localized: "profile.rarest.header"), systemImage: "sparkles")
                     .infoTip(TrophyMeta.rateInfoMessage, title: TrophyMeta.rateInfoTitle)
-                CardList(stats.rarest, layout: .section, onOpen: { route = .game($0.gameId) }) { (trophy: EarnedTrophy) in
+                CardList(stats.rarest, layout: .section, onOpen: { route = .trophy($0.id) }) { (trophy: EarnedTrophy) in
                     EarnedTrophyRow(
                         trophy: trophy,
                         title: trophy.name,
@@ -297,7 +297,7 @@ struct EarnedTrophyRow: View {
             }
         }
         .padding(.vertical, AppSpacing.md)
-        .rowDividerInset(64 + AppSpacing.md)
+        .opensScreen(dividerInset: TrophyRow.dividerInset)
     }
 }
 

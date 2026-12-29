@@ -32,6 +32,9 @@ struct PathView: View {
         case trophy(String)
     }
 
+    /// The latest sessions shown.
+    private static let sessionsShown = 3
+
     /// The row's games, in the order of `PathPlan`.
     private var pathGames: [GameRecord] {
         let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
@@ -49,7 +52,12 @@ struct PathView: View {
             },
             runningId: app.runningGameId
         )
-        return ids.compactMap { byId[$0] }
+        var games = ids.compactMap { byId[$0] }
+        // A game asked for from outside (`AppModel.pathRequest`) that the row would not offer.
+        if let pickedGameId, !ids.contains(pickedGameId), let picked = byId[pickedGameId], !picked.isCompleted {
+            games.insert(picked, at: 0)
+        }
+        return games
     }
 
     /// Unearned trophies with a counter at least half full, the fullest first.
@@ -99,6 +107,12 @@ struct PathView: View {
                 case .game(let gameId): GameView(gameId: gameId)
                 case .trophy(let key): TrophyView(trophyKey: key)
                 }
+            }
+            // "What's next" from the Control Center, in a game with no steps to go through.
+            .onChange(of: app.pathRequest, initial: true) { _, request in
+                guard let request, request.isFresh else { return }
+                route = nil
+                select(request.gameId)
             }
             .task {
                 // CI's hang probe: the demo opens its game from here, as a tap on its card would.
@@ -182,7 +196,7 @@ struct PathView: View {
                     TimelineMarker(systemImage: trophy.type.systemImage, color: trophy.type.color)
                 } content: { trophy in
                     Button {
-                        route = .game(trophy.gameId)
+                        route = .trophy(trophy.key)
                     } label: {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(verbatim: trophy.name)
@@ -194,7 +208,7 @@ struct PathView: View {
                             ])
                             .font(AppTypography.caption)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .opensScreen()
                     }
                     .buttonStyle(.plain)
                 }
@@ -207,10 +221,11 @@ struct PathView: View {
 
     @ViewBuilder
     private var sessionsSection: some View {
-        if !recentSessions.isEmpty {
+        let sessions = recentSessions.filter(\.isWorthShowing).prefix(Self.sessionsShown)
+        if !sessions.isEmpty {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "path.sessions.header"), systemImage: "list.bullet.rectangle")
-                CardList(recentSessions, layout: .section, onOpen: { route = .game($0.gameId) }) { (session: PlaySessionRecord) in
+                CardList(Array(sessions), layout: .section, onOpen: { app.endedSession = $0 }) { (session: PlaySessionRecord) in
                     SessionRow(session: session)
                 }
             }
@@ -247,6 +262,7 @@ private struct AlmostEarnedRow: View {
             }
         }
         .padding(.vertical, AppSpacing.md)
+        .opensScreen(dividerInset: TrophyRow.dividerInset)
     }
 }
 
@@ -267,7 +283,9 @@ struct SessionRow: View {
             ],
             leading: .symbol("gamecontroller.fill"),
             titleLineLimit: 1
-        )
+        ) {
+            DisclosureChevron()
+        }
     }
 }
 
@@ -292,7 +310,8 @@ private enum PathQueries {
             predicate: #Predicate { $0.endedAt != nil },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
-        descriptor.fetchLimit = 3
+        // More than shown: the shortest ones are left out (`isWorthShowing`).
+        descriptor.fetchLimit = 20
         return descriptor
     }
 }

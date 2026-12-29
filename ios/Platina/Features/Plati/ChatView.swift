@@ -17,6 +17,8 @@ struct ChatView: View {
     @Environment(AppModel.self) private var app
     @State private var draft = ""
     @State private var photoItem: PhotosPickerItem?
+    /// The photo picked, on the field until the person sends it.
+    @State private var photo: (image: AssistantImage, thumbnail: Data)?
     @State private var isShowingPro = false
     /// The person's permission to send data to Anthropic, a switch in Settings.
     @AppStorage(AIConsent.key) private var sendsData = false
@@ -91,23 +93,27 @@ struct ChatView: View {
                         .foregroundStyle(AppColors.Text.secondary)
                         .multilineTextAlignment(.center)
                 }
+                if let photo {
+                    AttachedPhoto(thumbnail: photo.thumbnail) {
+                        withAnimation(AppAnimation.gentleSpring) { self.photo = nil }
+                    }
+                    .transition(.popIn)
+                }
                 MessageComposer(
                     text: $draft,
-                    placeholder: canTalk ? String(localized: "plati.placeholder") : String(localized: "plati.offline.placeholder"),
+                    placeholder: placeholder,
                     isSending: thread.isResponding,
+                    // A photo goes without words too: Plati is asked where it is.
+                    canSend: photo == nil ? nil : true,
                     focus: $isFocused,
                     leading: {
                         // "Where am I?": a photo of the TV or a PS5 screenshot.
                         PhotosPicker(selection: $photoItem, matching: .images) {
-                            MessageComposerAccessory(systemImage: "camera.viewfinder")
+                            MessageComposerAccessory(systemImage: "photo")
                         }
                         .accessibilityLabel(Text("plati.photo.attach"))
                     },
-                    onSend: {
-                        let text = draft
-                        draft = ""
-                        Task { await thread.send(text) }
-                    }
+                    onSend: send
                 )
                 .disabled(!canAsk)
             }
@@ -119,16 +125,29 @@ struct ChatView: View {
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             photoItem = nil
-            let typed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-            draft = ""
             Task {
                 guard let data = try? await item.loadTransferable(type: Data.self) else { return }
                 // A 12–48 MP photo, made small away from the main thread.
-                let prepared = await Task.detached(priority: .userInitiated) { ChatPhoto.prepare(data) }.value
-                guard let photo = prepared else { return }
-                await thread.send(typed.isEmpty ? String(localized: "plati.photo.whereAmI") : typed, photo: photo)
+                let made = await Task.detached(priority: .userInitiated) { ChatPhoto.prepare(data) }.value
+                guard let prepared = made else { return }
+                withAnimation(AppAnimation.gentleSpring) { photo = prepared }
+                AccessibilityAnnouncer.announce(String(localized: "plati.photo.attached"))
             }
         }
+    }
+
+    private var placeholder: String {
+        if !canTalk { return String(localized: "plati.offline.placeholder") }
+        return photo == nil ? String(localized: "plati.placeholder") : String(localized: "plati.photo.whereAmI")
+    }
+
+    private func send() {
+        let typed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let attached = photo
+        draft = ""
+        photo = nil
+        let text = typed.isEmpty && attached != nil ? String(localized: "plati.photo.whereAmI") : typed
+        Task { await thread.send(text, photo: attached) }
     }
 
     // MARK: Rows
@@ -304,6 +323,35 @@ private struct RespondingView: View {
         case "show_checklist", "show_step", "show_trophies", "show_warning", "suggest_replies": String(localized: "plati.step.cards")
         default: String(localized: "plati.step.working")
         }
+    }
+}
+
+/// The photo that goes with the next message, over the field, and the way to take it off.
+private struct AttachedPhoto: View {
+    let thumbnail: Data
+    let onRemove: () -> Void
+    @State private var image: UIImage?
+
+    var body: some View {
+        PhotoTile(image: image)
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    HapticManager.light()
+                    onRemove()
+                } label: {
+                    Icon("xmark.circle.fill", size: AppIconSize.lg)
+                        .foregroundStyle(AppColors.Text.primary)
+                        .background(.surfaceBackground, in: Circle())
+                        .padding(AppSpacing.xs)
+                        .tapTarget()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("plati.photo.remove"))
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("plati.photo.attached"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .task(id: thumbnail) { image = UIImage(data: thumbnail) }
     }
 }
 

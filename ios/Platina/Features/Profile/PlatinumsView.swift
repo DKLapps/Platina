@@ -12,12 +12,12 @@ struct PlatinumsView: View {
     let platinums: [EarnedTrophy]
     @Environment(AppModel.self) private var app
     @Query private var games: [GameRecord]
-    @State private var openedGame: String?
+    @State private var openedTrophy: String?
 
     var body: some View {
         let playTimes = Dictionary(games.map { ($0.id, $0.playSeconds) }, uniquingKeysWith: { first, _ in first })
         ScrollView {
-            CardList(platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
+            CardList(platinums, layout: .section, onOpen: { openedTrophy = $0.id }) { (trophy: EarnedTrophy) in
                 EarnedTrophyRow(
                     trophy: trophy,
                     title: trophy.gameName,
@@ -31,8 +31,8 @@ struct PlatinumsView: View {
         }
         .background(AppColors.Background.page)
         .navigationTitle(Text("profile.platinums.header"))
-        .navigationDestination(item: $openedGame) { gameId in
-            GameView(gameId: gameId)
+        .navigationDestination(item: $openedTrophy) { key in
+            TrophyView(trophyKey: key)
         }
     }
 

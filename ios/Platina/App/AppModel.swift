@@ -46,6 +46,8 @@ final class AppModel {
     private(set) var sinceLastTime: SinceLastTime?
     // The full-screen steps of a game (path)
     var stepsGameId: String?
+    /// The game to show on the path, asked for from outside the app.
+    private(set) var pathRequest: PathRequest?
     /// The app is on screen; when it is not, new trophies become notifications.
     var isActive = true
     /// A session that just ended, for its summary sheet.
@@ -60,6 +62,15 @@ final class AppModel {
         let gameId: String
         let seconds: Double
         let trophyNames: [String]
+    }
+
+    struct PathRequest: Equatable {
+        let gameId: String
+        let id = UUID()
+        let at = Date()
+
+        /// Asked just now, not left from before a sign-out.
+        var isFresh: Bool { Date().timeIntervalSince(at) < 60 }
     }
 
     struct Celebration: Equatable {
@@ -171,8 +182,8 @@ final class AppModel {
         }
         // The Control Center's button, the lock screen's and the Action button's: the step to do now.
         SessionIntentHandler.start = { [weak self] in
-            guard let self else { return }
-            stepsGameId = nextSessionGameId()
+            guard let self, let gameId = nextSessionGameId() else { return }
+            openNext(in: gameId)
         }
         PlatiVoice.current = { [weak self] in
             guard let self, let found = stepToDo() else { return nil }
@@ -222,6 +233,37 @@ final class AppModel {
         assistant.guides.onBuild = { report(.guide, $0) }
         assistant.walkthroughs.onBuild = { isChapter, step in report(isChapter ? .chapter : .walkthrough, step) }
         assistant.walkthroughs.onStepDone = { analytics.capture(.stepDone) }
+    }
+
+    // MARK: From outside the app
+
+    /// What to do next in a game: its steps, or its path where nobody has built them (the steps'
+    /// screen would be empty).
+    private func openNext(in gameId: String) {
+        if assistant.walkthroughs.walkthrough(for: gameId) != nil {
+            isShowingSession = false
+            endedSession = nil
+            stepsGameId = gameId
+        } else {
+            pathRequest = PathRequest(gameId: gameId)
+        }
+    }
+
+    /// A tap on a widget or the Live Activity.
+    func open(_ link: WidgetLink) {
+        guard phase != .signedOut else { return }
+        switch link {
+        case .game(let gameId):
+            alerts.open(gameId: gameId)
+        case .trophy(let gameId, let trophyId):
+            alerts.open(gameId: gameId, trophyKey: TrophyRecord.key(gameId: gameId, trophyId: trophyId))
+        case .steps(let gameId):
+            openNext(in: gameId)
+        case .session:
+            stepsGameId = nil
+            endedSession = nil
+            isShowingSession = sessions.isRunning
+        }
     }
 
     // MARK: Walkthrough
@@ -301,7 +343,8 @@ final class AppModel {
 
     /// A step as the lock screen and the Live Activity show it (a spoiler one says so instead).
     private static func stepText(_ step: ChapterSteps.Step) -> String {
-        step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(step.text)
+        // No "Show" button there, so the words do not name one.
+        step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler.short") : WalkthroughText.plain(step.text)
     }
 
     // MARK: Sessions

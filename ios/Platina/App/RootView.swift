@@ -80,7 +80,15 @@ struct MainTabView: View {
         .asksAboutNotifications()
         // A tap on a trophy notification: the games tab, where the library opens the game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
-            if let request, request.isFresh { selection = .games }
+            guard let request, request.isFresh else { return }
+            clearSheets()
+            selection = .games
+        }
+        // "What's next" in a game with no steps: its path.
+        .onChange(of: app.pathRequest, initial: true) { _, request in
+            guard let request, request.isFresh else { return }
+            clearSheets()
+            selection = .path
         }
         .task { await app.opened() }
         .task(id: scenePhase == .active) {
@@ -100,6 +108,13 @@ struct MainTabView: View {
         // Larger type on an iPad and a Mac (a phone's sizes read small there). Last, so the
         // sheets above get it as well as the tabs and the screens they push.
         .largeScreenTypeSize()
+    }
+
+    /// What was asked for from outside shows, not the sheet it would open under.
+    private func clearSheets() {
+        app.isShowingSession = false
+        app.endedSession = nil
+        app.stepsGameId = nil
     }
 
     /// While the app is open: a look at the console every three minutes (the sync keeps the pace),

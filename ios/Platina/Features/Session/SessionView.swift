@@ -17,6 +17,7 @@ struct SessionView: View {
     @State private var savedNote = ""
     @State private var isConfirmingEnd = false
     @State private var banner: String?
+    @State private var openedTrophy: String?
 
     var body: some View {
         NavigationStack {
@@ -65,6 +66,9 @@ struct SessionView: View {
                 }
             }
             .animation(AppAnimation.gentleSpring, value: banner)
+            .navigationDestination(item: $openedTrophy) { key in
+                TrophyView(trophyKey: key, opensGame: false)
+            }
             .confirmationDialog(Text("session.end.confirm"), isPresented: $isConfirmingEnd, titleVisibility: .visible) {
                 Button(String(localized: "session.end")) {
                     // What was typed just now goes into the journal too.
@@ -91,7 +95,7 @@ struct SessionView: View {
                 SessionHeader(session: session, game: game)
                     .celebration(trigger: session.earnedTrophyIds.count)
 
-                SessionTrophies(session: session, game: game)
+                SessionTrophies(session: session, game: game) { openedTrophy = $0 }
 
                 GoalsSection(session: session)
 
@@ -205,6 +209,7 @@ private struct SessionHeader: View {
 private struct SessionTrophies: View {
     let session: PlaySessionRecord
     let game: GameRecord?
+    let onOpen: (String) -> Void
 
     var body: some View {
         let trophies = session.earnedTrophyIds.compactMap { id in game?.trophies.first { $0.trophyId == id } }
@@ -215,8 +220,9 @@ private struct SessionTrophies: View {
                     .font(AppTypography.bodySmall)
                     .foregroundStyle(AppColors.Text.secondary)
             } else {
-                CardList(trophies, layout: .section) { (trophy: TrophyRecord) in
+                CardList(trophies, layout: .section, onOpen: { onOpen($0.key) }) { (trophy: TrophyRecord) in
                     TrophyRow(trophy: trophy, isRevealed: true)
+                        .opensScreen(dividerInset: TrophyRow.dividerInset)
                 }
             }
         }
@@ -317,6 +323,7 @@ struct SessionSummaryView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var note = ""
+    @State private var openedTrophy: String?
     @State private var isSummarizing = false
     @AppStorage(AIConsent.key) private var sendsData = false
     @State private var isShowingAISettings = false
@@ -363,8 +370,9 @@ struct SessionSummaryView: View {
                     }
 
                     if !trophies.isEmpty {
-                        CardList(trophies, layout: .section) { (trophy: TrophyRecord) in
+                        CardList(trophies, layout: .section, onOpen: { openedTrophy = $0.key }) { (trophy: TrophyRecord) in
                             TrophyRow(trophy: trophy, isRevealed: true)
+                                .opensScreen(dividerInset: TrophyRow.dividerInset)
                         }
                     }
 
@@ -397,6 +405,9 @@ struct SessionSummaryView: View {
             }
             .background(AppColors.Background.page)
             .navigationTitle(Text("session.summary.title"))
+            .navigationDestination(item: $openedTrophy) { key in
+                TrophyView(trophyKey: key, opensGame: false)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

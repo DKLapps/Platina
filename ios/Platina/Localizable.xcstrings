@@ -7460,6 +7460,38 @@
         }
       }
     },
+    "plati.photo.attached": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo attached"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото прикреплено"
+          }
+        }
+      }
+    },
+    "plati.photo.remove": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the photo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать фото"
+          }
+        }
+      }
+    },
     "plati.photo.sent": {
       "extractionState": "manual",
       "localizations": {
@@ -11838,6 +11870,22 @@
         }
       }
     },
+    "steps.end.confirm.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chapter will count as done with them."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глава отметится пройденной вместе с ними."
+          }
+        }
+      }
+    },
     "steps.end.finish": {
       "extractionState": "manual",
       "localizations": {
@@ -12483,6 +12531,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поменять счета местами"
+          }
+        }
+      }
+    },
+    "trophy.counter %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ из %2$@"
           }
         }
       }
@@ -14388,6 +14452,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спойлер. Нажмите «Показать»"
+          }
+        }
+      }
+    },
+    "walkthrough.step.spoiler.short": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A step with a spoiler"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг со спойлером"
+          }
+        }
+      }
+    },
+    "walkthrough.step.spoiler.tap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoiler. Tap to show it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спойлер. Нажмите, чтобы открыть."
           }
         }
       }
