@@ -8,20 +8,26 @@ public struct ProTransaction: Equatable, Sendable {
     public let tier: ProTier
     public let expires: Date?
     public let isRevoked: Bool
+    /// The person moved to the other plan: that plan's transaction counts, not this one.
+    public let isUpgraded: Bool
 
-    public init(id: UInt64, jws: String, tier: ProTier, expires: Date?, isRevoked: Bool) {
+    public init(id: UInt64, jws: String, tier: ProTier, expires: Date?, isRevoked: Bool, isUpgraded: Bool) {
         self.id = id
         self.jws = jws
         self.tier = tier
         self.expires = expires
         self.isRevoked = isRevoked
+        self.isUpgraded = isUpgraded
     }
 }
 
-/// Which transaction gives the person Platina Plus now. On an iPhone StoreKit's list of current
-/// entitlements was still empty right after a purchase (TestFlight 1.3 (57), 2026-12-29), so the
-/// person had paid and stayed on the free plan until the next launch. The transaction the App
-/// Store has just handed over counts until the list has one.
+/// Which transaction gives the person Platina Plus now.
+///
+/// On iOS 27 StoreKit's list of current entitlements can stay empty for a live subscription, right
+/// after the purchase and after a relaunch too (TestFlight 1.3 (57) on iOS 27.3, 2026-12-29): the
+/// person had paid and stayed on the free plan. When the list has nothing, the latest transaction
+/// of each product and the one the App Store has just handed over count, unless they are over,
+/// refunded or replaced by another plan.
 public struct ProEntitlement: Sendable {
     private var received: ProTransaction?
 
@@ -36,14 +42,14 @@ public struct ProEntitlement: Sendable {
         }
     }
 
-    /// `listed`: StoreKit's current entitlements.
-    public mutating func current(listed: [ProTransaction], at now: Date = .now) -> ProTransaction? {
-        if let known = listed.last(where: { !$0.isRevoked }) {
-            // From here on the list alone tells when Plus ends.
+    /// `listed`: StoreKit's current entitlements; `latest`: the latest transaction of each product.
+    public mutating func current(listed: [ProTransaction], latest: [ProTransaction], at now: Date = .now) -> ProTransaction? {
+        if let refunded = received, latest.contains(where: { $0.id == refunded.id && $0.isRevoked }) {
             received = nil
-            return known
         }
-        guard let received, received.expires.map({ $0 > now }) ?? true else { return nil }
-        return received
+        if let known = listed.last(where: { !$0.isRevoked }) { return known }
+        return (latest + [received].compactMap { $0 })
+            .filter { !$0.isRevoked && !$0.isUpgraded && ($0.expires.map { $0 > now } ?? false) }
+            .max { ($0.expires ?? .distantPast) < ($1.expires ?? .distantPast) }
     }
 }

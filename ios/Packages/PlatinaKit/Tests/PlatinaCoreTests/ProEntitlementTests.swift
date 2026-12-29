@@ -5,52 +5,64 @@ import Testing
 @Suite struct ProEntitlementTests {
     private let now = Date(timeIntervalSince1970: 1_798_520_000)
 
-    private func transaction(_ id: UInt64, tier: ProTier = .trial, endsIn: TimeInterval = 86_400, isRevoked: Bool = false) -> ProTransaction {
-        ProTransaction(id: id, jws: "jws-\(id)", tier: tier, expires: now.addingTimeInterval(endsIn), isRevoked: isRevoked)
+    private func transaction(
+        _ id: UInt64, tier: ProTier = .trial, endsIn: TimeInterval = 86_400,
+        isRevoked: Bool = false, isUpgraded: Bool = false
+    ) -> ProTransaction {
+        ProTransaction(
+            id: id, jws: "jws-\(id)", tier: tier, expires: now.addingTimeInterval(endsIn),
+            isRevoked: isRevoked, isUpgraded: isUpgraded
+        )
     }
 
-    @Test func aPurchaseCountsBeforeTheStoreListsIt() {
+    private func current(
+        received: [ProTransaction] = [], listed: [ProTransaction] = [], latest: [ProTransaction] = []
+    ) -> ProTransaction? {
         var entitlement = ProEntitlement()
-        entitlement.receive(transaction(1))
-        let current = entitlement.current(listed: [], at: now)
-        #expect(current == transaction(1))
+        for transaction in received { entitlement.receive(transaction) }
+        return entitlement.current(listed: listed, latest: latest, at: now)
     }
 
     @Test func nothingBoughtIsFree() {
-        var entitlement = ProEntitlement()
-        let current = entitlement.current(listed: [], at: now)
-        #expect(current == nil)
+        #expect(current() == nil)
     }
 
-    @Test func theStoresListWinsAndThenDecidesAlone() {
-        var entitlement = ProEntitlement()
-        entitlement.receive(transaction(1))
-        let listed = entitlement.current(listed: [transaction(2, tier: .pro)], at: now)
-        #expect(listed == transaction(2, tier: .pro))
-        let after = entitlement.current(listed: [], at: now)
-        #expect(after == nil)
+    @Test func aPurchaseCountsBeforeTheStoreListsIt() {
+        #expect(current(received: [transaction(1)]) == transaction(1))
     }
 
-    @Test func anExpiredPurchaseDoesNotCount() {
-        var entitlement = ProEntitlement()
-        entitlement.receive(transaction(1, endsIn: -1))
-        let current = entitlement.current(listed: [], at: now)
-        #expect(current == nil)
+    /// iOS 27 after a relaunch: the list is empty, the latest transaction is there.
+    @Test func theLatestTransactionCountsWhenTheListIsEmpty() {
+        #expect(current(latest: [transaction(1)]) == transaction(1))
+    }
+
+    @Test func theStoresListWins() {
+        let listed = transaction(2, tier: .pro)
+        #expect(current(received: [transaction(1)], listed: [listed], latest: [transaction(1)]) == listed)
+    }
+
+    @Test func whatIsOverDoesNotCount() {
+        #expect(current(received: [transaction(1, endsIn: -1)], latest: [transaction(1, endsIn: -1)]) == nil)
     }
 
     @Test func aRefundTakesPlusAway() {
-        var entitlement = ProEntitlement()
-        entitlement.receive(transaction(1))
-        entitlement.receive(transaction(1, isRevoked: true))
-        let current = entitlement.current(listed: [], at: now)
-        #expect(current == nil)
+        #expect(current(received: [transaction(1), transaction(1, isRevoked: true)]) == nil)
+        #expect(current(latest: [transaction(1, isRevoked: true)]) == nil)
+        #expect(current(received: [transaction(1)], latest: [transaction(1, isRevoked: true)]) == nil)
     }
 
     @Test func anOlderRefundKeepsTheNewPurchase() {
-        var entitlement = ProEntitlement()
-        entitlement.receive(transaction(2))
-        entitlement.receive(transaction(1, isRevoked: true))
-        let current = entitlement.current(listed: [], at: now)
-        #expect(current == transaction(2))
+        #expect(current(received: [transaction(2), transaction(1, isRevoked: true)]) == transaction(2))
+    }
+
+    @Test func thePlanTheyMovedToCounts() {
+        let old = transaction(1, endsIn: 900_000, isUpgraded: true)
+        let new = transaction(2, tier: .pro, endsIn: 800_000)
+        #expect(current(latest: [new, old]) == new)
+    }
+
+    @Test func aRenewalCountsOverTheTransactionBeforeIt() {
+        let renewed = transaction(2, tier: .pro, endsIn: 172_800)
+        #expect(current(received: [transaction(1)], latest: [renewed]) == renewed)
     }
 }

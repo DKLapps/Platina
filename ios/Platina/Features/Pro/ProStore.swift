@@ -59,7 +59,8 @@ final class ProStore {
         }
     }
 
-    /// The person's current Pro transaction: its JWS goes to the server.
+    /// The person's current Pro transaction: its JWS goes to the server. The latest transactions
+    /// stand in when iOS 27 leaves the list of current entitlements empty (`ProEntitlement`).
     func refresh() async {
         var listed: [ProTransaction] = []
         for await result in Transaction.currentEntitlements {
@@ -67,7 +68,15 @@ final class ProStore {
                   let known = Self.proTransaction(transaction, jws: result.jwsRepresentation) else { continue }
             listed.append(known)
         }
-        let current = entitlement.current(listed: listed)
+        var latest: [ProTransaction] = []
+        if listed.isEmpty {
+            for id in Self.productIds {
+                guard let result = await Transaction.latest(for: id), case .verified(let transaction) = result,
+                      let known = Self.proTransaction(transaction, jws: result.jwsRepresentation) else { continue }
+                latest.append(known)
+            }
+        }
+        let current = entitlement.current(listed: listed, latest: latest)
         subscription.set(current?.jws)
         isPro = current != nil
         ProductAnalytics.shared.setTier(current?.tier ?? .free)
@@ -88,7 +97,8 @@ final class ProStore {
             jws: jws,
             tier: transaction.offer?.paymentMode == .freeTrial ? .trial : .pro,
             expires: transaction.expirationDate,
-            isRevoked: transaction.revocationDate != nil
+            isRevoked: transaction.revocationDate != nil,
+            isUpgraded: transaction.isUpgraded
         )
     }
 
