@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SAVE_GUIDE } from "../src/guide";
 import { fixture, MemoryKV, message, parseSSE, scriptedStream, searchResult, searchUse, toolUse } from "./helpers";
+import { MemoryNamespace } from "./runtime";
 
 // POST /v1/guide with a fake Anthropic client and a fake stratege.ru.
 const scripted = vi.hoisted(() => ({ streams: [] as (() => unknown)[], params: [] as unknown[] }));
@@ -27,7 +28,7 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
 });
 
 const { default: Anthropic } = await import("@anthropic-ai/sdk");
-const { default: worker } = await import("../src/index");
+const { default: worker, GuideBuilder } = await import("../src/index");
 
 const COTL_URL = "https://stratege.ru/ps5/games/cult_of_the_lamb/trophies/spisok";
 const POWERPYX = "https://www.powerpyx.com/cult-of-the-lamb-trophy-guide-roadmap/";
@@ -63,8 +64,10 @@ const request = (refresh = false) => {
 async function run(kv: { guides: MemoryKV; quota: MemoryKV }, refresh = false) {
   const pending: Promise<unknown>[] = [];
   const ctx = { waitUntil: (p: Promise<unknown>) => pending.push(p), passThroughOnException() {} } as never;
-  const env = { ATTEST: new MemoryKV(), QUOTA: kv.quota, GUIDES: kv.guides, ANTHROPIC_API_KEY: "test", DEV_TOKEN: "dev" } as never;
-  const response = await worker.fetch(request(refresh), env, ctx);
+  const builds = new MemoryNamespace(GuideBuilder as never);
+  const env = { ATTEST: new MemoryKV(), QUOTA: kv.quota, GUIDES: kv.guides, BUILDS: builds, ANTHROPIC_API_KEY: "test", DEV_TOKEN: "dev" };
+  builds.env = env;
+  const response = await worker.fetch(request(refresh), env as never, ctx);
   const text = await response.text();
   await Promise.all(pending);
   return { response, events: parseSSE(text) };

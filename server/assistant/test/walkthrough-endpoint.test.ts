@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SAVE_CHAPTER, SAVE_WALKTHROUGH, WALKTHROUGH_PROMPT_VERSION } from "../src/walkthrough";
 import { fetchResult, fetchUse, MemoryKV, message, parseSSE, scriptedStream, searchResult, searchUse, toolUse } from "./helpers";
+import { MemoryNamespace } from "./runtime";
 
 // POST /v1/walkthrough and /v1/walkthrough/chapter, GET their cached forms, with a fake client.
 const scripted = vi.hoisted(() => ({ streams: [] as (() => unknown)[], params: [] as unknown[] }));
@@ -26,7 +27,7 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
   return { ...actual, default: FakeAnthropic };
 });
 
-const { default: worker } = await import("../src/index");
+const { default: worker, GuideBuilder } = await import("../src/index");
 
 const WALK_URL = "https://www.powerpyx.com/test-game-walkthrough/";
 const GAME_ID = "NPWR12345_00";
@@ -65,8 +66,10 @@ const post = (path: string, extra: Record<string, unknown> = {}) =>
 async function run(kv: { guides: MemoryKV; quota: MemoryKV }, request: Request) {
   const pending: Promise<unknown>[] = [];
   const ctx = { waitUntil: (p: Promise<unknown>) => pending.push(p), passThroughOnException() {} } as never;
-  const env = { ATTEST: new MemoryKV(), QUOTA: kv.quota, GUIDES: kv.guides, ANTHROPIC_API_KEY: "test", DEV_TOKEN: "dev" } as never;
-  const response = await worker.fetch(request, env, ctx);
+  const builds = new MemoryNamespace(GuideBuilder as never);
+  const env = { ATTEST: new MemoryKV(), QUOTA: kv.quota, GUIDES: kv.guides, BUILDS: builds, ANTHROPIC_API_KEY: "test", DEV_TOKEN: "dev" };
+  builds.env = env;
+  const response = await worker.fetch(request, env as never, ctx);
   const text = await response.text();
   await Promise.all(pending);
   return { response, text, events: response.headers.get("content-type") === "text/event-stream" ? parseSSE(text) : [] };

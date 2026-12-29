@@ -96,3 +96,12 @@ export async function refund(kv: KVLike, charge: Charge): Promise<void> {
   };
   await Promise.all([lower(charge.ownKey, 1, charge.ownTtl), lower(charge.globalKey, charge.weight, DAY_TTL)]);
 }
+
+/** The answer to a call the quotas refuse. The free tier's month is "pro": the app offers it. */
+export function quotaRefusal(quota: QuotaStatus): Response {
+  const free = quota.reason === "free";
+  return new Response(JSON.stringify({ error: free ? "pro" : "quota", reason: free ? "calls" : quota.reason, used: quota.used, limit: quota.limit }), {
+    status: free ? 402 : 429,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+}
