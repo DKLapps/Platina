@@ -12,6 +12,8 @@ public enum AssistantServerError: Error, Equatable {
     case proRequired(reason: String?)
     case regionUnavailable
     case disabled
+    /// The person has not allowed sending data to Anthropic (`AIConsent`): nothing was sent.
+    case consentRequired
     /// App Attest was missing or refused (`reason` from the server, or "unsupported").
     case attestation(reason: String?)
     case http(status: Int)

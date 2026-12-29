@@ -9,6 +9,8 @@
 # keeps a picture of it. The pictures are exported from the result bundles into
 # screenshots/raw/<device>/<language>/NN-screen.png.
 #
+# "small" (DEVICES) is the narrowest phone there is, to look at, not for the store.
+#
 # Usage:
 #   scripts/capture_screenshots.sh
 #   DEVICES=iphone LANGUAGES=ru scripts/capture_screenshots.sh
@@ -48,8 +50,28 @@ if found:
 }
 
 failures=()
+# The narrowest phone the newest runtime has (375 or 390 pt), made if the machine has none: to see
+# that the words fit. Not for the store.
+small_device() {
+  local type runtime name udid
+  runtime=$(xcrun simctl list runtimes available -j | python3 -c '
+import json, sys
+found = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].split(".")[-1].startswith("iOS-")]
+found.sort(key=lambda r: [int(n) for n in r["version"].split(".")])
+print(found[-1]["identifier"])')
+  for name in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 16e" "iPhone 17e"; do
+    type=$(xcrun simctl list devicetypes -j | python3 -c '
+import json, sys
+print(next((t["identifier"] for t in json.load(sys.stdin)["devicetypes"] if t["name"] == sys.argv[1]), ""))' "$name")
+    [[ -n "$type" ]] || continue
+    udid=$(xcrun simctl create "Platina small" "$type" "$runtime" 2>/dev/null) || continue
+    echo "$udid|$name"
+    return
+  done
+}
+
 for device in $DEVICES; do
-  picked=$(pick_device "$device")
+  if [[ "$device" == small ]]; then picked=$(small_device); else picked=$(pick_device "$device"); fi
   if [[ -z "$picked" ]]; then
     echo "✗ No $device simulator of the store's size on this machine"
     failures+=("$device")

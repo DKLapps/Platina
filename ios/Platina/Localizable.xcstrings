@@ -6931,6 +6931,91 @@
         }
       }
     },
+    "plati.consent.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Настройки"
+          }
+        }
+      }
+    },
+    "plati.consent.build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To build it with Plati, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы собрать с Плати, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To ask a question, allow sending data to Anthropic in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы задать вопрос, разрешите в Настройках отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending is allowed. Tap to build it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка разрешена. Нажмите, чтобы собрать."
+          }
+        }
+      }
+    },
+    "plati.consent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati is off for now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати пока выключен"
+          }
+        }
+      }
+    },
     "plati.error.attest": {
       "extractionState": "manual",
       "localizations": {
@@ -10281,6 +10366,74 @@
         }
       }
     },
+    "settings.ai": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send data to Anthropic"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлять данные в Anthropic"
+          }
+        }
+      }
+    },
+    "settings.ai.footer.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While it’s off, Plati doesn’t answer or build new guides."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока выключено, Плати не отвечает и не собирает новые гайды."
+          }
+        }
+      }
+    },
+    "settings.ai.footer.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s your messages, photos, PSN ID, level, games, trophies, sessions, notes, walkthroughs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это сообщения и фото, PSN ID и уровень, игры, трофеи, сессии, заметки и прохождения."
+          }
+        }
+      }
+    },
+    "settings.ai.footer.who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati runs on Claude, an AI made by Anthropic, and sends it data to answer you."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати работает на Claude, ИИ компании Anthropic, и отправляет туда данные для ответа."
+          }
+        }
+      }
+    },
     "settings.alerts": {
       "extractionState": "manual",
       "localizations": {
@@ -10430,6 +10583,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Конфиденциальность"
+          }
+        }
+      }
+    },
+    "settings.privacyPolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Политика конфиденциальности"
           }
         }
       }
