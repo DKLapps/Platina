@@ -42,7 +42,7 @@
   - *Usage Data → Product Interaction* — анонимная статистика PostHog (с 1.3); цель: Analytics.
   - *Usage Data → Advertising Data* — из какой рекламы Apple Ads пришла установка (с 1.3, RevenueCat);
     цель: Analytics. У Apple это «сведения о рекламе, которую видел человек». Не трекинг: рекламного
-    идентификатора и чужих данных нет. **Ещё не внесено**, вносит владелец перед публикацией ответов.
+    идентификатора и чужих данных нет. Внесено 2026-12-29.
   - *Diagnostics → Crash Data* и *Other Diagnostic Data* — сбои и ошибки в PostHog (с 1.3); цель:
     App Functionality, Analytics.
   - *Purchases → Purchase History* — подписка Platina Plus (номер транзакции на сервере, запись Apple о
