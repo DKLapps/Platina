@@ -132,9 +132,6 @@ PY
   xcrun simctl shutdown "$udid" 2>/dev/null || true
 done
 
-# TEMP, never merged: the full-size pictures too, for App Review's screenshot.
-mkdir -p screenshots/look/full && cp -R "$OUT_ROOT"/. screenshots/look/full/
-
 echo ""
 if (( ${#failures[@]} > 0 )); then
   echo "⚠️ With problems: ${failures[*]}"

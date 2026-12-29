@@ -590,7 +590,10 @@ def main():
                     raise
                 shot = None
             picture = os.path.join(ROOT, conf["reviewScreenshot"])
-            if shot and shot["attributes"].get("assetDeliveryState", {}).get("state") != "FAILED":
+            # A picture from screenshots_run takes the place of another one that is there.
+            stale = shot and os.path.exists(picture) and (
+                shot["attributes"].get("sourceFileChecksum") != hashlib.md5(open(picture, "rb").read()).hexdigest())
+            if shot and not stale and shot["attributes"].get("assetDeliveryState", {}).get("state") != "FAILED":
                 print(f"    review screenshot: set ({shot['attributes'].get('assetDeliveryState', {}).get('state')})")
             elif not os.path.exists(picture):
                 print(f"    review screenshot: missing, and no {conf['reviewScreenshot']} (screenshots_run)")
@@ -598,6 +601,8 @@ def main():
                 print(f"    {'→' if asc.apply else '(would)'} review screenshot {conf['reviewScreenshot']}")
                 if asc.apply:
                     data = open(picture, "rb").read()
+                    if shot:
+                        asc.request("DELETE", f"/v1/subscriptionAppStoreReviewScreenshots/{shot['id']}")
                     made = asc.request("POST", "/v1/subscriptionAppStoreReviewScreenshots", {"data": {
                         "type": "subscriptionAppStoreReviewScreenshots",
                         "attributes": {"fileName": os.path.basename(picture), "fileSize": len(data)},
