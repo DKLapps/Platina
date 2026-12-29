@@ -14,8 +14,8 @@ for kind in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 17e" "iPhone 1
 done
 boot() { xcrun simctl boot "$1" 2>/dev/null; xcrun simctl bootstatus "$1" -b >/dev/null; xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100; }
 boot "$BIG"
-(cd ios && xcodebuild build-for-testing -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$BIG" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*Story|BUILD|TEST BUILD" | sort -u | tee ../look/build.txt)
-grep -q SUCCEEDED look/build.txt || exit 1
+(cd ios && xcodebuild build-for-testing -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$BIG" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*Story|TEST BUILD" | sort -u | tee ../look/build.txt)
+grep -q "BUILD SUCCEEDED" look/build.txt || exit 1
 # name, device, language, locale, screens
 shoot() {
   local out="look/$1"; mkdir -p "$out"; rm -rf /tmp/r.xcresult /tmp/x
@@ -43,14 +43,12 @@ hold() {
   for f in look/hold/*.jpg; do sips --resampleHeight 600 "$f" >/dev/null; done
 }
 mkdir -p look/hold
-shoot big-ru "$BIG" ru ru_RU "${1:-year,yearOne,yearLong,yearMany,yearSmall}"
-shoot big-en "$BIG" en en_US yearTwo,yearLong
-hold
-boot "$SMALL"
-shoot small-ru "$SMALL" ru ru_RU yearTwo,yearLong,yearMany
-xcrun simctl ui "$BIG" content_size accessibility-extra-large
-shoot text-ru "$BIG" ru ru_RU yearTwo,yearLong
-xcrun simctl ui "$SMALL" content_size accessibility-extra-large
-shoot small-text-en "$SMALL" en en_US yearLong
-boot "$PAD"
-shoot pad-ru "$PAD" ru ru_RU yearTwo
+case "$1" in
+  1) shoot big-ru "$BIG" ru ru_RU yearLong,yearSmall; hold ;;
+  2) boot "$SMALL"; shoot small-ru "$SMALL" ru ru_RU yearTwo,yearLong,yearMany
+     xcrun simctl ui "$SMALL" content_size accessibility-extra-large
+     shoot small-text-en "$SMALL" en en_US yearLong ;;
+  3) boot "$PAD"; shoot pad-ru "$PAD" ru ru_RU yearTwo
+     xcrun simctl ui "$BIG" content_size accessibility-extra-large
+     shoot text-ru "$BIG" ru ru_RU yearTwo,yearLong ;;
+esac
