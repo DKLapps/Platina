@@ -3,23 +3,40 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PlatinaCore
+import PlatinaAssistant
 import PlatinaStore
 import PSNKit
 
 /// Settings, from the gear on the profile: the PSN account, trophy notifications from Plati's
 /// server (`TrophyAlerts`), and whether hidden trophies and the walkthrough's spoilers show at
-/// once or wait for a tap (`DisplaySettings`), and the anonymous statistics (`ProductAnalytics`).
+/// once or wait for a tap (`DisplaySettings`), the permission to send data to Anthropic, which
+/// Plati works on (`AIConsent`), and the anonymous statistics (`ProductAnalytics`).
 struct SettingsView: View {
+    /// Opened for the permission: scrolled to it.
+    var opensAtPrivacy = false
     @Environment(AppModel.self) private var app
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
+    @AppStorage(AIConsent.key) private var sendsDataToAI = false
     @AppStorage(ProductAnalytics.isEnabledKey) private var sendsStatistics = true
+    @Environment(\.openURL) private var openURL
     @State private var isConfirmingSignOut = false
     /// Turning trophy notifications on: Sony's sign-in once more, for the server's own code.
     @State private var isShowingAlertsSignIn = false
     @State private var isShowingPro = false
 
+    private static let privacyId = "privacy"
+
     var body: some View {
+        ScrollViewReader { proxy in
+            settings
+                .onAppear {
+                    if opensAtPrivacy { proxy.scrollTo(Self.privacyId, anchor: .top) }
+                }
+        }
+    }
+
+    private var settings: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.xl) {
                 FormSection {
@@ -67,10 +84,9 @@ struct SettingsView: View {
                         accessory: .toggle($showsSpoilers)
                     )
                 }
-                FormSection(
-                    header: String(localized: "settings.privacy.header"),
-                    footer: String(localized: "settings.analytics.footer")
-                ) {
+                aiSection
+                    .id(Self.privacyId)
+                FormSection(footer: String(localized: "settings.analytics.footer")) {
                     UniversalRow(
                         String(localized: "settings.analytics"),
                         icon: "chart.bar",
@@ -110,6 +126,32 @@ struct SettingsView: View {
             Button(String(localized: "library.signOut"), role: .destructive) {
                 Task { await app.signOut() }
             }
+        }
+    }
+
+    /// The permission App Review 5.1.2(i) asks for, off until the person turns it on: the footer
+    /// says who gets the data and what it is, so the switch is the row right above it.
+    private var aiSection: some View {
+        FormSection(
+            header: String(localized: "settings.privacy.header"),
+            footer: [
+                String(localized: "settings.ai.footer.who"),
+                String(localized: "settings.ai.footer.what"),
+                String(localized: "settings.ai.footer.more"),
+                String(localized: "settings.ai.footer.off"),
+            ].joined(separator: " ")
+        ) {
+            UniversalRow(
+                String(localized: "settings.privacyPolicy"),
+                icon: "lock",
+                accessory: .action { openURL(ProView.privacyURL) }
+            )
+            UniversalRow(
+                String(localized: "settings.ai"),
+                icon: "sparkles",
+                hint: String(localized: "settings.ai.hint"),
+                accessory: .toggle($sendsDataToAI)
+            )
         }
     }
 

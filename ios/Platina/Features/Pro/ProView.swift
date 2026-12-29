@@ -4,6 +4,7 @@ import DesignTokens
 import DesignSupport
 import DesignComponents
 import PlatinaCore
+import PlatinaStore
 
 /// Platina Pro's screen: what is free and what Pro gives, the two plans, and one button, always on
 /// the screen, for the plan picked. Opens from Settings and from Plati's free limits (`.proSheet`).
@@ -25,7 +26,7 @@ struct ProView: View {
     @State private var message: String?
 
     private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    private static let privacyURL = URL(string: "https://dklapps.github.io/Platina/privacy-policy.html")!
+    static let privacyURL = URL(string: "https://dklapps.github.io/Platina/privacy-policy.html")!
 
     var body: some View {
         NavigationStack {
@@ -316,7 +317,8 @@ extension View {
 }
 
 /// A failed build's banner (a guide, a walkthrough's plan or a chapter): a tap retries, or opens
-/// Platina Pro's screen when the free limit stopped it (code "pro").
+/// Platina Pro's screen when the free limit stopped it (code "pro"), or Settings when the person
+/// has not allowed sending data to Anthropic.
 struct BuildFailureBanner: View {
     let text: String
     let code: String
@@ -331,6 +333,8 @@ struct BuildFailureBanner: View {
                 isShowingPro = true
             }
             .proSheet(isPresented: $isShowingPro, from: source)
+        } else if code == WalkthroughService.noConsent {
+            PlatiConsentBanner(source: source, build: retry)
         } else {
             StatusBanner(text, status: .warning, action: retry)
         }

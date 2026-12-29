@@ -104,6 +104,7 @@ final class AppModel {
             sessions: sessions,
             transport: Self.assistantTransport(subscription: pro.subscription),
             language: AppLanguage.code,
+            consent: .stored,
             gameHelp: gameHelp
         )
         sync.onError = { [weak self] error in
@@ -200,8 +201,9 @@ final class AppModel {
                 analytics.capture(.platiAnswer(place, result: "answered"))
             case .failed(let code):
                 analytics.capture(.platiAnswer(place, result: code))
-                // The free limit is the plan at work, not a failure.
-                if code != "pro" { analytics.error(.plati, reason: code) }
+                // The free limit is the plan at work and a permission taken back is the person's
+                // choice, not a failure.
+                if code != "pro", code != WalkthroughService.noConsent { analytics.error(.plati, reason: code) }
             }
         }
         func report(_ kind: ProductEvent.GuideKind, _ step: BuildReport) {
@@ -510,6 +512,7 @@ final class AppModel {
         try? store.eraseCache()
         // An outfit this account's trophies opened.
         UserDefaults.standard.removeObject(forKey: PlatiCreature.choiceKey)
+        AIConsent.forget()
         SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()

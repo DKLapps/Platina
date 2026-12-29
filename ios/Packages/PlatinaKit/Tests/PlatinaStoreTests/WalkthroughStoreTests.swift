@@ -118,25 +118,41 @@ final class ScriptedWalkthroughs: WalkthroughTransport, @unchecked Sendable {
 }
 
 @MainActor
-private func makeService(_ server: ScriptedWalkthroughs) async throws -> (WalkthroughService, LibraryStore) {
-    let (service, store, _) = try await makeServiceAndSync(server)
+private func makeService(_ server: ScriptedWalkthroughs, consent: AIConsent = .given) async throws -> (WalkthroughService, LibraryStore) {
+    let (service, store, _) = try await makeServiceAndSync(server, consent: consent)
     return (service, store)
 }
 
 @MainActor
-private func makeServiceAndSync(_ server: ScriptedWalkthroughs) async throws -> (WalkthroughService, LibraryStore, LibrarySync) {
+private func makeServiceAndSync(_ server: ScriptedWalkthroughs, consent: AIConsent = .given) async throws -> (WalkthroughService, LibraryStore, LibrarySync) {
     let store = LibraryStore(container: try LibraryStore.makeContainer(inMemory: true))
     let tokens = PSNTokens(accessToken: "a1", accessTokenExpiresAt: Date().addingTimeInterval(3600), refreshToken: "r1", refreshTokenExpiresAt: Date().addingTimeInterval(86_400))
     let client = PSNClient(store: InMemoryTokenStore(tokens), transport: FakePSN(), language: "ru-RU")
     let sync = LibrarySync(client: client, store: store)
     await sync.sync()
-    return (WalkthroughService(store: store, transport: server, language: "ru"), store, sync)
+    return (WalkthroughService(store: store, transport: server, language: "ru", consent: consent), store, sync)
 }
 
 @MainActor
 @Suite("Walkthrough on the phone")
 struct WalkthroughStoreTests {
     let gameId = "NPWR28536_00"
+
+    @Test("Without the permission no plan and no chapter is built; what the server has ready opens")
+    func noConsent() async throws {
+        let server = ScriptedWalkthroughs()
+        let (service, _) = try await makeService(server, consent: AIConsent { false })
+        #expect(await service.build(gameId: "NPWR28536_00") == nil)
+        #expect(service.state(for: "NPWR28536_00") == .failed("consent"))
+
+        server.cachedPlan = ScriptedWalkthroughs.plan()
+        await service.fetchCached(gameId: "NPWR28536_00")
+        #expect(service.walkthrough(for: "NPWR28536_00") != nil)
+        #expect(await service.buildChapter(gameId: "NPWR28536_00", chapterId: "c2") == nil)
+        #expect(service.state(for: "NPWR28536_00", chapterId: "c2") == .failed("consent"))
+        #expect(server.builds.plans == 0)
+        #expect(server.builds.chapters.isEmpty)
+    }
 
     @Test("The plan is fetched from the server's cache when there is one, built otherwise, and kept")
     func plan() async throws {

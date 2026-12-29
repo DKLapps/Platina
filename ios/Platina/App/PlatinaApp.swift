@@ -47,6 +47,7 @@ struct PlatinaApp: App {
         // The App Store's screenshots: a made-up library in memory, nothing real touched.
         if ScreenshotDemo.isOn {
             ScreenshotDemo.installArt()
+            ScreenshotDemo.setConsent()
             do {
                 let container = try LibraryStore.makeContainer(inMemory: true)
                 _model = State(initialValue: AppModel(container: container, client: ScreenshotDemo.client()))

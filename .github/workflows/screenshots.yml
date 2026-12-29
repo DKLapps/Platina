@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       devices:
-        description: "iphone, ipad, or both"
+        description: "iphone, ipad, or both (small: the narrowest phone, to look at)"
         required: false
         default: "iphone ipad"
       languages:
@@ -20,7 +20,7 @@ on:
         required: false
         default: "ru en"
       screens:
-        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,trophy,platinum,year,bare,crown,hat,taqiya,dressed,wardrobe,closet,pathPlain,steps,chapterFailed,gameLight,share); empty: the store's"
+        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,trophy,platinum,year,bare,crown,hat,taqiya,dressed,wardrobe,closet,pathPlain,steps,chapterFailed,gameLight,share,consent,aisettings,aiguide); empty: the store's"
         required: false
         default: ""
 

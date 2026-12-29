@@ -31,6 +31,7 @@ public final class WalkthroughService {
 
     private let store: LibraryStore
     private let transport: (any WalkthroughTransport)?
+    private let consent: AIConsent
     private let language: String
     private let now: () -> Date
     /// Called after a plan, a chapter or a mark changes: the Live Activity's step follows.
@@ -62,8 +63,12 @@ public final class WalkthroughService {
         let saves: Int
     }
 
-    public init(store: LibraryStore, transport: (any WalkthroughTransport)?, language: String, now: @escaping () -> Date = { Date() }) {
+    public init(
+        store: LibraryStore, transport: (any WalkthroughTransport)?, language: String, consent: AIConsent = .given,
+        now: @escaping () -> Date = { Date() }
+    ) {
         self.store = store
+        self.consent = consent
         self.transport = transport
         self.language = language
         self.now = now
@@ -215,6 +220,7 @@ public final class WalkthroughService {
 
     private func buildPlan(gameId: String, refresh: Bool) async -> Walkthrough? {
         guard let transport, let game = guideGame(gameId) else { return nil }
+        guard isAllowed(key: gameId) else { return nil }
         let old = walkthrough(for: gameId)?.generatedAt
         states[gameId] = .building(step: "start")
         onBuild?(false, .requested)
@@ -237,6 +243,7 @@ public final class WalkthroughService {
     private func buildSteps(gameId: String, chapterId: String, refresh: Bool) async -> ChapterSteps? {
         guard let transport, let game = guideGame(gameId) else { return nil }
         let key = "\(gameId)/\(chapterId)"
+        guard isAllowed(key: key) else { return nil }
         if walkthrough(for: gameId) == nil, await walkthroughBuildingIfNeeded(gameId: gameId) == nil { return nil }
         let old = chapter(gameId: gameId, chapterId: chapterId)?.generatedAt
         states[key] = .building(step: "start")
@@ -319,6 +326,16 @@ public final class WalkthroughService {
     }
 
     // MARK: Private
+
+    /// The failure of a build the person has not allowed (`AIConsent`): nothing was asked, and the
+    /// screen says where to allow it.
+    public static let noConsent = "consent"
+
+    private func isAllowed(key: String) -> Bool {
+        if consent.isGiven { return true }
+        states[key] = .failed(Self.noConsent)
+        return false
+    }
 
     private func mark(gameId: String, _ change: (inout WalkthroughMarks) -> Void) {
         try? store.updateWalkthroughMarks(gameId: gameId, at: now(), change)
@@ -408,6 +425,7 @@ public final class WalkthroughService {
             case .proRequired: return "pro"
             case .regionUnavailable: return "region_unavailable"
             case .disabled: return "disabled"
+            case .consentRequired: return noConsent
             case .attestation: return "attest"
             case .http(let status): return "http_\(status)"
             }

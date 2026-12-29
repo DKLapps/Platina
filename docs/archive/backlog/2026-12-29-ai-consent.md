@@ -1,10 +1,12 @@
 ---
-status: ready
+status: done
 type: feature
 priority: 1
 size: m
 created: 2026-12-29
 updated: 2026-12-29
+branch: claude/ai-consent
+pr: 96
 ---
 # Согласие на передачу данных в Anthropic
 
@@ -16,3 +18,6 @@ updated: 2026-12-29
   (Claude от Anthropic), и соглашается; без согласия ничего не отправляется;
 - согласие можно отозвать в Настройках;
 - заметка для ревью (`appstore/metadata.json`) говорит, где это в приложении.
+
+Сделано: выключатель в Настройках вместо отдельной страницы
+([решение владельца](../../decisions/2026-12-29-ai-consent-switch.md)).

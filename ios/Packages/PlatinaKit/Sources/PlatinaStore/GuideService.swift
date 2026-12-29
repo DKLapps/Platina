@@ -34,6 +34,7 @@ public final class GuideService {
 
     private let store: LibraryStore
     private let transport: (any AssistantTransport)?
+    private let consent: AIConsent
     private let language: String
     private let now: () -> Date
     @ObservationIgnored private var memory: [String: Guide] = [:]
@@ -41,8 +42,12 @@ public final class GuideService {
     /// `list_games` ask again and again, and a fetch each time found nothing again.
     @ObservationIgnored private var missing: [String: Int] = [:]
 
-    public init(store: LibraryStore, transport: (any AssistantTransport)?, language: String, now: @escaping () -> Date = { Date() }) {
+    public init(
+        store: LibraryStore, transport: (any AssistantTransport)?, language: String, consent: AIConsent = .given,
+        now: @escaping () -> Date = { Date() }
+    ) {
         self.store = store
+        self.consent = consent
         self.transport = transport
         self.language = language
         self.now = now
@@ -91,6 +96,10 @@ public final class GuideService {
         guard let transport else { return nil }
         let gameId = game.npCommunicationId
         if case .building = state(for: gameId) { return nil }
+        guard consent.isGiven else {
+            states[gameId] = .failed(WalkthroughService.noConsent)
+            return nil
+        }
         let request = GuideRequest(language: language, refresh: refresh, game: game)
         states[gameId] = .building(step: "start")
         onBuild?(.requested)
