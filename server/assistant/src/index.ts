@@ -1,14 +1,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { handleAlerts } from "./alerts";
 import { AttestError, checkAssertion, isValidKeyId, issueChallenge, registerKey } from "./appattest";
+import { buildKey, promptVersion, readBuilt, type BuildKind, type BuildRequest } from "./builds";
 import { CatalogError, lookupCatalogGame, parseCatalogQuery } from "./catalog";
 import { buildParams, donePayload, errorPayload, normalizeForEcho, TurnEventMapper } from "./claude";
 import { readConfig, type Config, type Env } from "./config";
 import { equalBytes } from "./der";
-import { buildGuide, GUIDE_PROMPT_VERSION, GuideError, readGuide, storeGuide, type ModelCall } from "./guide";
+import { GUIDE_PROMPT_VERSION, readGuide } from "./guide";
 import { PROMPT_VERSION, type Language } from "./prompt";
-import { allowFreeGame, tierOf } from "./pro";
-import { consumeCall, consumeGuide, refund, type QuotaStatus } from "./quota";
+import { tierOf } from "./pro";
+import { consumeCall, quotaRefusal, refund } from "./quota";
 import { eventStream } from "./sse";
 import {
   isValidChapterId,
@@ -22,17 +23,7 @@ import {
   ValidationError,
   type TurnMessage,
 } from "./validate";
-import {
-  buildChapter,
-  buildWalkthrough,
-  readChapter,
-  readWalkthrough,
-  storeChapter,
-  storeWalkthrough,
-  WALKTHROUGH_PROMPT_VERSION,
-  WalkthroughError,
-  type WalkthroughBuildOptions,
-} from "./walkthrough";
+import { readChapter, readWalkthrough, WALKTHROUGH_PROMPT_VERSION } from "./walkthrough";
 
 // Plati's server: a Cloudflare Worker between the Platina app and Claude (docs/assistant.md).
 //
@@ -130,12 +121,13 @@ export default {
     const length = Number(request.headers.get("content-length") ?? "0");
     if (length > LIMITS.bodyBytes * 2) return fail(400, "invalid", { reason: "too_large" });
     if (url.pathname === "/v1/turn") return turn(request, env, ctx, config);
-    if (url.pathname === "/v1/walkthrough") return walkthrough(request, env, ctx, config);
-    if (url.pathname === "/v1/walkthrough/chapter") return chapter(request, env, ctx, config);
-    return guide(request, env, ctx, config);
+    if (url.pathname === "/v1/walkthrough") return build("walkthrough", request, env, ctx, config);
+    if (url.pathname === "/v1/walkthrough/chapter") return build("chapter", request, env, ctx, config);
+    return build("guide", request, env, ctx, config);
   },
 } satisfies ExportedHandler<Env>;
 
+export { GuideBuilder } from "./builds";
 export { TrophyWatcher } from "./watcher";
 
 // MARK: - The caller
@@ -164,20 +156,8 @@ async function authenticate(request: Request, env: Env, config: Config, bytes: U
   return `key:${keyId}`;
 }
 
-const quotaRefusal = (quota: QuotaStatus) =>
-  quota.reason === "free"
-    ? fail(402, "pro", { reason: "calls", used: quota.used, limit: quota.limit })
-    : fail(429, "quota", { reason: quota.reason, used: quota.used, limit: quota.limit });
-
 /** The caller's tier from `x-platina-pro` (pro.ts). */
 const tier = (request: Request, env: Env, caller: string, config: Config) => tierOf(env.QUOTA, caller, request.headers.get("x-platina-pro"), config);
-
-/** A build on the free tier: only for the games it already has, up to FREE_GAMES. */
-async function freeBuildRefusal(request: Request, env: Env, caller: string, gameId: string, config: Config): Promise<Response | undefined> {
-  if ((await tier(request, env, caller, config)) === "pro") return undefined;
-  const game = await allowFreeGame(env.QUOTA, caller, gameId, config);
-  return game.allowed ? undefined : fail(402, "pro", { reason: "games", limit: game.limit });
-}
 
 async function readBody<T>(request: Request, parse: (raw: string) => T): Promise<{ bytes: Uint8Array; body: T } | Response> {
   const bytes = new Uint8Array(await request.arrayBuffer());
@@ -264,75 +244,39 @@ async function turn(request: Request, env: Env, ctx: ExecutionContext, config: C
   return sse.response;
 }
 
-// MARK: - Guides
+// MARK: - Builds
 
-// POST /v1/guide: the cached guide at once, or a new one built (src/guide.ts). Events:
-//   progress {step}          stratege, search, writing
-//   guide    {...Guide}
-//   error    {code, retryable}
-// A guide from the cache costs nothing; a build counts in DAILY_GUIDES. The build goes on when
-// the app leaves (while the platform lets it), so the next request finds it in the cache.
-async function guide(request: Request, env: Env, ctx: ExecutionContext, config: Config): Promise<Response> {
-  const read = await readBody(request, parseGuideRequest);
+// POST /v1/guide, /v1/walkthrough (the game's plan) and /v1/walkthrough/chapter (one chapter's
+// steps, built against the cached plan): from the cache at once, or built now. Events:
+//   progress {step}          stratege, search, reading, writing, pictures
+//   guide | walkthrough | chapter {...}
+//   error    {code, retryable}   no_walkthrough: build the plan first
+// The cache is free; a build counts in DAILY_GUIDES. It runs in the builder (src/builds.ts) and
+// goes on when the app leaves; whoever asks for the same one meanwhile listens to it.
+async function build(kind: BuildKind, request: Request, env: Env, ctx: ExecutionContext, config: Config): Promise<Response> {
+  const read = await readBody(request, kind === "chapter" ? parseChapterRequest : parseGuideRequest);
   if (read instanceof Response) return read;
   const { bytes, body } = read;
 
   const caller = await authenticate(request, env, config, bytes);
   if (caller instanceof Response) return caller;
 
-  const headers = { "x-platina-prompt": GUIDE_PROMPT_VERSION };
   if (!body.refresh) {
-    const cached = await readGuide(env.GUIDES, body.game.npCommunicationId, body.language).catch(() => undefined);
+    const cached = await readBuilt(env, kind, body).catch(() => undefined);
     if (cached) {
-      const sse = eventStream(headers);
-      ctx.waitUntil(sse.send("guide", cached).then(() => sse.close()));
+      const sse = eventStream({ "x-platina-prompt": promptVersion(kind) });
+      ctx.waitUntil(sse.send(kind, cached).then(() => sse.close()));
       return sse.response;
     }
   }
 
-  const free = await freeBuildRefusal(request, env, caller, body.game.npCommunicationId, config);
-  if (free) return free;
-  const quota = await consumeGuide(env.QUOTA, caller, config);
-  if (!quota.allowed) return quotaRefusal(quota);
-
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
-  const call: ModelCall = async (params, onEvent) => {
-    const stream = client.beta.messages.stream(params);
-    for await (const event of stream) onEvent(event);
-    return stream.finalMessage();
-  };
-  const sse = eventStream(headers);
-  let started = false;
-
-  ctx.waitUntil(
-    (async () => {
-      try {
-        const result = await buildGuide(body.game, body.language, {
-          config,
-          call,
-          fetch: (input, init) => fetch(input, init),
-          kv: env.GUIDES,
-          refresh: body.refresh,
-          onProgress: (step) => sse.send("progress", { step }),
-          onModelStarted: () => {
-            started = true;
-          },
-        });
-        await storeGuide(env.GUIDES, result.guide).catch(() => console.log("guide not cached"));
-        console.log(`guide built: calls ${result.calls}, stratege pages ${result.strategeFetches}, searches ${result.usage.web_search_requests}`);
-        await sse.send("guide", result.guide);
-      } catch (error) {
-        const payload = error instanceof GuideError ? { code: error.code, retryable: error.retryable } : errorPayload(error);
-        const refunded = !started && quota.charge !== undefined;
-        console.log(`guide error ${payload.code}${error instanceof Anthropic.APIError ? ` ${error.status}` : ""}${refunded ? " refunded" : ""}`);
-        await sse.send("error", payload);
-        if (refunded && quota.charge) await refund(env.QUOTA, quota.charge);
-      } finally {
-        await sse.close();
-      }
-    })(),
-  );
-  return sse.response;
+  const asked: BuildRequest = { kind, body, caller, tier: await tier(request, env, caller, config) };
+  const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(asked) };
+  // In Europe: a builder made in Asia could stand in Hong Kong, where the Anthropic API refuses.
+  const ask = () => env.BUILDS.get(env.BUILDS.idFromName(buildKey(kind, body)), { locationHint: "weur" }).fetch("https://builder/", init);
+  // A deploy restarts the builder under the request: the new one answers. Asking twice is safe, the
+  // second finds the first's build.
+  return ask().catch(ask);
 }
 
 /** GET /v1/guide/{npCommunicationId}?language=ru: the cached guide, or 404. */
@@ -363,124 +307,6 @@ async function catalogLookup(env: Env, params: URLSearchParams): Promise<Respons
     if (error instanceof CatalogError) return fail(502, "source_unavailable");
     throw error;
   }
-}
-
-// MARK: - Walkthroughs
-
-// POST /v1/walkthrough: the game's walkthrough plan (src/walkthrough.ts), from the cache or built
-// now; POST /v1/walkthrough/chapter: one chapter's steps, built against the cached plan. Events:
-//   progress    {step}                 search, reading, writing
-//   walkthrough {...Walkthrough}       or chapter {...ChapterSteps}
-//   error       {code, retryable}      no_walkthrough: build the plan first
-// Like guides: the cache is free, a build counts in DAILY_GUIDES and goes on when the app leaves.
-
-type BuildOutcome<T> = { result: T; calls: number; usage: { web_search_requests: number } };
-
-/** The common part of the two builds: authenticate, the cache, the quota, the SSE stream. */
-async function walkthroughBuild<Body extends { refresh: boolean; game: { npCommunicationId: string } }, T>(
-  request: Request,
-  env: Env,
-  ctx: ExecutionContext,
-  config: Config,
-  parse: (raw: string) => Body,
-  cached: (body: Body) => Promise<T | undefined>,
-  build: (body: Body, options: WalkthroughBuildOptions) => Promise<BuildOutcome<T>>,
-  store: (result: T) => Promise<void>,
-  event: "walkthrough" | "chapter",
-): Promise<Response> {
-  const read = await readBody(request, parse);
-  if (read instanceof Response) return read;
-  const { bytes, body } = read;
-
-  const caller = await authenticate(request, env, config, bytes);
-  if (caller instanceof Response) return caller;
-
-  const headers = { "x-platina-prompt": WALKTHROUGH_PROMPT_VERSION };
-  if (!body.refresh) {
-    const found = await cached(body).catch(() => undefined);
-    if (found) {
-      const sse = eventStream(headers);
-      ctx.waitUntil(sse.send(event, found).then(() => sse.close()));
-      return sse.response;
-    }
-  }
-
-  const free = await freeBuildRefusal(request, env, caller, body.game.npCommunicationId, config);
-  if (free) return free;
-  const quota = await consumeGuide(env.QUOTA, caller, config);
-  if (!quota.allowed) return quotaRefusal(quota);
-
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
-  const call: ModelCall = async (params, onEvent) => {
-    const stream = client.beta.messages.stream(params);
-    for await (const e of stream) onEvent(e);
-    return stream.finalMessage();
-  };
-  const sse = eventStream(headers);
-  let started = false;
-
-  ctx.waitUntil(
-    (async () => {
-      try {
-        const outcome = await build(body, {
-          config,
-          call,
-          kv: env.GUIDES,
-          fetch: (input, init) => fetch(input, init),
-          onProgress: (step) => sse.send("progress", { step }),
-          onModelStarted: () => {
-            started = true;
-          },
-        });
-        await store(outcome.result).catch(() => console.log(`${event} not cached`));
-        console.log(`${event} built: calls ${outcome.calls}, searches ${outcome.usage.web_search_requests}`);
-        await sse.send(event, outcome.result);
-      } catch (error) {
-        const payload = error instanceof WalkthroughError ? { code: error.code, retryable: error.retryable } : errorPayload(error);
-        const refunded = !started && quota.charge !== undefined;
-        console.log(`${event} error ${payload.code}${error instanceof Anthropic.APIError ? ` ${error.status}` : ""}${refunded ? " refunded" : ""}`);
-        await sse.send("error", payload);
-        if (refunded && quota.charge) await refund(env.QUOTA, quota.charge);
-      } finally {
-        await sse.close();
-      }
-    })(),
-  );
-  return sse.response;
-}
-
-function walkthrough(request: Request, env: Env, ctx: ExecutionContext, config: Config): Promise<Response> {
-  return walkthroughBuild(
-    request,
-    env,
-    ctx,
-    config,
-    parseGuideRequest,
-    (body) => readWalkthrough(env.GUIDES, body.game.npCommunicationId, body.language),
-    async (body, options) => {
-      const { walkthrough, calls, usage } = await buildWalkthrough(body.game, body.language, options);
-      return { result: walkthrough, calls, usage };
-    },
-    (result) => storeWalkthrough(env.GUIDES, result),
-    "walkthrough",
-  );
-}
-
-function chapter(request: Request, env: Env, ctx: ExecutionContext, config: Config): Promise<Response> {
-  return walkthroughBuild(
-    request,
-    env,
-    ctx,
-    config,
-    parseChapterRequest,
-    (body) => readChapter(env.GUIDES, body.game.npCommunicationId, body.language, body.chapterId),
-    async (body, options) => {
-      const { chapter, calls, usage } = await buildChapter(body.game, body.language, body.chapterId, options);
-      return { result: chapter, calls, usage };
-    },
-    (result) => storeChapter(env.GUIDES, result),
-    "chapter",
-  );
 }
 
 /** GET /v1/walkthrough/{id}[/chapter/{cid}]?language=ru: the cached plan or chapter, or 404. */

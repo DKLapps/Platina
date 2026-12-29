@@ -2,8 +2,9 @@
 
 export interface EventStream {
   readonly response: Response;
-  /** Writes one event. Never throws: once the app has gone, writes are dropped. */
-  send(event: string, data: unknown): Promise<void>;
+  /** Writes one event; whether it was read. Never throws: once the app has gone, writes are
+   * dropped. */
+  send(event: string, data: unknown): Promise<boolean>;
   close(): Promise<void>;
   /** Called once if the app closes the connection before the stream ends. */
   onDisconnect(handler: () => void): void;
@@ -28,7 +29,7 @@ export function eventStream(headers: Record<string, string> = {}, heartbeatMs = 
   });
   return {
     response: new Response(readable, { headers: { "content-type": "text/event-stream", "cache-control": "no-store", ...headers } }),
-    send: (event, data) => writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => undefined),
+    send: (event, data) => writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).then(() => true, () => false),
     close: async () => {
       closing = true;
       if (heartbeat) clearInterval(heartbeat);

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import worker from "../src/index";
+import worker, { GuideBuilder } from "../src/index";
 import { signedHeaders, storedKey } from "./attest-helpers";
 import fixture from "./fixtures/appattest.json";
 import { body, MemoryKV, parseSSE, userTurn } from "./helpers";
+import { MemoryNamespace } from "./runtime";
 
 // Routing, the gates before any model call, App Attest, the developer token and cached guides.
 // Turns and guide builds with a (fake) model are in turn.test.ts and guide-endpoint.test.ts.
@@ -13,15 +14,19 @@ interface Spaces {
   guides?: MemoryKV;
 }
 
-const env = (overrides: Record<string, string> = {}, kv: Spaces = {}) =>
-  ({
+const env = (overrides: Record<string, string> = {}, kv: Spaces = {}) => {
+  const builds = new MemoryNamespace(GuideBuilder as never);
+  builds.env = {
+    BUILDS: builds,
     ATTEST: kv.attest ?? new MemoryKV(),
     QUOTA: kv.quota ?? new MemoryKV(),
     GUIDES: kv.guides ?? new MemoryKV(),
     ANTHROPIC_API_KEY: "test",
     APP_ID: fixture.appId,
     ...overrides,
-  }) as never;
+  };
+  return builds.env as never;
+};
 
 const pending: Promise<unknown>[] = [];
 const ctx = { waitUntil: (p: Promise<unknown>) => pending.push(p), passThroughOnException() {} } as never;

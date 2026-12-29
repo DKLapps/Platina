@@ -33,6 +33,8 @@ export interface Env {
   PRO_DEVICES?: string;
   FREE_MONTHLY_CALLS?: string;
   FREE_GAMES?: string;
+  /** Builders, one per guide, plan or chapter (docs/assistant.md §4a). */
+  BUILDS: DurableObjectNamespace;
   /** Trophy watchers, one per install (docs/assistant.md §9). */
   WATCHERS?: DurableObjectNamespace;
   /** Secret: 32 bytes in Base64 sealing the watchers' PSN tokens (made once by the deploy). */
