@@ -41,7 +41,17 @@ final class SubscriptionReports {
                 .build()
         )
         isConfigured = true
+        reportAppleAds()
         link(ProductAnalytics.shared.distinctId)
+    }
+
+    /// Which Apple Ads campaign brought the install: RevenueCat takes Apple's AdServices token once
+    /// and learns the campaign and the keyword from Apple, so trials and purchases show under it
+    /// (docs/domains/analytics.md, «Apple Ads»). The token does not name the person and needs no
+    /// tracking prompt. Not taken while the anonymous statistics are off.
+    private func reportAppleAds() {
+        guard ProductAnalytics.isEnabled, !ProductAnalytics.isOwnRun else { return }
+        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
     }
 
     /// PostHog's install id, so RevenueCat's events join the same person; nil (the statistics are
