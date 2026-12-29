@@ -6,6 +6,7 @@ size: m
 created: 2026-12-29
 updated: 2026-12-29
 branch: claude/year-story-stage
+pr: 100
 ---
 # Итоги года красивее: сцена, крупный текст, пауза
 

@@ -10916,7 +10916,7 @@
       }
     },
     "share.title": {
-      "comment": "DesignKit",
+      "comment": "DesignKit's key in Platina's own words: the picture goes beyond Stories (PR 89)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13132,6 +13132,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Печатает"
+          }
+        }
+      }
+    },
+    "unsavedChanges.close": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "unsavedChanges.message": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes will be lost."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменения не сохранятся."
+          }
+        }
+      }
+    },
+    "unsavedChanges.stay": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        }
+      }
+    },
+    "unsavedChanges.title": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close without saving?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть без сохранения?"
           }
         }
       }
