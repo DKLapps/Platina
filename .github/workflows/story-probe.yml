@@ -7,13 +7,13 @@ permissions:
 jobs:
   probe:
     if: ${{ github.actor != 'github-actions[bot]' }}
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "27"
+          xcode-version: "26.6"
       - run: brew install xcodegen && cd ios && xcodegen generate
       - run: scripts/story_probe.sh
       - name: Keep
