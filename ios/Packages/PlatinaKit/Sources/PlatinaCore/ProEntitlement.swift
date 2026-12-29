@@ -10,14 +10,17 @@ public struct ProTransaction: Equatable, Sendable {
     public let isRevoked: Bool
     /// The person moved to the other plan: that plan's transaction counts, not this one.
     public let isUpgraded: Bool
+    /// The plan bought: "….yearly" or "….monthly".
+    public let productId: String
 
-    public init(id: UInt64, jws: String, tier: ProTier, expires: Date?, isRevoked: Bool, isUpgraded: Bool) {
+    public init(id: UInt64, jws: String, tier: ProTier, expires: Date?, isRevoked: Bool, isUpgraded: Bool, productId: String = "") {
         self.id = id
         self.jws = jws
         self.tier = tier
         self.expires = expires
         self.isRevoked = isRevoked
         self.isUpgraded = isUpgraded
+        self.productId = productId
     }
 }
 

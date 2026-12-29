@@ -20,7 +20,7 @@ on:
         required: false
         default: "ru en"
       screens:
-        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,shelf,statistics,journal,day,trophy,platinum,year,yearOne,yearTwo,yearLong,yearMany,yearSmall,bare,crown,hat,taqiya,dressed,wardrobe,closet,pathPlain,steps,chapterFailed,gameLight,share,consent,aisettings,aiguide); empty: the store's"
+        description: "Only these screens, comma-separated (path,game,plati,chapter,session,walkthrough,guide,profile,library; not for the store: pro,plus,settings,shelf,statistics,journal,day,trophy,platinum,year,yearOne,yearTwo,yearLong,yearMany,yearSmall,bare,crown,hat,taqiya,dressed,wardrobe,closet,pathPlain,steps,chapterFailed,gameLight,share,consent,aisettings,aiguide); empty: the store's"
         required: false
         default: ""
 

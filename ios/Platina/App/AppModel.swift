@@ -457,6 +457,7 @@ final class AppModel {
             // The made-up library first, then the person's side; the screens open on all of it.
             await sync.sync(force: true)
             await ScreenshotDemo.prepare(self)
+            if ScreenshotDemo.screen?.isSubscriber == true { pro.showDemo() }
             phase = .signedIn
             runningGameId = sessions.current?.gameId
             isShowingSession = ScreenshotDemo.screen == .session

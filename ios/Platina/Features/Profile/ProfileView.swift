@@ -34,6 +34,7 @@ struct ProfileView: View {
         case journal
         case friends
         case statistics
+        case settings
     }
 
     /// The latest platinums and the journal's latest days on the profile; the rest are behind "All".
@@ -118,13 +119,14 @@ struct ProfileView: View {
                 case .journal: JournalView()
                 case .friends: FriendsView()
                 case .statistics: StatisticsView(stats: stats ?? .empty)
+                case .settings: SettingsView()
                 }
             }
             .yearInReview(isPresented: $isShowingYear, stats: stats ?? .empty)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        SettingsView()
+                    Button {
+                        route = .settings
                     } label: {
                         Label(String(localized: "settings.title"), symbol: "gearshape")
                     }
@@ -141,6 +143,7 @@ struct ProfileView: View {
         case .shelf: route = .platinums
         case .statistics: route = .statistics
         case .journal: route = .journal
+        case .settings: route = .settings
         case .day: route = journal.first.map { .day($0.id) }
         case let screen? where screen.isYearStory: isShowingYear = true
         default: break

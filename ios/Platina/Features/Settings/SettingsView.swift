@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import DesignTokens
 import DesignSupport
 import DesignComponents
@@ -7,14 +8,16 @@ import PlatinaAssistant
 import PlatinaStore
 import PSNKit
 
-/// Settings, from the gear on the profile: the PSN account, trophy notifications from Plati's
-/// server (`TrophyAlerts`), and whether hidden trophies and the walkthrough's spoilers show at
-/// once or wait for a tap (`DisplaySettings`), the permission to send data to Anthropic, which
-/// Plati works on (`AIConsent`), and the anonymous statistics (`ProductAnalytics`).
+/// Settings, from the gear on the profile, the most used first (docs/domains/screens.md §3.7): who is
+/// signed in and Platina Plus; trophy notifications from Plati's server (`TrophyAlerts`) and whether
+/// hidden trophies and the walkthrough's spoilers show at once (`DisplaySettings`); the permission to
+/// send data to Anthropic, which Plati works on (`AIConsent`), and the anonymous statistics
+/// (`ProductAnalytics`); the app; signing out last.
 struct SettingsView: View {
     /// Opened for the permission: scrolled to it.
     var opensAtPrivacy = false
     @Environment(AppModel.self) private var app
+    @Query private var profiles: [ProfileRecord]
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
     @AppStorage(AIConsent.key) private var sendsDataToAI = false
@@ -25,7 +28,9 @@ struct SettingsView: View {
     @State private var isShowingAlertsSignIn = false
     @State private var isShowingPro = false
 
+    /// The policy names this group: «Настройки › Конфиденциальность».
     private static let privacyId = "privacy"
+    private static let supportURL = URL(string: "https://dklapps.github.io/Platina/support.html")!
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -39,65 +44,40 @@ struct SettingsView: View {
     private var settings: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.xl) {
-                FormSection {
-                    UniversalRow(
-                        String(localized: "pro.name"),
-                        icon: "crown",
-                        value: app.pro.isPro ? String(localized: "pro.status.active") : nil,
-                        hint: app.pro.isPro ? nil : String(localized: "pro.settings.hint"),
-                        accessory: .action { isShowingPro = true }
-                    )
+                SyncStatusBanner()
+                VStack(spacing: AppSpacing.md) {
+                    SettingsAccountCard(profile: profiles.first)
+                    PlusCard(isActive: app.pro.isPro) { isShowingPro = true }
                 }
-                FormSection(header: String(localized: "profile.account.header")) {
-                    UniversalRow(
-                        String(localized: "profile.account.synced"),
-                        icon: "arrow.triangle.2.circlepath",
-                        value: app.sync.lastSyncedAt.map { Formatting.relativeTime($0) } ?? String(localized: "profile.account.never")
-                    )
-                    UniversalRow(
-                        String(localized: "profile.account.syncNow"),
-                        icon: "arrow.clockwise",
-                        accessory: .action { Task { await app.sync.sync(force: true) } }
-                    )
-                    UniversalRow(
-                        String(localized: "library.signOut"),
-                        icon: "rectangle.portrait.and.arrow.right",
-                        role: .destructive,
-                        accessory: .action { isConfirmingSignOut = true }
-                    )
-                }
-                if app.alerts.isAvailable {
-                    alertsSection
-                }
-                FormSection(
-                    header: String(localized: "settings.spoilers.header"),
-                    footer: String(localized: "settings.spoilers.footer")
-                ) {
-                    UniversalRow(
-                        String(localized: "settings.hiddenTrophies"),
-                        icon: "eye",
-                        accessory: .toggle($showsHiddenTrophies)
-                    )
-                    UniversalRow(
-                        String(localized: "settings.spoilers"),
-                        icon: "text.book.closed",
-                        accessory: .toggle($showsSpoilers)
-                    )
-                }
+                trophiesSection
                 aiSection
                     .id(Self.privacyId)
-                FormSection(footer: String(localized: "settings.analytics.footer")) {
+                FormSection {
                     UniversalRow(
                         String(localized: "settings.analytics"),
                         icon: "chart.bar",
+                        hint: String(localized: "settings.analytics.hint"),
                         accessory: .toggle(Binding(
                             get: { sendsStatistics },
                             set: { ProductAnalytics.shared.setEnabled($0); sendsStatistics = $0 }
                         ))
                     )
+                    UniversalRow(
+                        String(localized: "settings.privacyPolicy"),
+                        icon: "lock",
+                        accessory: .action { openURL(ProView.privacyURL) }
+                    )
                 }
                 FormSection(header: String(localized: "settings.about.header")) {
+                    UniversalRow(
+                        String(localized: "settings.support"),
+                        icon: "questionmark.circle",
+                        accessory: .action { openURL(Self.supportURL) }
+                    )
                     UniversalRow(String(localized: "settings.version"), icon: "info.circle", value: Self.version)
+                }
+                DSButton(String(localized: "library.signOut"), appearance: .secondary, role: .destructive, fullWidth: true) {
+                    isConfirmingSignOut = true
                 }
             }
             .screenPadding()
@@ -142,11 +122,6 @@ struct SettingsView: View {
             ].joined(separator: " ")
         ) {
             UniversalRow(
-                String(localized: "settings.privacyPolicy"),
-                icon: "lock",
-                accessory: .action { openURL(ProView.privacyURL) }
-            )
-            UniversalRow(
                 String(localized: "settings.ai"),
                 icon: "sparkles",
                 hint: String(localized: "settings.ai.hint"),
@@ -155,38 +130,56 @@ struct SettingsView: View {
         }
     }
 
-    /// A push for every trophy, the app closed or not (docs/assistant.md §9). On asks Sony's
-    /// sign-in once more: the server gets a code of its own, never the app's tokens.
-    @ViewBuilder
-    private var alertsSection: some View {
+    /// A push for every trophy, the app closed or not (docs/assistant.md §9), and what of the trophies
+    /// and the story shows at once.
+    private var trophiesSection: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             if let message = app.alerts.errorMessage {
                 MessageBanner(message: message, type: .error)
             }
-            FormSection(
-                header: String(localized: "settings.alerts.header"),
-                footer: app.alerts.state == .paused
-                    ? String(localized: "settings.alerts.paused")
-                    : String(localized: "settings.alerts.footer")
-            ) {
+            FormSection(header: String(localized: "settings.trophies.header")) {
+                if app.alerts.isAvailable {
+                    UniversalRow(
+                        String(localized: "settings.alerts"),
+                        icon: "bell.badge",
+                        hint: alertsHint,
+                        accessory: .toggle(alertsSwitch)
+                    )
+                }
                 UniversalRow(
-                    String(localized: "settings.alerts"),
-                    icon: "bell.badge",
-                    hint: app.alerts.isWorking ? String(localized: "settings.alerts.working") : nil,
-                    accessory: .toggle(Binding(
-                        get: { app.alerts.isOn || app.alerts.isWorking },
-                        set: { isOn in
-                            if isOn {
-                                app.alerts.errorMessage = nil
-                                isShowingAlertsSignIn = true
-                            } else {
-                                Task { await app.alerts.turnOff() }
-                            }
-                        }
-                    ))
+                    String(localized: "settings.hiddenTrophies"),
+                    icon: "eye",
+                    hint: String(localized: "settings.hiddenTrophies.hint"),
+                    accessory: .toggle($showsHiddenTrophies)
+                )
+                UniversalRow(
+                    String(localized: "settings.spoilers"),
+                    icon: "text.book.closed",
+                    hint: String(localized: "settings.spoilers.hint"),
+                    accessory: .toggle($showsSpoilers)
                 )
             }
         }
+    }
+
+    private var alertsHint: String? {
+        if app.alerts.isWorking { return String(localized: "settings.alerts.working") }
+        return app.alerts.state == .paused ? String(localized: "settings.alerts.paused") : nil
+    }
+
+    /// On asks Sony's sign-in once more: the server gets a code of its own, never the app's tokens.
+    private var alertsSwitch: Binding<Bool> {
+        Binding(
+            get: { app.alerts.isOn || app.alerts.isWorking },
+            set: { isOn in
+                if isOn {
+                    app.alerts.errorMessage = nil
+                    isShowingAlertsSignIn = true
+                } else {
+                    Task { await app.alerts.turnOff() }
+                }
+            }
+        )
     }
 
     /// "1.0 (18)": the version and the build, as TestFlight shows them.
@@ -195,5 +188,96 @@ struct SettingsView: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return "\(version) (\(build))"
+    }
+}
+
+/// Who is signed in, when their games were last read, and the button that reads them now.
+private struct SettingsAccountCard: View {
+    let profile: ProfileRecord?
+    @Environment(AppModel.self) private var app
+
+    private var isSyncing: Bool {
+        if case .syncing = app.sync.status { true } else { false }
+    }
+
+    private var synced: String {
+        app.sync.lastSyncedAt.map { String(localized: "settings.synced \(Formatting.relativeTime($0))") }
+            ?? String(localized: "settings.synced.never")
+    }
+
+    var body: some View {
+        HStack(spacing: AppSpacing.lg) {
+            RemotePhoto(key: "avatar-\(profile?.accountId ?? "")", url: profile?.avatarURL)
+                .frame(width: AppIconSize.Tile.lg, height: AppIconSize.Tile.lg)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text(verbatim: profile?.onlineId ?? "PSN")
+                    .font(AppTypography.bodyEmphasis)
+                    .foregroundStyle(AppColors.Text.primary)
+                    .lineLimit(1)
+                Text(verbatim: synced)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button {
+                Task { await app.sync.sync(force: true) }
+            } label: {
+                ZStack {
+                    if isSyncing {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Icon("arrow.triangle.2.circlepath", size: AppIconSize.md, tint: .monochrome(AppColors.accent))
+                    }
+                }
+                .frame(width: AppIconSize.Tile.sm, height: AppIconSize.Tile.sm)
+                .background(AppColors.Background.containerStrong, in: Circle())
+            }
+            .buttonStyle(.bounce)
+            .disabled(isSyncing)
+            .accessibilityLabel(Text("profile.account.syncNow"))
+        }
+        .padding(AppSpacing.lg)
+        .cardStyle()
+    }
+}
+
+/// Platina Plus in Settings, on Platina's own ground with Plati on it.
+private struct PlusCard: View {
+    let isActive: Bool
+    let action: () -> Void
+
+    private static let platiSize: CGFloat = 84
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: AppSpacing.md) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    HStack(spacing: AppSpacing.sm) {
+                        Icon("crown.fill", size: AppIconSize.md, tint: .monochrome(PlatinaColors.Story.gold))
+                        Text("pro.name")
+                            .font(AppTypography.h4)
+                            .foregroundStyle(AppColors.Text.primary)
+                    }
+                    Text(verbatim: isActive ? String(localized: "pro.status.active") : String(localized: "pro.settings.hint"))
+                        .font(AppTypography.caption)
+                        .foregroundStyle(PlatinaColors.Card.quiet)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                PlatiCreature(mood: .idle, style: .compact)
+                    .frame(width: Self.platiSize, height: Self.platiSize)
+                    .accessibilityHidden(true)
+            }
+            .padding(.leading, AppSpacing.lg)
+            .padding(.trailing, AppSpacing.md)
+            .padding(.vertical, AppSpacing.sm)
+            .background { PlatinaGround(light: .trailing, reach: 0.7, horizon: nil) }
+            .platinaCardEdge()
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.bounce)
     }
 }

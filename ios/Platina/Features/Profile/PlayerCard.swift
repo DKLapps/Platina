@@ -25,13 +25,8 @@ struct PlayerCard: View {
             CupCounts(counts: earned, cupSize: cupSize)
         }
         .padding(AppSpacing.xl)
-        .background { PlayerCardGround() }
-        .clipShape(.rect(cornerRadius: AppRadius.xl))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppRadius.xl)
-                .strokeBorder(PlatinaColors.Card.edge, lineWidth: 1)
-        }
-        .environment(\.colorScheme, .dark)
+        .background { PlatinaGround() }
+        .platinaCardEdge()
     }
 
     private var person: some View {
@@ -86,8 +81,8 @@ struct PlayerCard: View {
 private struct PlusPill: View {
     var body: some View {
         HStack(spacing: AppSpacing.xs) {
-            Icon("crown.fill", size: AppIconSize.xs, tint: .monochrome(AppColors.Text.primary))
-            Text(verbatim: "Platina Plus")
+            Icon("crown.fill", size: AppIconSize.xs, tint: .monochrome(PlatinaColors.Story.gold))
+            Text("pro.name")
                 .font(AppTypography.caption.weight(.semibold))
                 .foregroundStyle(AppColors.Text.primary)
         }
@@ -136,58 +131,6 @@ struct CupCounts: View {
 
     private func light(_ color: Color) -> some View {
         EllipticalGradient(colors: [color.opacity(0.7), color.opacity(0)], center: .center)
-    }
-}
-
-/// The card's ground: a dark plum with the accent's light in the corner and a floor that runs away
-/// under the cups.
-private struct PlayerCardGround: View {
-    var body: some View {
-        ZStack {
-            LinearGradient(colors: [PlatinaColors.Card.top, PlatinaColors.Card.bottom], startPoint: .top, endPoint: .bottom)
-            EllipticalGradient(
-                colors: [PlatinaColors.Card.glow.opacity(0.8), PlatinaColors.Card.glow.opacity(0)],
-                center: .topTrailing,
-                startRadiusFraction: 0,
-                endRadiusFraction: 0.75
-            )
-            floor
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// Where the floor begins, and how wide its lines stand at the card's lower edge.
-    private static let horizon: CGFloat = 0.56
-    private static let lines = -6...6
-    private static let spread: CGFloat = 0.22
-
-    private var floor: some View {
-        Canvas { context, size in
-            let top = size.height * Self.horizon
-            let depth = size.height - top
-            var grid = Path()
-            for line in Self.lines {
-                let x = CGFloat(line)
-                grid.move(to: CGPoint(x: size.width * (0.5 + x * Self.spread * 0.3), y: top))
-                grid.addLine(to: CGPoint(x: size.width * (0.5 + x * Self.spread), y: size.height))
-            }
-            for share in [0.12, 0.34, 0.68] as [CGFloat] {
-                grid.move(to: CGPoint(x: 0, y: top + depth * share))
-                grid.addLine(to: CGPoint(x: size.width, y: top + depth * share))
-            }
-            context.stroke(grid, with: .color(.white.opacity(0.09)), lineWidth: 1)
-        }
-        .mask {
-            LinearGradient(
-                stops: [
-                    .init(color: .clear, location: Self.horizon),
-                    .init(color: .black, location: 0.85),
-                    .init(color: .black.opacity(0.4), location: 1),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
     }
 }
 

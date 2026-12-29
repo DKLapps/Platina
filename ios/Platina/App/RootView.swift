@@ -36,8 +36,8 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = ScreenshotDemo.screen?.tab ?? .path
-    /// The demo's picture of Platina Pro for App Review.
-    @State private var isShowingDemoPro = ScreenshotDemo.screen == .pro
+    /// The demo's pictures of Platina Plus: for App Review, and of someone who has it.
+    @State private var isShowingDemoPro = [.pro, .plus].contains(ScreenshotDemo.screen)
 
     var body: some View {
         @Bindable var app = app

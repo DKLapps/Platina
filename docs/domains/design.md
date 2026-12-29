@@ -11,8 +11,8 @@
 | Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
 | Сессия | `RelativeTime(.clock)`, `ChecklistRow`, `.completionMoment`, `.celebration`, `.sparkleBurst` |
-| Журнал, лента | `ActivityTimeline`, `CalendarHeatmap`, `StreakCard` |
-| Статистика | `BarChart`, `LineChart`, `ChartSwitcher`, `MetricCard`, `InsightsStatCard` |
+| Журнал | `CardList` с `JournalRow` (своё: знает `JournalDay`), `CalendarHeatmap` |
+| Статистика | `StatsStrip`, `SegmentedPicker`, `MiniBars` (карточка в профиле) |
 | Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
 | Гардероб Плати | `PickerCarousel`, `ParticleCreature(accessory:)` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |

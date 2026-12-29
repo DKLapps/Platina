@@ -21,8 +21,19 @@ final class ProStore {
         fileprivate func set(_ value: String?) { jws.withLock { $0 = value } }
     }
 
+    /// The subscription the person has, for the screen of those who have it.
+    struct Plan: Equatable {
+        let isYearly: Bool
+        let isTrial: Bool
+        /// Paid until then.
+        let until: Date?
+        /// Whether it goes on after that; nil until the App Store told.
+        var renews: Bool?
+    }
+
     private(set) var products: [Product] = []
     private(set) var isPro = false
+    private(set) var plan: Plan?
     /// The products could not be loaded (no network, or not in App Store Connect yet).
     private(set) var failedToLoad = false
     nonisolated let subscription = Subscription()
@@ -79,7 +90,25 @@ final class ProStore {
         let current = entitlement.current(listed: listed, latest: latest)
         subscription.set(current?.jws)
         isPro = current != nil
+        let renews = plan?.renews
+        plan = current.map {
+            Plan(isYearly: $0.productId == Self.productIds[0], isTrial: $0.tier == .trial, until: $0.expires, renews: renews)
+        }
         ProductAnalytics.shared.setTier(current?.tier ?? .free)
+    }
+
+    /// Whether the subscription renews or was cancelled: asked when the person looks at it.
+    func loadRenewal() async {
+        guard let subscription = products.first?.subscription, let statuses = try? await subscription.status else { return }
+        for status in statuses where status.state != .expired && status.state != .revoked {
+            if case .verified(let renewal) = status.renewalInfo { plan?.renews = renewal.willAutoRenew }
+        }
+    }
+
+    /// The demo's subscriber, for the pictures of their screens.
+    func showDemo() {
+        isPro = true
+        plan = Plan(isYearly: false, isTrial: false, until: Calendar.current.date(byAdding: .day, value: 24, to: .now), renews: true)
     }
 
     /// The App Store handed this transaction over: it counts even while the list of current
@@ -98,7 +127,8 @@ final class ProStore {
             tier: transaction.offer?.paymentMode == .freeTrial ? .trial : .pro,
             expires: transaction.expirationDate,
             isRevoked: transaction.revocationDate != nil,
-            isUpgraded: transaction.isUpgraded
+            isUpgraded: transaction.isUpgraded,
+            productId: transaction.productID
         )
     }
 
