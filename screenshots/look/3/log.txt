@@ -1,0 +1,2 @@
+Test Case '-[PlatinaUITests.ScreenshotCaptureTests testCaptureStoreScreens]' passed (123.971 seconds).
+Test Case '-[PlatinaUITests.ScreenshotCaptureTests testCaptureStoreScreens]' passed (128.236 seconds).
