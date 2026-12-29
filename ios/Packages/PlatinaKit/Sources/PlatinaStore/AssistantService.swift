@@ -119,7 +119,8 @@ public final class ChatThread {
     /// The reply as it streams.
     public private(set) var streamingText = ""
     /// The last turn's failure, for its Retry: the server's code. "pro" is the free limit: its
-    /// message is not marked as failed.
+    /// message is not marked as failed. "consent": sending data to Anthropic is not allowed
+    /// (`AIConsent`), the same.
     public private(set) var failure: String?
 
     private let conversation: AssistantConversation?
@@ -128,6 +129,7 @@ public final class ChatThread {
     private let store: LibraryStore
     private let context: () -> String
     private let onQuota: (AssistantQuota) -> Void
+    private let consent: AIConsent
     @ObservationIgnored private var lastContext: String?
     @ObservationIgnored private var lastQuestion: (text: String, role: ChatMessage.Role, image: AssistantImage?)?
     private let now: () -> Date
@@ -139,11 +141,13 @@ public final class ChatThread {
         transport: (any AssistantTransport)?,
         toolkit: AssistantToolkit,
         language: String,
+        consent: AIConsent,
         context: @escaping () -> String,
         onQuota: @escaping (AssistantQuota) -> Void,
         now: @escaping () -> Date
     ) {
         self.gameId = gameId
+        self.consent = consent
         self.onQuota = onQuota
         self.record = record
         self.store = store
@@ -160,7 +164,8 @@ public final class ChatThread {
 
     public var isAvailable: Bool { conversation != nil }
 
-    /// Sends a message and waits for Plati's answer.
+    /// Sends a message and waits for Plati's answer. Without the person's permission (`AIConsent`)
+    /// it goes nowhere, not into the chat either.
     /// - Parameter role: `.event` for what the app says on the person's behalf ("the session
     ///   started"): the chat shows it as a divider, the model reads it as a message.
     /// - Parameter photo: a photo of the screen ("where am I?"): the image Plati sees and the
@@ -168,6 +173,10 @@ public final class ChatThread {
     public func send(_ text: String, as role: ChatMessage.Role = .user, photo: (image: AssistantImage, thumbnail: Data)? = nil) async {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isResponding else { return }
+        guard consent.isGiven else {
+            failure = WalkthroughService.noConsent
+            return
+        }
         messages.append(ChatMessage(role: role, text: trimmed, date: now(), photo: photo?.thumbnail))
         if role == .user { onTurn?(.asked(hasPhoto: photo != nil)) }
         await respond(to: trimmed, role: role, image: photo?.image)
@@ -256,8 +265,9 @@ public final class ChatThread {
     }
 
     private func markFailed(_ text: String) {
-        // The free limit is not the message's failure: the chat says it in a card of its own.
-        guard failure != "pro" else { return }
+        // The free limit and a permission taken back half way are not the message's failure: the
+        // chat says them in a card of their own.
+        guard failure != "pro", failure != WalkthroughService.noConsent else { return }
         if let index = messages.lastIndex(where: { $0.text == text }) {
             messages[index].failed = true
         }
@@ -286,6 +296,7 @@ public final class ChatThread {
         case .proRequired: "pro"
         case .regionUnavailable: "region_unavailable"
         case .disabled: "disabled"
+        case .consentRequired: WalkthroughService.noConsent
         case .attestation: "attest"
         case .http: "server"
         }
@@ -314,27 +325,34 @@ public final class AssistantService {
     private let transport: (any AssistantTransport)?
     private let toolkit: AssistantToolkit
     private let language: String
+    private let consent: AIConsent
     private let now: () -> Date
 
+    /// - Parameter consent: the person's permission to send data to Anthropic. Everything that
+    ///   reaches the model from here asks it: the conversations, guides, walkthroughs, chapters.
     public init(
         store: LibraryStore,
         sessions: SessionTracker,
         transport: (any AssistantTransport)?,
         language: String,
+        consent: AIConsent,
         gameHelp: GameHelpService? = nil,
         walkthroughTransport: (any WalkthroughTransport)? = nil,
         now: @escaping () -> Date = { Date() }
     ) {
+        let builds = (walkthroughTransport ?? (transport as? any WalkthroughTransport))?.askingForBuilds(consent)
+        let transport = transport?.asking(consent)
         self.store = store
         self.sessions = sessions
         self.transport = transport
         self.language = language
+        self.consent = consent
         self.now = now
         isConfigured = transport != nil
-        let guides = GuideService(store: store, transport: transport, language: language, now: now)
+        let guides = GuideService(store: store, transport: transport, language: language, consent: consent, now: now)
         self.guides = guides
         let walkthroughs = WalkthroughService(
-            store: store, transport: walkthroughTransport ?? (transport as? any WalkthroughTransport), language: language, now: now
+            store: store, transport: builds, language: language, consent: consent, now: now
         )
         self.walkthroughs = walkthroughs
         toolkit = AssistantToolkit(
@@ -359,7 +377,7 @@ public final class AssistantService {
         }
         let thread = ChatThread(
             gameId: key, record: record, store: store, transport: transport, toolkit: toolkit,
-            language: language, context: { [weak self] in self?.appContext(gameId: gameId) ?? "" },
+            language: language, consent: consent, context: { [weak self] in self?.appContext(gameId: gameId) ?? "" },
             onQuota: { [weak self] in self?.keep($0) }, now: now
         )
         thread.conversationReset = { [weak self] in

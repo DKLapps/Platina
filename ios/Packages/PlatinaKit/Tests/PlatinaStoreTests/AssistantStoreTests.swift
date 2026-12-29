@@ -12,16 +12,21 @@ final class ScriptedAssistant: AssistantTransport, @unchecked Sendable {
     private let lock = NSLock()
     private var script: [[AssistantStreamEvent]]
     private(set) var requests: [AssistantTurnRequest] = []
+    private var guidesBuilt = 0
+    /// Called as a turn's request arrives.
+    var onTurn: (() -> Void)?
 
     init(_ script: [[AssistantStreamEvent]]) {
         self.script = script
     }
 
     var turns: [AssistantTurnRequest] { lock.withLock { requests } }
+    var guides: Int { lock.withLock { guidesBuilt } }
 
     func turn(_ request: AssistantTurnRequest) -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let events = lock.withLock { () -> [AssistantStreamEvent] in
             requests.append(request)
+            onTurn?()
             return script.isEmpty ? [] : script.removeFirst()
         }
         return AsyncThrowingStream { continuation in
@@ -31,6 +36,7 @@ final class ScriptedAssistant: AssistantTransport, @unchecked Sendable {
     }
 
     func guide(_ request: GuideRequest) -> AsyncThrowingStream<GuideStreamEvent, Error> {
+        lock.withLock { guidesBuilt += 1 }
         let guide = Guide(
             gameId: request.game.npCommunicationId, language: request.language, generatedAt: nil,
             summary: .init(difficulty: 4, hoursMin: 10, hoursMax: 15, playthroughs: 1, onlineTrophies: 0,
@@ -51,6 +57,21 @@ final class ScriptedAssistant: AssistantTransport, @unchecked Sendable {
     func cachedGuide(gameId: String, language: String) async throws -> Guide? { nil }
 }
 
+/// The switch in Settings, turned by the test.
+private final class ConsentSwitch: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Bool
+
+    init(_ value: Bool) { self.value = value }
+
+    var isOn: Bool {
+        get { lock.withLock { value } }
+        set { lock.withLock { value = newValue } }
+    }
+
+    var consent: AIConsent { AIConsent { self.isOn } }
+}
+
 private func toolCall(_ name: String, _ input: JSONValue, id: String = "t1") -> AssistantStreamEvent {
     .done(AssistantTurnDone(content: [["type": "tool_use", "id": .string(id), "name": .string(name), "input": input]], stopReason: "tool_use"))
 }
@@ -60,7 +81,7 @@ private func answer(_ text: String) -> AssistantStreamEvent {
 }
 
 @MainActor
-private func makeAssistant(_ script: [[AssistantStreamEvent]]) async throws -> (AssistantService, LibraryStore, SessionTracker, ScriptedAssistant) {
+private func makeAssistant(_ script: [[AssistantStreamEvent]], consent: AIConsent = .given) async throws -> (AssistantService, LibraryStore, SessionTracker, ScriptedAssistant) {
     let store = LibraryStore(container: try LibraryStore.makeContainer(inMemory: true))
     let psn = FakePSN()
     let tokens = PSNTokens(accessToken: "a1", accessTokenExpiresAt: Date().addingTimeInterval(3600), refreshToken: "r1", refreshTokenExpiresAt: Date().addingTimeInterval(86_400))
@@ -69,7 +90,7 @@ private func makeAssistant(_ script: [[AssistantStreamEvent]]) async throws -> (
     await sync.sync()
     let sessions = SessionTracker(store: store, sync: sync)
     let server = ScriptedAssistant(script)
-    let assistant = AssistantService(store: store, sessions: sessions, transport: server, language: "ru")
+    let assistant = AssistantService(store: store, sessions: sessions, transport: server, language: "ru", consent: consent)
     return (assistant, store, sessions, server)
 }
 
@@ -85,7 +106,7 @@ struct AssistantStoreTests {
         let sync = LibrarySync(client: client, store: store)
         await sync.sync()
         let sessions = SessionTracker(store: store, sync: sync)
-        let assistant = AssistantService(store: store, sessions: sessions, transport: nil, language: "ru")
+        let assistant = AssistantService(store: store, sessions: sessions, transport: nil, language: "ru", consent: .given)
         let toolkit = AssistantToolkit(store: store, sessions: sessions, guides: assistant.guides, gameHelp: GameHelpService(client: client))
 
         let list = await toolkit.execute(name: "get_game_help", input: ["game_id": "NPWR28536_00"])
@@ -142,7 +163,7 @@ struct AssistantStoreTests {
         #expect(firstTurn.messages.first?.text.contains("<app_context>") == true)
         #expect(firstTurn.messages.first?.text.contains("open_game: NPWR28536_00") == true)
 
-        let reopened = AssistantService(store: store, sessions: sessions, transport: server, language: "ru")
+        let reopened = AssistantService(store: store, sessions: sessions, transport: server, language: "ru", consent: .given)
         let again = reopened.thread(gameId: "NPWR28536_00")
         #expect(again.messages.map(\.text) == thread.messages.map(\.text))
     }
@@ -197,6 +218,58 @@ struct AssistantStoreTests {
         await thread.retry()
         #expect(thread.failure == nil)
         #expect(thread.messages.map(\.role) == [.user, .assistant])
+    }
+
+    @Test("Without the permission nothing is sent: not a question, a session, a guide or a walkthrough")
+    func noConsent() async throws {
+        let setting = ConsentSwitch(false)
+        let (assistant, _, sessions, server) = try await makeAssistant([[answer("Привет!")]], consent: setting.consent)
+        let thread = assistant.thread(gameId: nil)
+        await thread.send("Привет")
+        #expect(thread.failure == "consent")
+        #expect(thread.messages.isEmpty)
+
+        await sessions.start(gameId: "NPWR28536_00")
+        let session = try #require(sessions.current)
+        await assistant.planSession(session)
+        await assistant.summarizeSession(session)
+        #expect(assistant.thread(gameId: "NPWR28536_00").messages.isEmpty)
+
+        #expect(await assistant.guides.build(gameId: "NPWR28536_00") == nil)
+        #expect(assistant.guides.state(for: "NPWR28536_00") == .failed("consent"))
+        #expect(server.turns.isEmpty)
+        #expect(server.guides == 0)
+
+        // Allowed: the same things work.
+        setting.isOn = true
+        await thread.send("Привет")
+        #expect(thread.messages.last?.text == "Привет!")
+        #expect(await assistant.guides.build(gameId: "NPWR28536_00") != nil)
+        #expect(server.turns.count == 1)
+        #expect(server.guides == 1)
+    }
+
+    @Test("The permission taken back in the middle of an answer stops its next request")
+    func consentTakenBack() async throws {
+        let setting = ConsentSwitch(true)
+        let (assistant, _, _, server) = try await makeAssistant([
+            [.tool(name: "list_trophies"), toolCall("list_trophies", ["game_id": "NPWR28536_00"])],
+            [answer("Осталась «Улыбка фортуны».")],
+        ], consent: setting.consent)
+        // The answer's first request is out; its tool's result must not follow.
+        let thread = assistant.thread(gameId: nil)
+        server.onTurn = { setting.isOn = false }
+        await thread.send("Что осталось?")
+        #expect(server.turns.count == 1)
+        #expect(thread.failure == "consent")
+        #expect(thread.messages.map(\.failed) == [false])
+
+        // Allowed again: the question goes from the start.
+        server.onTurn = nil
+        setting.isOn = true
+        await thread.retry()
+        #expect(thread.failure == nil)
+        #expect(thread.messages.last?.text == "Осталась «Улыбка фортуны».")
     }
 
     @Test("A session's plan: Plati sets the goals through the tool")

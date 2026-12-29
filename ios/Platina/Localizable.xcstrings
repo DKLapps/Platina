@@ -6931,6 +6931,125 @@
         }
       }
     },
+    "plati.consent.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Настройки"
+          }
+        }
+      }
+    },
+    "plati.consent.build.chapter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To have Plati build the chapter’s steps, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы Плати собрал шаги главы, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.build.guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To have Plati build the guide, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы Плати собрал гайд, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.build.walkthrough": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To have Plati build the walkthrough, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы Плати собрал прохождение, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati answers with Anthropic’s AI. Allow sending data to Anthropic in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати отвечает с помощью ИИ Anthropic. Разрешите в Настройках отправлять ему данные."
+          }
+        }
+      }
+    },
+    "plati.consent.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending is allowed. Tap to have Plati start building."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка разрешена. Нажмите, чтобы Плати начал собирать."
+          }
+        }
+      }
+    },
+    "plati.consent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati is off for now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати пока выключен"
+          }
+        }
+      }
+    },
     "plati.error.attest": {
       "extractionState": "manual",
       "localizations": {
@@ -10281,6 +10400,108 @@
         }
       }
     },
+    "settings.ai": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send data to Anthropic"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлять данные в Anthropic"
+          }
+        }
+      }
+    },
+    "settings.ai.footer.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It also sends your games, trophies, sessions, notes and walkthroughs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А также игры, трофеи, сессии, заметки и прохождения."
+          }
+        }
+      }
+    },
+    "settings.ai.footer.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While it’s off, none of this is sent there. Everything except Plati works as usual."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока выключено, ничего из этого туда не уходит. Всё, кроме Плати, работает как обычно."
+          }
+        }
+      }
+    },
+    "settings.ai.footer.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app sends Anthropic your messages and photos, PSN ID and trophy level."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Anthropic уходят ваши сообщения и фото, PSN ID и уровень трофеев."
+          }
+        }
+      }
+    },
+    "settings.ai.footer.who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plati runs on Claude, an AI made by Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати работает на Claude, ИИ компании Anthropic."
+          }
+        }
+      }
+    },
+    "settings.ai.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For Plati’s answers and guides"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для ответов и гайдов Плати"
+          }
+        }
+      }
+    },
     "settings.alerts": {
       "extractionState": "manual",
       "localizations": {
@@ -10430,6 +10651,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Конфиденциальность"
+          }
+        }
+      }
+    },
+    "settings.privacyPolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Политика конфиденциальности"
           }
         }
       }

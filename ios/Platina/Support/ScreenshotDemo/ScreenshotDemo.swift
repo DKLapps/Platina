@@ -22,7 +22,7 @@ enum ScreenshotDemo {
     /// none. Outside the demo, the person's own.
     static var pathGameId: String? {
         guard isOn else { return nil }
-        return screen == .pathPlain ? plainGameId : gameId
+        return screen == .pathPlain || screen == .aiguide ? plainGameId : gameId
     }
     private static let plainGameId = "NPWR90003_00"
 
@@ -54,15 +54,18 @@ enum ScreenshotDemo {
         /// Not in the store's frames: Plati's empty chat with Plati as it is and in each outfit
         /// it puts on by itself (`PlatiOutfit`), in five things at once, then its wardrobe on an open outfit and a closed one.
         case bare, crown, hat, taqiya, dressed, wardrobe, closet
+        /// Not in the store's frames: before the person allows sending data to Anthropic, the empty
+        /// chat, Settings opened from it at the switch, and a walkthrough they asked to build.
+        case consent, aisettings, aiguide
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
 
         var tab: AppTab {
             switch self {
-            case .path, .session, .pathGame, .pathPlain, .steps: .path
+            case .path, .session, .pathGame, .pathPlain, .steps, .aiguide: .path
             case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed: .games
-            case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet: .plati
+            case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet, .consent, .aisettings: .plati
             case .profile, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share: .profile
             }
         }
@@ -94,7 +97,10 @@ enum ScreenshotDemo {
         }
 
         /// Plati's own pictures: its chat stays empty.
-        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet].contains(self) }
+        var showsEmptyChat: Bool { [.bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet].contains(self) || !allowsAI }
+
+        /// The switch in Settings on this picture.
+        var allowsAI: Bool { ![.consent, .aisettings, .aiguide].contains(self) }
 
         var section: GameSection {
             switch self {
@@ -117,6 +123,11 @@ enum ScreenshotDemo {
     /// A client signed in to the demo library, in the app's language.
     static func client() -> PSNClient {
         PSNDemo.client(language: AppLanguage.psnLanguage)
+    }
+
+    /// The person's permission to send data to Anthropic: given, but on the pictures of its absence.
+    static func setConsent() {
+        UserDefaults.standard.set(screen?.allowsAI ?? true, forKey: AIConsent.key)
     }
 
     /// `RemotePhoto` draws the demo's `demo://` pictures.
@@ -217,6 +228,8 @@ enum ScreenshotDemo {
         await app.assistant.guides.fetchCached(gameId: gameId)
         if screen == .steps { app.stepsGameId = gameId }
         if screen == .chapterFailed { await walkthroughs.buildChapter(gameId: gameId, chapterId: chapterId) }
+
+        if screen == .aiguide { await walkthroughs.build(gameId: plainGameId) }
 
         if screen?.showsEmptyChat == true { return }
 

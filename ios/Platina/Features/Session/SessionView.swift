@@ -5,6 +5,7 @@ import DesignSupport
 import DesignComponents
 import PSNKit
 import PlatinaStore
+import PlatinaAssistant
 
 /// The running session (docs/domains/screens.md §3.5): the clock, the goals, the trophies it brought, a
 /// note for next time; a check for new trophies; the end.
@@ -228,6 +229,8 @@ private struct GoalsSection: View {
     let session: PlaySessionRecord
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @State private var isPlanning = false
+    @AppStorage(AIConsent.key) private var sendsData = false
+    @State private var isShowingAISettings = false
 
     var body: some View {
         let goals = app.sessions.goalTrophies()
@@ -255,6 +258,7 @@ private struct GoalsSection: View {
                     isPlanning ? String(localized: "session.goals.plati.working") : String(localized: "session.goals.plati"),
                     icon: "sparkles",
                     accessory: .action {
+                        guard sendsData else { return isShowingAISettings = true }
                         guard !isPlanning else { return }
                         isPlanning = true
                         Task {
@@ -263,6 +267,7 @@ private struct GoalsSection: View {
                         }
                     }
                 )
+                .aiSettings(isPresented: $isShowingAISettings)
             }
         }
     }
@@ -313,6 +318,8 @@ struct SessionSummaryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var note = ""
     @State private var isSummarizing = false
+    @AppStorage(AIConsent.key) private var sendsData = false
+    @State private var isShowingAISettings = false
 
     private static func span(_ start: Int, _ end: Int) -> String {
         start == end ? PercentText.whole(start) : "\(PercentText.whole(start)) → \(PercentText.whole(end))"
@@ -374,12 +381,14 @@ struct SessionSummaryView: View {
                             fullWidth: true,
                             isLoading: isSummarizing
                         ) {
+                            guard sendsData else { return isShowingAISettings = true }
                             isSummarizing = true
                             Task {
                                 await app.assistant.summarizeSession(session)
                                 isSummarizing = false
                             }
                         }
+                        .aiSettings(isPresented: $isShowingAISettings)
                     }
                 }
                 .screenPadding()

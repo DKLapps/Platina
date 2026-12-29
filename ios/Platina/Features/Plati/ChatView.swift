@@ -18,13 +18,19 @@ struct ChatView: View {
     @State private var draft = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var isShowingPro = false
+    /// The person's permission to send data to Anthropic, a switch in Settings.
+    @AppStorage(AIConsent.key) private var sendsData = false
+    @State private var isShowingSettings = ScreenshotDemo.screen == .aisettings
     @FocusState private var isFocused: Bool
 
     /// Plati answers here: the thread has its server, and the device signs requests.
     private var canTalk: Bool { thread.isAvailable && PlatiAvailability.current.canWrite }
 
+    /// The person can ask: Plati is here, and they allowed what it sends.
+    private var canAsk: Bool { canTalk && sendsData }
+
     /// The month's free questions ran out on the last message.
-    private var isLimitReached: Bool { thread.failure == "pro" && !thread.isResponding }
+    private var isLimitReached: Bool { sendsData && thread.failure == "pro" && !thread.isResponding }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -48,6 +54,10 @@ struct ChatView: View {
                             .id("limit")
                             .transition(.messageBubble(.incoming))
                     }
+                    if canTalk, !sendsData, !thread.messages.isEmpty, !thread.isResponding {
+                        PlatiConsentCard { isShowingSettings = true }
+                            .id("consent")
+                    }
                 }
                 .screenPadding()
                 .readableWidth()
@@ -64,6 +74,11 @@ struct ChatView: View {
             .onAppear { scrollToEnd(proxy, animated: false) }
         }
         .proSheet(isPresented: $isShowingPro, from: .plati)
+        .aiSettings(isPresented: $isShowingSettings)
+        // Allowed after it was taken back in the middle of an answer: the question goes again.
+        .onChange(of: sendsData) { _, isAllowed in
+            if isAllowed, thread.failure == WalkthroughService.noConsent { Task { await thread.retry() } }
+        }
         // Bought from the limit's card: the question it stopped goes again.
         .onChange(of: app.pro.isPro) { _, isPro in
             if isPro, isLimitReached { Task { await thread.retry() } }
@@ -94,7 +109,7 @@ struct ChatView: View {
                         Task { await thread.send(text) }
                     }
                 )
-                .disabled(!canTalk)
+                .disabled(!canAsk)
             }
             .screenPadding()
             .readableWidth()
@@ -153,7 +168,7 @@ struct ChatView: View {
                     ChatCardView(card: card)
                 }
                 // Quick replies under the last reply only, while nothing else is going on.
-                if message.id == thread.messages.last?.id, !thread.isResponding, !message.replies.isEmpty {
+                if canAsk, message.id == thread.messages.last?.id, !thread.isResponding, !message.replies.isEmpty {
                     SuggestionChips(message.replies, systemImage: "arrowshape.turn.up.left") { reply in
                         Task { await thread.send(reply) }
                     }
@@ -175,7 +190,10 @@ struct ChatView: View {
                 .font(AppTypography.body)
                 .foregroundStyle(AppColors.Text.secondary)
                 .multilineTextAlignment(.center)
-            if canTalk, !suggestions.isEmpty {
+            if canTalk, !sendsData {
+                PlatiConsentCard { isShowingSettings = true }
+            }
+            if canAsk, !suggestions.isEmpty {
                 SuggestionChips(suggestions, systemImage: "sparkles", layout: .wrap) { suggestion in
                     Task { await thread.send(suggestion) }
                 }
@@ -195,7 +213,7 @@ struct ChatView: View {
     /// What is left of the month's free questions, once there are few. "At most": the server
     /// counts Plati's steps, and a question can take several.
     private var questionsLeft: String? {
-        guard canTalk, !app.pro.isPro, !isLimitReached,
+        guard canAsk, !app.pro.isPro, !isLimitReached,
               let left = app.assistant.quota?.remaining(at: Date()), left <= 10 else { return nil }
         return left > 0
             ? String(localized: "plati.left \(left)")
@@ -228,7 +246,8 @@ struct ChatView: View {
     }
 
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = true) {
-        let target: String? = thread.isResponding ? "responding" : isLimitReached ? "limit" : thread.messages.last?.id
+        let target: String? = thread.isResponding ? "responding" : isLimitReached ? "limit"
+            : canTalk && !sendsData && !thread.messages.isEmpty ? "consent" : thread.messages.last?.id
         guard let target else { return }
         if animated {
             withAnimation(AppAnimation.gentleSpring) { proxy.scrollTo(target, anchor: .bottom) }

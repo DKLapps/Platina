@@ -28,6 +28,7 @@ final class ProStore {
     nonisolated let subscription = Subscription()
 
     private var updates: Task<Void, Never>?
+    private var entitlement = ProEntitlement()
 
     /// Listens to transactions made outside the app (renewals, Family Sharing, refunds),
     /// then reads what the person has now.
@@ -36,6 +37,7 @@ final class ProStore {
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result {
+                    self?.receive(transaction, jws: result.jwsRepresentation)
                     await transaction.finish()
                 }
                 await self?.refresh()
@@ -57,26 +59,54 @@ final class ProStore {
         }
     }
 
-    /// The person's current Pro transaction: its JWS goes to the server.
+    /// The person's current Pro transaction: its JWS goes to the server. The latest transactions
+    /// stand in when iOS 27 leaves the list of current entitlements empty (`ProEntitlement`).
     func refresh() async {
-        var current: String?
-        var tier = ProTier.free
+        var listed: [ProTransaction] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
-                  Self.productIds.contains(transaction.productID),
-                  transaction.revocationDate == nil else { continue }
-            current = result.jwsRepresentation
-            tier = transaction.offer?.paymentMode == .freeTrial ? .trial : .pro
+                  let known = Self.proTransaction(transaction, jws: result.jwsRepresentation) else { continue }
+            listed.append(known)
         }
-        subscription.set(current)
+        var latest: [ProTransaction] = []
+        if listed.isEmpty {
+            for id in Self.productIds {
+                guard let result = await Transaction.latest(for: id), case .verified(let transaction) = result,
+                      let known = Self.proTransaction(transaction, jws: result.jwsRepresentation) else { continue }
+                latest.append(known)
+            }
+        }
+        let current = entitlement.current(listed: listed, latest: latest)
+        subscription.set(current?.jws)
         isPro = current != nil
-        ProductAnalytics.shared.setTier(tier)
+        ProductAnalytics.shared.setTier(current?.tier ?? .free)
+    }
+
+    /// The App Store handed this transaction over: it counts even while the list of current
+    /// entitlements does not have it yet.
+    private func receive(_ transaction: Transaction, jws: String) {
+        guard let known = Self.proTransaction(transaction, jws: jws) else { return }
+        entitlement.receive(known)
+    }
+
+    /// Nil for a transaction that is not Platina Plus.
+    private static func proTransaction(_ transaction: Transaction, jws: String) -> ProTransaction? {
+        guard productIds.contains(transaction.productID) else { return nil }
+        return ProTransaction(
+            id: transaction.id,
+            jws: jws,
+            tier: transaction.offer?.paymentMode == .freeTrial ? .trial : .pro,
+            expires: transaction.expirationDate,
+            isRevoked: transaction.revocationDate != nil,
+            isUpgraded: transaction.isUpgraded
+        )
     }
 
     /// What `purchase(_:)` of SwiftUI returned: a verified transaction becomes Pro at once.
     /// Returns true when the person is Pro now.
     func handle(_ result: Product.PurchaseResult) async -> Bool {
         if case .success(let verification) = result, case .verified(let transaction) = verification {
+            receive(transaction, jws: verification.jwsRepresentation)
             await transaction.finish()
         }
         await refresh()
