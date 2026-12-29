@@ -148,12 +148,16 @@ jobs:
       - name: Run package tests on a simulator
         working-directory: ios/Packages/PlatinaKit
         run: |
+          # The probe's phone, already booted. The first one of the list was an iPhone Duo, whose test
+          # runner hung before it connected (run 52562206361).
           DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
+          import json, re, sys
           devices = json.load(sys.stdin)["devices"]
-          ids = [d["udid"] for runtime, items in sorted(devices.items(), reverse=True)
-                 if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")]
-          print(ids[0])
+          phones = [d for runtime, items in sorted(devices.items(), reverse=True)
+                    if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")]
+          regular = [d for d in phones if not re.search(r"Duo|Fold|Flip", d["name"])]
+          pro = [d for d in regular if re.fullmatch(r"iPhone \d+ Pro", d["name"])]
+          print((pro or regular or phones)[0]["udid"])
           ')
           echo "Simulator: $DEVICE_ID"
           SCHEMES=$(xcodebuild -list -json | python3 -c 'import json, sys; print("\n".join(json.load(sys.stdin)["workspace"]["schemes"]))')
