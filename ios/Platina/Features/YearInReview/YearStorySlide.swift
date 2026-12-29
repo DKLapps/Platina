@@ -26,10 +26,13 @@ struct YearStorySlide: View {
             }
         case .trophies:
             StoryStage(title: String(localized: "year.story.trophies"), headline: .number(Double(review.earned.total)), tint: PlatinaColors.Story.gold) {
-                columns(metals, alignment: .bottom) { StageCup(type: $0, height: $0.stageHeight) }
+                columns(metals, alignment: .bottom) { StageCup(type: $0, height: $0.stageHeight * metalScale) }
             } caption: {
-                VStack(spacing: AppSpacing.xs) {
-                    columns(metals, alignment: .top) { StoryCaption(review.earned[$0].formatted(), size: .column) }
+                VStack(spacing: AppSpacing.md) {
+                    // One metal's count is the figure over it already.
+                    if metals.count > 1 {
+                        columns(metals, alignment: .top) { StoryCaption(review.earned[$0].formatted(), size: .column) }
+                    }
                     StoryCaption(
                         String(localized: "year.story.games \(review.gameCount)"),
                         detail: String(localized: "year.story.days \(review.activeDays)")
@@ -113,6 +116,15 @@ struct YearStorySlide: View {
     /// The metals earned in the year, as they stand on the stage: the large ones in the middle.
     private var metals: [TrophyType] {
         [TrophyType.silver, .platinum, .gold, .bronze].filter { review.earned[$0] > 0 }
+    }
+
+    /// One or two cups stand larger: there is room for them.
+    private var metalScale: CGFloat {
+        switch metals.count {
+        case 1: 1.9
+        case 2: 1.35
+        default: 1
+        }
     }
 
     private var bestType: TrophyType {
