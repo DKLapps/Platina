@@ -4,7 +4,7 @@ type: chore
 priority: 1
 size: s
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-29
 needs-owner: "App Privacy (Purchases) в App Store Connect"
 ---
 # Запустить продажу Platina Plus
@@ -14,7 +14,7 @@ needs-owner: "App Privacy (Purchases) в App Store Connect"
 
 Готово, когда:
 - [x] статус обеих подписок `READY_TO_SUBMIT`, а не `MISSING_METADATA`;
-- снимок и заметка для ревью у обеих подписок говорят Platina Plus, как сборка, которая идёт на ревью;
+- [x] снимок и заметка для ревью у обеих подписок говорят Platina Plus, как сборка, которая идёт на ревью;
 - App Privacy дополнен пунктом Purchases → Purchase History (docs/app-store.md §2);
 - сервер задеплоен (Actions → Assistant server → `deploy`), `/v1/health` отвечает;
 - сборка TestFlight покупает подписку в песочнице, и Плати снимает лимит.
@@ -30,6 +30,6 @@ needs-owner: "App Privacy (Purchases) в App Store Connect"
 ([разбор](https://github.com/rorkai/App-Store-Connect-CLI/pull/1747)). `scripts/asc_metadata.py` ставит
 цены везде, страны продажи от этого не меняются.
 
-Осталось для ревью: заметка с Platina Plus (Actions → App Store, часть `subscriptions` с `apply`) и новый
-снимок. Снимок, который уже стоит, скрипт не меняет: новый (Actions → Screenshots, экран `pro`) загружают
-отдельно.
+Заметка и снимок для ревью стоят с 2026-12-29 (сборка 57). Поменялся экран подписки: Actions → Screenshots
+(экран `pro`), потом Actions → App Store, часть `subscriptions` с `apply` и номером прогона в
+`screenshots_run`; другой снимок встанет на место прежнего.
