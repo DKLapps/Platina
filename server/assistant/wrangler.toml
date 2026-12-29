@@ -91,3 +91,13 @@ class_name = "TrophyWatcher"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TrophyWatcher"]
+
+# Builders (docs/assistant.md §4a): one Durable Object per guide, walkthrough plan or chapter while it
+# is being built, so a build goes on when the app that asked has left. It keeps nothing for long.
+[[durable_objects.bindings]]
+name = "BUILDS"
+class_name = "GuideBuilder"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["GuideBuilder"]
