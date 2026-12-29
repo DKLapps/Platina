@@ -20,7 +20,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// The `extras` last and only when asked: Platina Pro's screen for App Review and the screens
     /// the store does not show.
     private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library"] + extras
-    private static let extras = ["pro", "trophy", "platinum", "year", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide"]
+    private static let extras = ["pro", "trophy", "platinum", "year", "yearOne", "yearTwo", "yearLong", "yearMany", "yearSmall", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -63,6 +63,21 @@ final class ScreenshotCaptureTests: XCTestCase {
             if screen == "plati" {
                 drag(app, from: 0.35, to: 0.55)
                 sleep(2)
+            }
+
+            // Every slide of the year's story, from the first, each once it has come in.
+            if screen.hasPrefix("year") {
+                for _ in 0..<7 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap() }
+                for slide in 1...7 {
+                    usleep(2_200_000)
+                    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                    picture.name = String(format: "%02d-%@-%d", index + 1, screen, slide)
+                    picture.lifetime = .keepAlways
+                    add(picture)
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+                }
+                app.terminate()
+                continue
             }
 
             let shot = XCUIScreen.main.screenshot()

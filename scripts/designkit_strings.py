@@ -88,6 +88,10 @@ RU_OVERRIDES = {
     "voiceConversation.listening": "Слушаю",
     "voiceConversation.speaking": "Говорю",
     "voiceConversation.thinking": "Думаю",
+    "unsavedChanges.close": "Закрыть",
+    "unsavedChanges.message": "Изменения не сохранятся.",
+    "unsavedChanges.stay": "Продолжить",
+    "unsavedChanges.title": "Закрыть без сохранения?",
 }
 
 

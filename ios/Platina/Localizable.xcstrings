@@ -10916,7 +10916,7 @@
       }
     },
     "share.title": {
-      "comment": "DesignKit",
+      "comment": "DesignKit's key in Platina's own words: the picture goes beyond Stories (PR 89)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -13136,6 +13136,78 @@
         }
       }
     },
+    "unsavedChanges.close": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "unsavedChanges.message": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes will be lost."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменения не сохранятся."
+          }
+        }
+      }
+    },
+    "unsavedChanges.stay": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        }
+      }
+    },
+    "unsavedChanges.title": {
+      "comment": "DesignKit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close without saving?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть без сохранения?"
+          }
+        }
+      }
+    },
     "upcoming.hasPayments": {
       "comment": "DesignKit",
       "extractionState": "manual",
@@ -15153,6 +15225,23 @@
         }
       }
     },
+    "year.story.days %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days with trophies: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дней с трофеями: %lld"
+          }
+        }
+      }
+    },
     "year.story.details": {
       "extractionState": "manual",
       "localizations": {
@@ -15166,6 +15255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Все цифры"
+          }
+        }
+      }
+    },
+    "year.story.games %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Games: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игр: %lld"
           }
         }
       }
@@ -15187,36 +15293,53 @@
         }
       }
     },
+    "year.story.monthTrophies %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trophies: %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трофеев: %lld"
+          }
+        }
+      }
+    },
     "year.story.opening": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your year in trophies"
+            "value": "Your year in trophies"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш год в трофеях"
+            "value": "Ваш год в трофеях"
           }
         }
       }
     },
-    "year.story.platinums.message %lld": {
+    "year.story.platinums.more %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platinums this year: %lld"
+            "value": "More: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Платин за год: %lld"
+            "value": "И ещё: %lld"
           }
         }
       }
@@ -15261,13 +15384,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Days in a row with a trophy"
+            "value": "with trophies"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Столько дней подряд вы получали трофеи"
+            "value": "с трофеями"
           }
         }
       }
@@ -15285,23 +15408,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Трофеи за год"
-          }
-        }
-      }
-    },
-    "year.story.trophies.message %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Games: %1$lld. Days with trophies: %2$lld."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Игр: %1$lld. Дней с трофеями: %2$lld."
           }
         }
       }

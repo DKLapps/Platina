@@ -6,7 +6,7 @@ import PSNKit
 import PlatinaCore
 
 /// PlayStation's own cup of a trophy's metal, large, in a soft light of that metal: the trophy's
-/// screen, a new platinum, the year's first slide (the owner's decision,
+/// screen, a new platinum (the owner's decision,
 /// docs/decisions/2026-12-24-psn-cups-everywhere.md). Decorative for VoiceOver: the words next to
 /// it say the metal.
 struct TrophyCupPicture: View {
@@ -42,7 +42,7 @@ struct TrophyCupPicture: View {
 }
 
 /// The platinums as cups in rows, each with its game and the day it was earned: the profile's
-/// shelf and the year's slide.
+/// shelf.
 struct PlatinumShelf: View {
     let platinums: [EarnedTrophy]
     var onOpen: ((EarnedTrophy) -> Void)?

@@ -133,7 +133,7 @@ def walk(node):
         for attachment in node.get("attachments", []) if isinstance(node.get("attachments"), list) else []:
             exported = attachment.get("exportedFileName")
             human = attachment.get("suggestedHumanReadableName") or exported or ""
-            match = re.match(r"^([0-9]{2}-[a-z]+)", human)
+            match = re.match(r"^([0-9]{2}-[A-Za-z]+(?:-[0-9])?)", human)
             if exported and match and os.path.exists(os.path.join(export_dir, exported)):
                 shutil.copy(os.path.join(export_dir, exported), os.path.join(dest, match.group(1) + ".png"))
                 count += 1

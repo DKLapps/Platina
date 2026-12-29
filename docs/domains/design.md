@@ -17,7 +17,7 @@
 | Гардероб Плати | `PickerCarousel`, `ParticleCreature(accessory:)` |
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet`, `AuroraBackground` |
-| Итоги года | `StoryPlayer`, `StorySlide`, `StoryNumber`, `MiniBars` |
+| Итоги года | `StoryPlayer`, `StoryStage`, `StoryCaption`, `StoryFigure`, `StoryBars` |
 | Все трофеи в профиле | `HeroValueChart` |
 | Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
