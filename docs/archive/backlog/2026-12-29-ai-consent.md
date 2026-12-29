@@ -6,6 +6,7 @@ size: m
 created: 2026-12-29
 updated: 2026-12-29
 branch: claude/ai-consent
+pr: 96
 ---
 # Согласие на передачу данных в Anthropic
 
