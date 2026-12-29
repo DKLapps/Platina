@@ -10,10 +10,19 @@ enum PlatinaColors {
     /// AccentColor is the same pair (system chrome reads that one).
     static let accent = PlatinaPalette.accent
 
-    /// A colour deep enough for the year's stories: DesignKit's `StorySlide` sets white and pale
-    /// grey text on an aurora of the tint and its neighbours on the colour wheel, and round gold
-    /// those are bright yellow and green. The hue stays; at this brightness the brightest of them
-    /// leaves the pale text about 4:1 and the white one over 10:1.
+    /// The light of each slide of the year's story, on `StoryStage`'s near-black: bright, one hue a
+    /// slide. The words on it are white.
+    enum Story {
+        static let ice = Color(.sRGB, red: 0.35, green: 0.67, blue: 1)
+        static let gold = Color(.sRGB, red: 1, green: 0.75, blue: 0.2)
+        static let pink = Color(.sRGB, red: 1, green: 0.24, blue: 0.59)
+        static let violet = Color(.sRGB, red: 0.59, green: 0.35, blue: 1)
+        static let red = Color(.sRGB, red: 0.88, green: 0.24, blue: 0.18)
+        static let orange = Color(.sRGB, red: 1, green: 0.47, blue: 0.12)
+    }
+
+    /// A colour deep enough for a picture's white text (`SharePicture`): the hue stays, the
+    /// brightness is held.
     static func story(_ color: Color) -> Color {
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
         UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))

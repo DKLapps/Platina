@@ -39,6 +39,9 @@ enum ScreenshotDemo {
         /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
         /// at on a simulator.
         case trophy, platinum, year
+        /// Not in the store's frames: the story of other years, by their platinums: one, two, three
+        /// with long names, many; and a small year of a few bronzes (`yearSample`).
+        case yearOne, yearTwo, yearLong, yearMany, yearSmall
         /// Not in the store's frames: the sheet with a platinum's picture for Stories and a post.
         case share
         /// Not in the store's frames: the path of a game with no walkthrough, and a walkthrough's
@@ -60,7 +63,7 @@ enum ScreenshotDemo {
             case .path, .session, .pathGame, .pathPlain, .steps: .path
             case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet: .plati
-            case .profile, .pro, .trophy, .platinum, .year, .share: .profile
+            case .profile, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share: .profile
             }
         }
 
@@ -100,6 +103,9 @@ enum ScreenshotDemo {
             default: .trophies
             }
         }
+
+        /// The year's story, of the demo's library or a sample.
+        var isYearStory: Bool { [.year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall].contains(self) }
     }
 
     static let screen: Screen? = {
@@ -125,6 +131,52 @@ enum ScreenshotDemo {
     }
 
     @MainActor private static var images: [String: UIImage] = [:]
+
+    // MARK: Other years
+
+    /// The year the story tells on `yearOne` … `yearSmall`; `nil`: the demo library's own.
+    static var yearSample: YearInReview? {
+        let games: [(name: String, hours: Double)] = [
+            ("Emberfall", 224), ("Hollowmere", 96), ("Neon Rally Zero", 41), ("Skyforge Tactics", 30), ("Ironclad Vanguard", 12),
+        ]
+        let long: [(name: String, hours: Double)] = [
+            ("The Chronicles of Emberfall: Shadows of the Last Citadel", 1_224), ("Hollowmere: Definitive Collector's Edition", 640),
+            ("Neon Rally Zero: Championship Trilogy Remastered", 88),
+        ]
+        switch screen {
+        case .yearOne: return year(games, platinums: 1, trophies: 191)
+        case .yearTwo: return year(games, platinums: 2, trophies: 191)
+        case .yearLong: return year(long, platinums: 3, trophies: 2_480)
+        case .yearMany: return year(games, platinums: 14, trophies: 731)
+        case .yearSmall: return year([("Emberfall", 0.4)], platinums: 0, trophies: 3)
+        default: return nil
+        }
+    }
+
+    private static func year(_ games: [(name: String, hours: Double)], platinums: Int, trophies count: Int) -> YearInReview {
+        let year = YearInReviewCalculator.defaultYear()
+        let start = Calendar.current.date(from: DateComponents(year: year, month: 1, day: 1, hour: 12)) ?? Date()
+        let trophies = (0..<count).map { index in
+            let game = index % games.count
+            let type: TrophyType = index < platinums ? .platinum : count < 10 || index % 3 > 0 ? .bronze : index % 4 == 0 ? .gold : .silver
+            // Most of them in October, the rest over the year.
+            let day = index < platinums ? 40 + index * 270 / max(platinums, 1) : index % 4 == 0 ? 273 + index % 9 : index * 7 % 340
+            return EarnedTrophy(
+                gameId: "sample-\(game)", gameName: games[game].name, trophyId: index,
+                name: games[game].name.count > 30 ? "Keeper of the Last Light of the Citadel" : "Blademaster",
+                type: type, earnedAt: start.addingTimeInterval(Double(day) * 86_400),
+                earnedRate: type == .gold ? 1.4 : 38, iconURL: nil
+            )
+        }
+        return YearInReviewCalculator.compute(
+            year: year,
+            games: games.enumerated().map {
+                YearReviewGame(id: "sample-\($0.offset)", name: $0.element.name, playTime: $0.element.hours * 3_600,
+                               firstPlayed: start, iconURL: URL(string: "demo://art/emberfall/icon"))
+            },
+            trophies: trophies
+        )
+    }
 
     // MARK: The person's side
 

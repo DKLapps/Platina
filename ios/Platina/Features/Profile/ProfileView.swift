@@ -169,11 +169,8 @@ struct ProfileView: View {
     /// The screenshots' demo opens a trophy or the year by itself.
     private func openDemoScreen() {
         guard let stats, !stats.platinums.isEmpty else { return }
-        switch ScreenshotDemo.screen {
-        case .trophy: route = stats.platinums.first.map { .trophy($0.id) }
-        case .year: isShowingYear = true
-        default: break
-        }
+        if ScreenshotDemo.screen == .trophy { route = stats.platinums.first.map { .trophy($0.id) } }
+        if ScreenshotDemo.screen?.isYearStory == true { isShowingYear = true }
     }
 
     // MARK: Sections
