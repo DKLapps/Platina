@@ -70,8 +70,7 @@ struct YearStorySlide: View {
                         .aspectRatio(1, contentMode: .fit)
                         .overlay { RemotePhoto(key: "game-\(longest.id)", url: longest.iconURL) }
                         .clipShape(RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous))
-                        .standsOnStage()
-                        .frame(maxHeight: 184, alignment: .bottom)
+                        .standsOnStage(height: 184)
                         .accessibilityHidden(true)
                 } caption: {
                     StoryCaption(longest.name)
@@ -137,13 +136,12 @@ private struct StageCup: View {
     let type: TrophyType
     let height: CGFloat
 
-    /// The cup in the catalog's square picture: this wide, and this far from its foot.
-    private static let aspect: CGFloat = 0.82
+    /// The catalog's square picture has this much empty under the cup.
     private static let foot: CGFloat = 1.012
 
     var body: some View {
         Color.clear
-            .aspectRatio(Self.aspect, contentMode: .fit)
+            .aspectRatio(type.stageAspect, contentMode: .fit)
             .overlay(alignment: .top) {
                 Image(symbol: type.systemImage)
                     .resizable()
@@ -151,8 +149,7 @@ private struct StageCup: View {
                     .scaledToFill()
                     .scaleEffect(Self.foot, anchor: .top)
             }
-            .standsOnStage()
-            .frame(maxHeight: height, alignment: .bottom)
+            .standsOnStage(height: height)
             .accessibilityHidden(true)
     }
 }
@@ -162,8 +159,11 @@ private extension TrophyType {
     var stageHeight: CGFloat {
         switch self {
         case .platinum: 144
-        case .gold: 118
-        case .silver, .bronze: 98
+        case .gold: 116
+        case .silver, .bronze: 96
         }
     }
+
+    /// The cup's width of its height, as drawn in the catalog's square picture.
+    var stageAspect: CGFloat { self == .platinum ? 0.64 : 0.82 }
 }
