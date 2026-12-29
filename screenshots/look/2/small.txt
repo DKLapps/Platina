@@ -1,0 +1,1 @@
+small: iPhone SE (3rd generation) com.apple.CoreSimulator.SimRuntime.iOS-26-5
