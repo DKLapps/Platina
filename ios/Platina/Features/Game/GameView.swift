@@ -101,6 +101,8 @@ struct GameView: View {
     /// The trophies PlayStation's Game Help covers: a mark in the list.
     @State private var helpedTrophies: Set<Int> = []
     @State private var openedTrophy: String?
+    @State private var openedDay: JournalDay.Key?
+    @State private var isShowingJournal = false
     @State private var isLoadingTrophies = false
     @State private var isShowingChat = false
     @State private var isShowingShare = false
@@ -127,8 +129,14 @@ struct GameView: View {
         pickedFilter ?? (games.first?.isCompleted == true ? .all : .notEarned)
     }
 
-    /// The journal's sessions of this game, without the ones that only flashed by.
-    private var journal: [PlaySessionRecord] { sessions.filter(\.isWorthShowing) }
+    /// The journal's days in this game: its sessions and the trophies earned on each.
+    private var journal: [JournalDay] {
+        guard let game = games.first else { return [] }
+        return JournalDays.make(
+            sessions: sessions.filter(\.isWorthShowing).map(\.journalSession),
+            trophies: game.trophies.compactMap { $0.earnedTrophy(gameName: game.name) }
+        )
+    }
 
     var body: some View {
         Group {
@@ -237,6 +245,12 @@ struct GameView: View {
         .navigationDestination(item: $openedTrophy) { key in
             TrophyView(trophyKey: key, opensGame: false)
         }
+        .navigationDestination(item: $openedDay) { key in
+            JournalDayView(key: key, opensGame: false)
+        }
+        .navigationDestination(isPresented: $isShowingJournal) {
+            JournalView(gameId: gameId)
+        }
         .onChange(of: section) { _, section in
             if section == .guide { ProductAnalytics.shared.capture(.guideOpened(.guide)) }
             if section == .walkthrough { ProductAnalytics.shared.capture(.guideOpened(.walkthrough)) }
@@ -324,22 +338,25 @@ struct GameView: View {
     /// under the chips.
     @ViewBuilder
     private func sessionsSection(limit: Int?) -> some View {
-        let sessions = journal
+        let days = journal
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            if limit != nil {
-                SectionHeader(GameSection.sessions.title, systemImage: GameSection.sessions.systemImage)
+            if let limit {
+                SectionHeader(GameSection.sessions.title, systemImage: GameSection.sessions.systemImage) {
+                    if days.count > limit {
+                        DSButton(String(localized: "journal.all"), appearance: .flat, size: .small) { isShowingJournal = true }
+                    }
+                }
             }
-            if sessions.isEmpty {
+            if days.isEmpty {
                 EmptyState(
                     icon: "clock.arrow.circlepath",
-                    title: String(localized: "game.sessions.empty.title"),
+                    title: String(localized: "journal.empty.title"),
                     description: String(localized: "game.sessions.empty.message"),
                     style: limit == nil ? .standard : .compact
                 )
             } else {
-                let shown = limit.map { Array(sessions.prefix($0)) } ?? sessions
-                CardList(shown, layout: .section, onOpen: { app.endedSession = $0 }) { (session: PlaySessionRecord) in
-                    SessionRow(session: session)
+                CardList(limit.map { Array(days.prefix($0)) } ?? days, layout: .section, onOpen: { openedDay = $0.id }) { (day: JournalDay) in
+                    JournalRow(day: day, art: nil)
                 }
             }
         }

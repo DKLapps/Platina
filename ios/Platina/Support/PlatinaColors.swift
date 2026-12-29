@@ -21,6 +21,17 @@ enum PlatinaColors {
         static let orange = Color(.sRGB, red: 1, green: 0.47, blue: 0.12)
     }
 
+    /// The person's card on the profile: a dark plum under the accent's light, with white text on it
+    /// in both themes.
+    enum Card {
+        static let top = Color(.sRGB, red: 0.23, green: 0.05, blue: 0.17)
+        static let bottom = Color(.sRGB, red: 0.05, green: 0.02, blue: 0.06)
+        static let glow = Color(.sRGB, red: 1, green: 0.31, blue: 0.63)
+        static let edge = Color(.sRGB, red: 1, green: 0.31, blue: 0.63, opacity: 0.35)
+        /// The second line of text: 7:1 at the least on the ground's lightest place it lies on.
+        static let quiet = Color.white.opacity(0.75)
+    }
+
     /// A colour deep enough for a picture's white text (`SharePicture`): the hue stays, the
     /// brightness is held.
     static func story(_ color: Color) -> Color {

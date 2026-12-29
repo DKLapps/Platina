@@ -4,9 +4,46 @@ import DesignSupport
 import DesignComponents
 import PlatinaCore
 
-/// The profile's hero: all the trophies over the line of how they added up; a finger on the line
-/// reads any day, the periods are under it.
-struct TrophyGrowthCard: View {
+/// The statistics' one chart of trophies: how many a month, or how they added up.
+struct TrophyChartCard: View {
+    let months: [MonthCount]
+    let growth: [TrophyGrowth.Period: [TrophyGrowth.Point]]
+    @State private var kind: Kind = .months
+
+    private enum Kind: Hashable { case months, growth }
+
+    var body: some View {
+        VStack(spacing: AppSpacing.lg) {
+            SegmentedPicker(
+                title: String(localized: "stats.trophies.header"),
+                selection: $kind,
+                options: [
+                    (String(localized: "stats.chart.months"), .months),
+                    (String(localized: "stats.chart.growth"), .growth),
+                ]
+            )
+            .padding(.horizontal, AppSpacing.lg)
+            switch kind {
+            case .months:
+                BarChart(
+                    dataPoints: months.map(YearText.point),
+                    series: .keyed("trophies", name: String(localized: "profile.months.series"), coloring: .solid(AppColors.accent)),
+                    valueFormat: .custom { Int($0).formatted() }
+                )
+                .padding(.horizontal, AppSpacing.lg)
+            case .growth:
+                // Edge to edge, as DesignKit draws it.
+                TrophyGrowthChart(growth: growth)
+            }
+        }
+        .padding(.vertical, AppSpacing.lg)
+        .cardStyle()
+    }
+}
+
+/// All the trophies over the line of how they added up; a finger on the line reads any day, the
+/// periods are under it.
+private struct TrophyGrowthChart: View {
     let growth: [TrophyGrowth.Period: [TrophyGrowth.Point]]
     @State private var period: TrophyGrowth.Period = .year
 
@@ -23,8 +60,6 @@ struct TrophyGrowthCard: View {
                 period = TrophyGrowth.Period.allCases.first { $0.title == title } ?? .year
             }
         )
-        .padding(.vertical, AppSpacing.lg)
-        .cardStyle()
     }
 
     private static func point(_ point: TrophyGrowth.Point) -> ChartValuePoint {

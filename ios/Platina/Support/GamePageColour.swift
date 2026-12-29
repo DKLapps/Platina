@@ -31,6 +31,12 @@ extension GameRecord {
         return GameArt(key: "game-\(id)", url: iconURL)
     }
 
+    /// The game's square cover on a tile: the game list's, else the trophy list's icon.
+    var tileArt: GameArt {
+        if let coverURL { return art("cover", coverURL) }
+        return GameArt(key: "game-\(id)", url: iconURL)
+    }
+
     private func art(_ kind: String, _ url: URL) -> GameArt {
         GameArt(key: "game-\(kind)-\(id)", url: url, placeholderKey: "game-\(id)")
     }

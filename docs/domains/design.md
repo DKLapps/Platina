@@ -6,7 +6,7 @@
 | Кнопки, формы, настройки | `DSButton`, `FormSection` + `UniversalRow` |
 | Библиотека игр | `CardList`, `ThumbnailCard`, `RemotePhoto`, `ChipPicker`, `UniversalFilterButton`, `.dsSearchSuggestions` |
 | Прогресс | `ProgressRing`, `LinearProgressBar`, `ProgressRingTileGrid`, `ProportionBar` (доли типов трофеев) |
-| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`; крупный кубок — `TrophyCupPicture`, полка платин — `PlatinumShelf` (`Support/TrophyCupPicture.swift`): картинки PlayStation, не `TrophyCup` DesignKit; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
+| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`; крупный кубок — `TrophyCupPicture`, полка платин — `PlatinumGrid`, кубки с числами — `CupCounts`: картинки PlayStation, не `TrophyCup` DesignKit; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
 | Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `ScoreCard` (сложность), `InfoTip` (откуда цифра) |
 | Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
@@ -18,7 +18,7 @@
 | Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet`, `AuroraBackground` |
 | Итоги года | `StoryPlayer`, `StoryStage`, `StoryCaption`, `StoryFigure`, `StoryBars` |
-| Все трофеи в профиле | `HeroValueChart` |
+| Трофеи в «Статистике» | `BarChart` и `HeroValueChart` в `TrophyChartCard` |
 | Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
 
@@ -95,7 +95,7 @@ Apple. `Image(systemName:)` и `systemImage:` у системных вью ли�
   трофея. `TrophyType.systemImage` — имя кубка: DesignKit рисует его картинкой везде, где берёт
   символ (`DesignKitSymbols.images`, задаётся в `PlatinaApp` и `PlatinaWidgets`). На экране
   блокировки (виджеты-аксессуары) остаётся символ: там цвет не рисуется. Те же картинки стоят и крупно:
-  экран трофея, новая платина, полка в профиле, итоги года
+  экран трофея, новая платина, карточка игрока и полка в профиле, итоги года
   ([решение владельца](../decisions/2026-12-24-psn-cups-everywhere.md)). Файлы 192×192, поэтому крупный
   кубок — 132 pt (`TrophyCupPicture.heroSize`): больше он мылит.
 - DesignKit не несёт строк: его ключи в `Localizable.xcstrings` пишет

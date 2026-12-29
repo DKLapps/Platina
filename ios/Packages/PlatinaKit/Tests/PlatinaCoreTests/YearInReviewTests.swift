@@ -90,4 +90,12 @@ struct YearInReviewTests {
         #expect(YearInReviewCalculator.defaultYear(now: date("2027-01-16T12:00:00Z"), calendar: utc) == 2027)
         #expect(YearInReviewCalculator.defaultYear(now: date("2026-12-31T12:00:00Z"), calendar: utc) == 2026)
     }
+
+    @Test("The season: December and the first half of January")
+    func season() {
+        #expect(YearInReviewCalculator.isSeason(now: date("2026-12-01T12:00:00Z"), calendar: utc))
+        #expect(YearInReviewCalculator.isSeason(now: date("2027-01-10T12:00:00Z"), calendar: utc))
+        #expect(!YearInReviewCalculator.isSeason(now: date("2027-01-16T12:00:00Z"), calendar: utc))
+        #expect(!YearInReviewCalculator.isSeason(now: date("2026-11-30T12:00:00Z"), calendar: utc))
+    }
 }

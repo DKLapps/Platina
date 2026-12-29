@@ -840,18 +840,27 @@ public final class LibraryStore {
         return try !context.fetch(descriptor).isEmpty
     }
 
-    /// Every earned trophy of the stored games.
-    public func earnedTrophies() throws -> [EarnedTrophy] {
-        let descriptor = FetchDescriptor<TrophyRecord>(predicate: #Predicate { $0.isEarned == true })
-        let names = Dictionary(try games().map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        return try context.fetch(descriptor).compactMap { record in
-            guard let earnedAt = record.earnedAt else { return nil }
-            return EarnedTrophy(
-                gameId: record.gameId, gameName: names[record.gameId] ?? "", trophyId: record.trophyId,
-                name: record.name, type: record.type, earnedAt: earnedAt, earnedRate: record.earnedRate,
-                iconURL: record.iconURL
-            )
+    /// The journal's days, the latest first: every game's, or one's. Sessions that only flashed by
+    /// (`isWorthShowing`) are left out.
+    /// - Parameter earned: the earned trophies, where the caller has them already.
+    public func journal(gameId: String? = nil, earned: [EarnedTrophy]? = nil) throws -> [JournalDay] {
+        let trophies = try earned ?? earnedTrophies(gameId: gameId)
+        return JournalDays.make(
+            sessions: try sessions(gameId: gameId).filter(\.isWorthShowing).map(\.journalSession),
+            trophies: trophies
+        )
+    }
+
+    /// Every earned trophy of the stored games, or of one.
+    public func earnedTrophies(gameId: String? = nil) throws -> [EarnedTrophy] {
+        let descriptor: FetchDescriptor<TrophyRecord>
+        if let gameId {
+            descriptor = FetchDescriptor(predicate: #Predicate { $0.isEarned == true && $0.gameId == gameId })
+        } else {
+            descriptor = FetchDescriptor(predicate: #Predicate { $0.isEarned == true })
         }
+        let names = Dictionary(try games().map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return try context.fetch(descriptor).compactMap { $0.earnedTrophy(gameName: names[$0.gameId] ?? "") }
     }
 }
 #endif

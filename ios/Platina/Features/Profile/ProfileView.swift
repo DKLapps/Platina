@@ -7,34 +7,42 @@ import PSNKit
 import PlatinaCore
 import PlatinaStore
 
-/// The person and their numbers (docs/domains/screens.md §3.7): level, the line of
-/// all the trophies, platinums, months, activity, the shelf of platinum cups, the rarest trophies. Friends are behind the people button; the account and the
-/// rest are in Settings (the gear).
+/// What the person has achieved (docs/domains/screens.md §3.7): their card with the level and the four
+/// cups, the shelf of platinums, the journal, the friends, and the way to the statistics. Each number
+/// is here once; the charts are on the statistics' screen. The account and the rest are in Settings
+/// (the gear).
 struct ProfileView: View {
     @Environment(AppModel.self) private var app
     @Query private var profiles: [ProfileRecord]
     @Query private var games: [GameRecord]
     @Query private var plans: [GamePlanRecord]
+    @Query(sort: \FriendRecord.onlineId) private var friends: [FriendRecord]
+    @Query(ProfileQueries.recentSessions) private var recentSessions: [PlaySessionRecord]
     @State private var route: Route?
     @State private var isShowingYear = false
     /// The numbers, worked out when what they count changes, not on every pass of the screen:
     /// they read every earned trophy.
     @State private var stats: LibraryStats?
-    @State private var growth: [TrophyGrowth.Period: [TrophyGrowth.Point]] = [:]
+    /// The journal's latest days.
+    @State private var journal: [JournalDay] = []
 
     /// The screens the profile opens.
     private enum Route: Hashable {
-        case game(String)
         case trophy(String)
         case platinums
-        case year
+        case day(JournalDay.Key)
+        case journal
+        case friends
+        case statistics
     }
 
-    /// The latest platinums on the profile; all of them are behind the shelf's button.
-    private static let shelfCount = 6
+    /// The latest platinums and the journal's latest days on the profile; the rest are behind "All".
+    private static let shelfCount = 3
+    private static let journalCount = 3
+    private static let friendsShown = 3
 
-    /// What the numbers depend on: each game's earned trophies, progress and time, and the plans.
-    /// A sync that changes none of them leaves the numbers as they are.
+    /// What the numbers depend on: each game's earned trophies, progress and time, the plans and the
+    /// latest sessions. A sync that changes none of them leaves the numbers as they are.
     private var statsKey: Int {
         var hasher = Hasher()
         for game in games {
@@ -47,21 +55,19 @@ struct ProfileView: View {
             hasher.combine(plan.gameId)
             hasher.combine(plan.statusRaw)
         }
+        for session in recentSessions { hasher.combine(session.journalSession) }
         return hasher.finalize()
     }
 
     private func computeStats() {
         guard let earned = try? app.store.earnedTrophies() else { return }
         let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
-        let stats = StatsCalculator.compute(
+        let days = (try? app.store.journal(earned: earned)) ?? []
+        journal = Array(days.prefix(Self.journalCount))
+        stats = StatsCalculator.compute(
             games: games.map { $0.summary(status: statuses[$0.id] ?? .none) },
             trophies: earned
         )
-        let dates = earned.map(\.earnedAt)
-        growth = Dictionary(uniqueKeysWithValues: TrophyGrowth.Period.allCases.map {
-            ($0, TrophyGrowth.points(earnedAt: dates, total: stats.earned.total, period: $0))
-        })
-        self.stats = stats
     }
 
     var body: some View {
@@ -70,46 +76,27 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xl) {
                     SyncStatusBanner()
                     if let profile = profiles.first, let stats {
-                        ProfileHeader(profile: profile)
-                        if stats.earned.total > 0 {
-                            TrophyGrowthCard(growth: growth)
-                        }
-                        StatsStrip(items: [
-                            .init(value: stats.platinumCount.formatted(), title: CounterLabel.platinums(stats.platinumCount)),
-                            .init(value: stats.completedCount.formatted(), title: String(localized: "profile.stat.completed")),
-                            .init(value: stats.earned.total.formatted(), title: CounterLabel.trophies(stats.earned.total)),
-                            .init(value: PlayTimeText.hours(stats.totalPlayTime), title: CounterLabel.hours(PlayTimeText.wholeHours(stats.totalPlayTime))),
-                        ])
-                        StatsStrip(items: TrophyType.allCases.map { type in
-                            .init(value: stats.earned[type].formatted(), title: type.metalTitle)
-                        })
-                        StreakCard(
-                            systemImage: "flame.fill",
-                            isActive: stats.currentStreak > 0,
-                            title: String(localized: "profile.streak.title"),
-                            subtitle: String(localized: "profile.streak.best \(stats.bestStreak)"),
-                            value: stats.currentStreak.formatted(),
-                            valueCaption: String(localized: "profile.streak.days")
-                        )
-                        FormSection {
-                            UniversalRow(
-                                String(localized: "year.title \(String(YearInReviewCalculator.defaultYear()))"),
-                                icon: "sparkles",
-                                hint: String(localized: "year.row.hint"),
-                                accessory: .action { openYear(stats) }
-                            )
-                        }
-                        // Two in a row where they fit (an iPad, a Mac window), one on a phone.
-                        LazyVGrid(columns: sectionColumns, alignment: .leading, spacing: AppSpacing.xl) {
-                            monthsSection(stats)
-                            activitySection(stats)
-                            platinumShelf(stats)
-                            rarestSection(stats)
+                        PlayerCard(profile: profile, earned: stats.earned, isPlus: app.pro.isPro)
+                        // On an iPad or a Mac window the cards stand beside the shelf and the journal.
+                        AdaptiveColumns {
+                            shelfSection(stats)
+                            journalSection
+                        } side: {
+                            yearCard
+                            friendsCard
+                            statisticsCard(stats)
+                        } narrow: {
+                            VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                                yearCard
+                                shelfSection(stats)
+                                journalSection
+                                friendsCard
+                                statisticsCard(stats)
+                            }
                         }
                     } else {
-                        StatsStripSkeleton(count: 4)
-                        StatsStripSkeleton(count: 4)
-                        StreakCardSkeleton()
+                        PlayerCardSkeleton()
+                        CardListSkeleton(layout: .section, count: Self.journalCount)
                     }
                 }
                 .screenPadding()
@@ -125,26 +112,16 @@ struct ProfileView: View {
             }
             .navigationDestination(item: $route) { route in
                 switch route {
-                case .game(let gameId): GameView(gameId: gameId)
                 case .trophy(let key): TrophyView(trophyKey: key)
                 case .platinums: PlatinumsView(platinums: stats?.platinums ?? [])
-                case .year: YearInReviewView()
+                case .day(let key): JournalDayView(key: key)
+                case .journal: JournalView()
+                case .friends: FriendsView()
+                case .statistics: StatisticsView(stats: stats ?? .empty)
                 }
             }
-            .fullScreenCover(isPresented: $isShowingYear) {
-                YearStoryView(year: YearInReviewCalculator.defaultYear()) {
-                    isShowingYear = false
-                    route = .year
-                }
-            }
+            .yearInReview(isPresented: $isShowingYear, stats: stats ?? .empty)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        FriendsView()
-                    } label: {
-                        Label(String(localized: "friends.title"), symbol: "person.2")
-                    }
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
                         SettingsView()
@@ -156,59 +133,32 @@ struct ProfileView: View {
         }
     }
 
-    /// The year as a story; a year with nothing earned goes to its screen, which says so.
-    private func openYear(_ stats: LibraryStats) {
-        let year = YearInReviewCalculator.defaultYear()
-        if stats.days.keys.contains(where: { Calendar.current.component(.year, from: $0) == year }) {
-            isShowingYear = true
-        } else {
-            route = .year
-        }
-    }
-
-    /// The screenshots' demo opens a trophy or the year by itself.
+    /// The screenshots' demo opens a screen of the profile by itself.
     private func openDemoScreen() {
         guard let stats, !stats.platinums.isEmpty else { return }
-        if ScreenshotDemo.screen == .trophy { route = stats.platinums.first.map { .trophy($0.id) } }
-        if ScreenshotDemo.screen?.isYearStory == true { isShowingYear = true }
+        switch ScreenshotDemo.screen {
+        case .trophy: route = stats.platinums.first.map { .trophy($0.id) }
+        case .shelf: route = .platinums
+        case .statistics: route = .statistics
+        case .journal: route = .journal
+        case .day: route = journal.first.map { .day($0.id) }
+        case let screen? where screen.isYearStory: isShowingYear = true
+        default: break
+        }
     }
 
     // MARK: Sections
 
-    /// The sections' columns: half a readable column at least, so a phone holds one and the wide
-    /// column of an iPad or a Mac window two (a chart and its neighbour keep a phone's width).
-    private var sectionColumns: [GridItem] { AppLayout.cardColumns(minimum: AppLayout.readableWidth / 2) }
-
     @ViewBuilder
-    private func monthsSection(_ stats: LibraryStats) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.md) {
-            SectionHeader(String(localized: "profile.months.header"))
-            BarChart(
-                dataPoints: stats.months.map(MonthPoint.point),
-                series: .keyed("trophies", name: String(localized: "profile.months.series"), coloring: .solid(AppColors.accent)),
-                valueFormat: .custom { Int($0).formatted() }
-            )
-            .padding(AppSpacing.lg)
-            .cardStyle()
+    private var yearCard: some View {
+        if YearInReviewCalculator.isSeason() {
+            YearReviewCard(year: YearInReviewCalculator.defaultYear()) { isShowingYear = true }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder
-    private func activitySection(_ stats: LibraryStats) -> some View {
+    private func shelfSection(_ stats: LibraryStats) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            SectionHeader(String(localized: "profile.activity.header"))
-            CalendarHeatmap(values: stats.days, weeks: 26, color: AppColors.accent, valueFormat: .custom { Int($0).formatted() })
-                .padding(AppSpacing.lg)
-                .cardStyle()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private func platinumShelf(_ stats: LibraryStats) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.md) {
-            SectionHeader(String(localized: "profile.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color) {
+            SectionHeader(String(localized: "profile.platinums.header")) {
                 if !stats.platinums.isEmpty {
                     DSButton(String(localized: "profile.platinums.all \(stats.platinums.count)"), appearance: .flat, size: .small) {
                         route = .platinums
@@ -223,94 +173,84 @@ struct ProfileView: View {
                     style: .compact
                 )
             } else {
-                PlatinumShelf(platinums: Array(stats.platinums.prefix(Self.shelfCount))) { route = .trophy($0.id) }
-                    .padding(AppSpacing.lg)
-                    .cardStyle()
+                PlatinumGrid(
+                    platinums: Array(stats.platinums.prefix(Self.shelfCount)),
+                    games: gamesById,
+                    isOneRow: true
+                ) { route = .trophy($0.id) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
-    private func rarestSection(_ stats: LibraryStats) -> some View {
-        if !stats.rarest.isEmpty {
+    private var journalSection: some View {
+        if !journal.isEmpty {
+            let games = gamesById
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                // The rows show each trophy's share of players; the header says once what it is.
-                SectionHeader(String(localized: "profile.rarest.header"), systemImage: "sparkles")
-                    .infoTip(TrophyMeta.rateInfoMessage, title: TrophyMeta.rateInfoTitle)
-                CardList(stats.rarest, layout: .section, onOpen: { route = .trophy($0.id) }) { (trophy: EarnedTrophy) in
-                    EarnedTrophyRow(
-                        trophy: trophy,
-                        title: trophy.name,
-                        detail: "\(trophy.gameName) · \(TrophyMeta.rateText(trophy.earnedRate ?? 0))"
-                    )
+                SectionHeader(String(localized: "journal.title")) {
+                    DSButton(String(localized: "journal.all"), appearance: .flat, size: .small) { route = .journal }
+                }
+                CardList(journal, layout: .section, onOpen: { route = .day($0.id) }) { (day: JournalDay) in
+                    JournalRow(day: day, art: games[day.gameId]?.tileArt ?? GameArt(key: "game-\(day.gameId)", url: nil))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
-}
 
-/// The avatar, the online id and the level with its progress.
-private struct ProfileHeader: View {
-    let profile: ProfileRecord
-
-    var body: some View {
-        HStack(spacing: AppSpacing.lg) {
-            RemotePhoto(key: "avatar-\(profile.accountId)", url: profile.avatarURL)
-                .frame(width: AppIconSize.Tile.xl, height: AppIconSize.Tile.xl)
-                .clipShape(Circle())
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                Text(verbatim: profile.onlineId ?? "")
-                    .font(AppTypography.h4)
-                    .foregroundStyle(AppColors.Text.primary)
-                Text("profile.level \(profile.level) \(PercentText.whole(profile.levelProgress))")
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.Text.secondary)
-                LinearProgressBar(value: Double(profile.levelProgress) / 100, color: AppColors.accent, height: 6)
+    private var friendsCard: some View {
+        ProfileCard(
+            title: String(localized: "friends.title"),
+            detail: friends.isEmpty
+                ? String(localized: "profile.friends.hint")
+                : "\(friends.count.formatted()) \(CounterLabel.friends(friends.count))"
+        ) {
+            route = .friends
+        } leading: {
+            if friends.isEmpty {
+                Icon("person.2", size: AppIconSize.lg, tint: .monochrome(AppColors.accent))
+            } else {
+                AvatarGroup(Array(friends.prefix(Self.friendsShown)), maxVisible: Self.friendsShown, size: AppIconSize.xxl) { friend in
+                    FriendAvatar(friend: friend)
+                }
             }
         }
-        .padding(AppSpacing.lg)
-        .cardStyle()
-        .accessibilityElement(children: .combine)
+    }
+
+    private func statisticsCard(_ stats: LibraryStats) -> some View {
+        let hours = PlayTimeText.wholeHours(stats.totalPlayTime)
+        return ProfileCard(
+            title: String(localized: "stats.title"),
+            detail: "\(hours.formatted()) \(CounterLabel.hoursInGames(hours))"
+        ) {
+            route = .statistics
+        } leading: {
+            EmptyView()
+        } trailing: {
+            // The trophies by month, the best one in colour.
+            MiniBars(values: stats.months.map { Double($0.count) }, height: AppIconSize.Tile.sm)
+                .frame(width: Self.barsWidth)
+        }
+    }
+
+    private static let barsWidth: CGFloat = 128
+
+    private var gamesById: [String: GameRecord] {
+        Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }
 
-/// An earned trophy in a list: its icon, a title and a line under it (two with a note).
-struct EarnedTrophyRow: View {
-    let trophy: EarnedTrophy
-    let title: String
-    let detail: String
-    var note: String?
-
-    var body: some View {
-        ThumbnailRow(title: title) {
-            RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)
-                .accessibilityHidden(true)
-        } details: {
-            Text(verbatim: detail)
-                .lineLimit(2)
-            if let note {
-                Text(verbatim: note)
-                    .lineLimit(2)
-            }
-        }
-        .padding(.vertical, AppSpacing.md)
-        .opensScreen(dividerInset: TrophyRow.dividerInset)
-    }
-}
-
-/// A month of trophies as a bar of the chart.
-private enum MonthPoint {
-    static func point(_ month: MonthCount) -> ChartValuePoint {
-        ChartValuePoint(
-            label: month.month.formatted(.iso8601.year().month()),
-            axisLabel: month.month.formatted(.dateTime.month(.abbreviated)),
-            title: month.month.formatted(.dateTime.month(.wide).year()),
-            date: month.month,
-            isPartial: month.isCurrent,
-            values: ["trophies": Double(month.count)]
+/// Outside the view, as the path's: a `@Query` that names a static member of its own view is a
+/// circular reference to newer compilers.
+private enum ProfileQueries {
+    /// The sessions the journal's latest days can hold.
+    static var recentSessions: FetchDescriptor<PlaySessionRecord> {
+        var descriptor = FetchDescriptor<PlaySessionRecord>(
+            predicate: #Predicate { $0.endedAt != nil },
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
         )
+        descriptor.fetchLimit = 20
+        return descriptor
     }
 }

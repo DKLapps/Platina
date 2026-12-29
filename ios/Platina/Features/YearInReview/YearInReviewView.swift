@@ -128,9 +128,9 @@ struct YearInReviewView: View {
                 infoTitle: String(localized: "year.stat.newHours.infoTitle")
             ),
         ])
-        StatsStrip(items: TrophyType.allCases.map { type in
-            .init(value: review.earned[type].formatted(), title: type.metalTitle)
-        })
+        CupCounts(counts: review.earned)
+            .padding(AppSpacing.lg)
+            .cardStyle()
 
         if let month = review.bestMonth {
             VStack(alignment: .leading, spacing: AppSpacing.md) {

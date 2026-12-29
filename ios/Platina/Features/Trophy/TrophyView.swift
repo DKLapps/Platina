@@ -59,6 +59,16 @@ struct TrophyView: View {
                                 .font(AppTypography.caption)
                                 .foregroundStyle(AppColors.Status.positiveText)
                             }
+                            if let pace = pace(of: trophy) {
+                                Label {
+                                    Text(verbatim: PlatinumPaceText.line(pace))
+                                        .multilineTextAlignment(.center)
+                                } icon: {
+                                    Icon("clock", size: AppIconSize.sm)
+                                }
+                                .font(AppTypography.caption)
+                                .foregroundStyle(AppColors.Text.secondary)
+                            }
                         }
 
                         StatsStrip(items: facts(of: trophy))
@@ -131,6 +141,18 @@ struct TrophyView: View {
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
         }
+    }
+
+    /// A platinum's hours against its guide: the stored guide's range, else Stratege's average.
+    private func pace(of trophy: TrophyRecord) -> PlatinumPace? {
+        guard trophy.type == .platinum, trophy.isEarned else { return nil }
+        let guide = app.assistant.guides.guide(for: trophy.gameId)
+        return PlatinumPace.make(
+            playTime: trophy.game?.playSeconds,
+            guideMin: guide?.summary.hoursMin,
+            guideMax: guide?.summary.hoursMax,
+            averageHours: guide?.stratege?.averagePlatinumHours
+        )
     }
 
     private func saveNote(for trophy: TrophyRecord) {
