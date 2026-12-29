@@ -1707,13 +1707,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "game at 100%"
+                      "value": "game at 100%%"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "games at 100%"
+                      "value": "games at 100%%"
                     }
                   }
                 }
@@ -1735,25 +1735,25 @@
                   "few": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "игры на 100 %"
+                      "value": "игры на 100 %%"
                     }
                   },
                   "many": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "игр на 100 %"
+                      "value": "игр на 100 %%"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "игра на 100 %"
+                      "value": "игра на 100 %%"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "игры на 100 %"
+                      "value": "игры на 100 %%"
                     }
                   }
                 }

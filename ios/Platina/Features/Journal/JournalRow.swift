@@ -42,7 +42,7 @@ struct JournalRow: View {
             Text(day.day, format: .dateTime.day())
                 .font(AppTypography.numbers(AppTypography.bodyEmphasis))
                 .foregroundStyle(AppColors.Text.primary)
-            Text(day.day, format: .dateTime.month(.abbreviated))
+            Text(verbatim: day.day.formatted(.dateTime.month(.abbreviated)))
                 .font(AppTypography.caption2)
                 .foregroundStyle(AppColors.Text.secondary)
                 .lineLimit(1)

@@ -202,8 +202,11 @@ private struct SettingsAccountCard: View {
     }
 
     private var synced: String {
-        app.sync.lastSyncedAt.map { String(localized: "settings.synced \(Formatting.relativeTime($0))") }
-            ?? String(localized: "settings.synced.never")
+        guard let date = app.sync.lastSyncedAt else { return String(localized: "settings.synced.never") }
+        let time = Formatting.relativeTime(date)
+        // "Just now" and "Yesterday" stand in a sentence here; an older date keeps its month's capital.
+        let isRecent = Date().timeIntervalSince(date) < 86_400
+        return String(localized: "settings.synced \(isRecent ? time.prefix(1).lowercased() + time.dropFirst() : time)")
     }
 
     var body: some View {

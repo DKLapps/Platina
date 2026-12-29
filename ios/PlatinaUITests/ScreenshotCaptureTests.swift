@@ -20,7 +20,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// The `extras` last and only when asked: Platina Pro's screen for App Review and the screens
     /// the store does not show.
     private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library"] + extras
-    private static let extras = ["pro", "plus", "settings", "shelf", "statistics", "journal", "day", "trophy", "platinum", "year", "yearOne", "yearTwo", "yearLong", "yearMany", "yearSmall", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide"]
+    private static let extras = ["pro", "plus", "settings", "shelf", "statistics", "journal", "day", "profileEnd", "statisticsEnd", "settingsEnd", "trophy", "platinum", "year", "yearOne", "yearTwo", "yearLong", "yearMany", "yearSmall", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -40,7 +40,8 @@ final class ScreenshotCaptureTests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = [
                 "-ScreenshotDemo",
-                "-ScreenshotScreen", screen,
+                // "profileEnd": the profile, scrolled to its end.
+                "-ScreenshotScreen", screen.hasSuffix("End") ? String(screen.dropLast(3)) : screen,
                 "-AppleLanguages", "(\(language))",
                 "-AppleLocale", locale,
             ]
@@ -62,6 +63,11 @@ final class ScreenshotCaptureTests: XCTestCase {
             // screen; the chat opens at its end: back a little, to the reply's first line.
             if screen == "plati" {
                 drag(app, from: 0.35, to: 0.55)
+                sleep(2)
+            }
+
+            if screen.hasSuffix("End") {
+                for _ in 0..<4 { app.swipeUp() }
                 sleep(2)
             }
 
