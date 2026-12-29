@@ -94,12 +94,15 @@ struct GameView: View {
     @Query private var games: [GameRecord]
     @Query private var plans: [GamePlanRecord]
     @Query private var sessions: [PlaySessionRecord]
-    @State private var filter: TrophyFilter = .notEarned
+    /// The person's pick; until then what is left, or everything in a game with nothing left.
+    @State private var pickedFilter: TrophyFilter?
     @State private var sort: TrophySort = .type
     @State private var revealedHidden: Set<Int> = []
     /// The trophies PlayStation's Game Help covers: a mark in the list.
     @State private var helpedTrophies: Set<Int> = []
     @State private var openedTrophy: String?
+    @State private var openedDay: JournalDay.Key?
+    @State private var isShowingJournal = false
     @State private var isLoadingTrophies = false
     @State private var isShowingChat = false
     @State private var isShowingShare = false
@@ -121,6 +124,19 @@ struct GameView: View {
     }
 
     private var status: GamePlanStatus { plans.first?.status ?? .none }
+
+    private var filter: TrophyFilter {
+        pickedFilter ?? (games.first?.isCompleted == true ? .all : .notEarned)
+    }
+
+    /// The journal's days in this game: its sessions and the trophies earned on each.
+    private var journal: [JournalDay] {
+        guard let game = games.first else { return [] }
+        return JournalDays.make(
+            sessions: sessions.filter(\.isWorthShowing).map(\.journalSession),
+            trophies: game.trophies.compactMap { $0.earnedTrophy(gameName: game.name) }
+        )
+    }
 
     var body: some View {
         Group {
@@ -227,7 +243,13 @@ struct GameView: View {
             }
         }
         .navigationDestination(item: $openedTrophy) { key in
-            TrophyView(trophyKey: key)
+            TrophyView(trophyKey: key, opensGame: false)
+        }
+        .navigationDestination(item: $openedDay) { key in
+            JournalDayView(key: key, opensGame: false)
+        }
+        .navigationDestination(isPresented: $isShowingJournal) {
+            JournalView(gameId: gameId, opensGame: false)
         }
         .onChange(of: section) { _, section in
             if section == .guide { ProductAnalytics.shared.capture(.guideOpened(.guide)) }
@@ -269,7 +291,7 @@ struct GameView: View {
         case .steps:
             app.stepsGameId = gameId
         case .trophiesLeft:
-            filter = .notEarned
+            pickedFilter = .notEarned
             section = .trophies
             withAnimation(AppAnimation.gentleSpring) { proxy.scrollTo(Self.sectionsAnchor, anchor: .top) }
         case .share:
@@ -305,7 +327,7 @@ struct GameView: View {
         VStack(alignment: .leading, spacing: AppSpacing.lg) {
             SegmentedPicker(
                 title: String(localized: "game.filter.title"),
-                selection: $filter,
+                selection: Binding(get: { filter }, set: { pickedFilter = $0 }),
                 options: TrophyFilter.allCases.map { (label: $0.title, value: $0) }
             )
             trophies(of: game, sections: sections)
@@ -316,21 +338,25 @@ struct GameView: View {
     /// under the chips.
     @ViewBuilder
     private func sessionsSection(limit: Int?) -> some View {
+        let days = journal
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            if limit != nil {
-                SectionHeader(GameSection.sessions.title, systemImage: GameSection.sessions.systemImage)
+            if let limit {
+                SectionHeader(GameSection.sessions.title, systemImage: GameSection.sessions.systemImage) {
+                    if days.count > limit {
+                        DSButton(String(localized: "journal.all"), appearance: .flat, size: .small) { isShowingJournal = true }
+                    }
+                }
             }
-            if sessions.isEmpty {
+            if days.isEmpty {
                 EmptyState(
                     icon: "clock.arrow.circlepath",
-                    title: String(localized: "game.sessions.empty.title"),
+                    title: String(localized: "journal.empty.title"),
                     description: String(localized: "game.sessions.empty.message"),
                     style: limit == nil ? .standard : .compact
                 )
             } else {
-                let shown = limit.map { Array(sessions.prefix($0)) } ?? sessions
-                CardList(shown, layout: .section, onOpen: { app.endedSession = $0 }) { (session: PlaySessionRecord) in
-                    SessionRow(session: session)
+                CardList(limit.map { Array(days.prefix($0)) } ?? days, layout: .section, onOpen: { openedDay = $0.id }) { (day: JournalDay) in
+                    JournalRow(day: day, art: nil)
                 }
             }
         }
@@ -638,11 +664,18 @@ private struct TrophySectionView: View {
                 Button {
                     tap(trophy)
                 } label: {
-                    TrophyRow(
+                    let isRevealed = showsHiddenTrophies || revealedHidden.contains(trophy.trophyId)
+                    let row = TrophyRow(
                         trophy: trophy,
-                        isRevealed: showsHiddenTrophies || revealedHidden.contains(trophy.trophyId),
+                        isRevealed: isRevealed,
                         hasGameHelp: helpedTrophies.contains(trophy.trophyId)
                     )
+                    // A hidden one shows its name first; the next tap opens it.
+                    if trophy.isHidden, !trophy.isEarned, !isRevealed {
+                        row
+                    } else {
+                        row.opensScreen()
+                    }
                 }
                 .buttonStyle(.plain)
                 // A button keeps the row's own inset to its label.
@@ -706,7 +739,7 @@ struct TrophyRow: View {
     }
 }
 
-/// A trophy's counter in a row: its bar and "31/40".
+/// A trophy's counter in a row: its bar and "31 of 40".
 struct TrophyCounterBar: View {
     let progress: TrophyProgress
     let color: Color
@@ -715,7 +748,7 @@ struct TrophyCounterBar: View {
         HStack(spacing: AppSpacing.sm) {
             // Still in a list: dozens of bars sweeping in at once as a game opens.
             LinearProgressBar(value: progress.fraction, color: color, height: 6, animatesOnAppear: false)
-            Text(verbatim: "\(progress.current)/\(progress.target)")
+            Text(verbatim: TrophyMeta.counterText(progress))
                 .monospacedDigit()
                 .fixedSize()
         }
@@ -750,6 +783,11 @@ enum TrophyMeta {
     /// The trophy has PlayStation's Game Help.
     static var gameHelp: MetaItem {
         .label(String(localized: "trophy.gameHelp.badge"), systemImage: "questionmark.bubble", tint: AppColors.Text.secondary)
+    }
+
+    /// "31 of 40", "90 104 of 100 000".
+    static func counterText(_ progress: TrophyProgress) -> String {
+        String(localized: "trophy.counter \(progress.current.formatted()) \(progress.target.formatted())")
     }
 
     static func rateText(_ rate: Double) -> String {

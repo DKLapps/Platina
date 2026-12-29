@@ -24,37 +24,25 @@ struct ProView: View {
     /// The free trials the person can still take, by product; nil until the App Store told.
     @State private var trials: [String: Product.SubscriptionOffer]?
     @State private var message: String?
+    /// The subscriber's screen is as tall as what is on it.
+    @State private var memberHeight: CGFloat = 0
 
-    private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let privacyURL = URL(string: "https://dklapps.github.io/Platina/privacy-policy.html")!
+
+    /// The navigation bar and the room under the subscriber's screen.
+    private static let memberChrome: CGFloat = 76
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: AppSpacing.lg) {
-                    header
-                    ProComparison(isPro: app.pro.isPro)
-                    Text("pro.free")
-                        .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.Text.secondary)
-                        .multilineTextAlignment(.center)
-                    if app.pro.isPro {
-                        StatusBanner(String(localized: "pro.active"), status: .positive, systemImage: "checkmark.seal")
-                    } else {
-                        plansSection
-                    }
-                    // At accessibility sizes only the button stays pinned: the rest would take
-                    // the screen.
-                    if isLargeText { smallPrint }
+            Group {
+                if app.pro.isPro {
+                    member
+                } else {
+                    offer
                 }
-                .screenPadding()
-                .readableWidth()
-                .padding(.bottom, AppSpacing.lg)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .background(AppColors.Background.page)
-            .safeAreaInset(edge: .bottom, spacing: 0) { bar }
-            .navigationTitle(Text("pro.name"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -66,6 +54,7 @@ struct ProView: View {
                 }
             }
         }
+        .presentationDetents(app.pro.isPro && memberHeight > 0 ? [.height(memberHeight + Self.memberChrome)] : [.large])
         .messageBanner($message, type: .error)
         .onAppear {
             SubscriptionReports.shared.paywallShown(from: source)
@@ -74,6 +63,41 @@ struct ProView: View {
         .onDisappear { count(.closed) }
         // Again when the products come: their trials are asked then.
         .task(id: app.pro.products.map(\.id)) { await prepare() }
+    }
+
+    /// Someone who has it: thanks, what is open to them and the subscription.
+    private var member: some View {
+        ScrollView {
+            ProMemberContent()
+                .screenPadding()
+                .readableWidth()
+                .padding(.bottom, AppSpacing.lg)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { memberHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var offer: some View {
+        ScrollView {
+            VStack(spacing: AppSpacing.lg) {
+                header
+                ProComparison()
+                Text("pro.free")
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+                    .multilineTextAlignment(.center)
+                plansSection
+                // At accessibility sizes only the button stays pinned: the rest would take
+                // the screen.
+                if isLargeText { smallPrint }
+            }
+            .screenPadding()
+            .readableWidth()
+            .padding(.bottom, AppSpacing.lg)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        .navigationTitle(Text("pro.name"))
     }
 
     private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -138,13 +162,10 @@ struct ProView: View {
 
     // MARK: The bottom
 
-    @ViewBuilder
     private var bar: some View {
-        if !app.pro.isPro || !isLargeText {
-            PinnedBar {
-                if !app.pro.isPro { mainButton }
-                if !isLargeText { smallPrint }
-            }
+        PinnedBar {
+            mainButton
+            if !isLargeText { smallPrint }
         }
     }
 
@@ -194,10 +215,7 @@ struct ProView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var note: String? {
-        if app.pro.isPro { return String(localized: "pro.terms") }
-        return isLoadingPlans ? nil : selected?.note
-    }
+    private var note: String? { isLoadingPlans ? nil : selected?.note }
 
     private var restoreLink: some View {
         link(String(localized: "pro.restore.short"), isLoading: busy == "restore") {

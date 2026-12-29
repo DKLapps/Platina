@@ -6,24 +6,28 @@ import DesignComponents
 import PlatinaCore
 import PlatinaStore
 
-/// Every platinum, the newest first, with its hours against its guide (docs/domains/screens.md
-/// §3.7). Opens from the profile's shelf.
+/// The whole shelf: every platinum by year, the newest first, with its hours (docs/domains/screens.md
+/// §3.7). The same tiles as on the profile, whose "All" opens it.
 struct PlatinumsView: View {
     let platinums: [EarnedTrophy]
-    @Environment(AppModel.self) private var app
     @Query private var games: [GameRecord]
-    @State private var openedGame: String?
+    @State private var openedTrophy: String?
 
     var body: some View {
-        let playTimes = Dictionary(games.map { ($0.id, $0.playSeconds) }, uniquingKeysWith: { first, _ in first })
+        let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         ScrollView {
-            CardList(platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
-                EarnedTrophyRow(
-                    trophy: trophy,
-                    title: trophy.gameName,
-                    detail: trophy.earnedAt.formatted(date: .long, time: .omitted),
-                    note: pace(of: trophy.gameId, playTime: playTimes[trophy.gameId] ?? nil).map(PlatinumPaceText.line)
-                )
+            LazyVStack(alignment: .leading, spacing: AppSpacing.xxl) {
+                ForEach(PlatinumYear.make(platinums)) { year in
+                    VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                        SectionHeader(String(year.id)) {
+                            Text(verbatim: "\(year.platinums.count.formatted()) \(CounterLabel.platinums(year.platinums.count))")
+                                .foregroundStyle(AppColors.Text.secondary)
+                        }
+                        PlatinumGrid(platinums: year.platinums, games: byId, showsYear: false, showsHours: true) {
+                            openedTrophy = $0.id
+                        }
+                    }
+                }
             }
             .screenPadding()
             .readableWidth()
@@ -31,19 +35,8 @@ struct PlatinumsView: View {
         }
         .background(AppColors.Background.page)
         .navigationTitle(Text("profile.platinums.header"))
-        .navigationDestination(item: $openedGame) { gameId in
-            GameView(gameId: gameId)
+        .navigationDestination(item: $openedTrophy) { key in
+            TrophyView(trophyKey: key)
         }
-    }
-
-    /// A platinum's hours against its guide: the stored guide's range, else Stratege's average.
-    private func pace(of gameId: String, playTime: Double?) -> PlatinumPace? {
-        let guide = app.assistant.guides.guide(for: gameId)
-        return PlatinumPace.make(
-            playTime: playTime,
-            guideMin: guide?.summary.hoursMin,
-            guideMax: guide?.summary.hoursMax,
-            averageHours: guide?.stratege?.averagePlatinumHours
-        )
     }
 }

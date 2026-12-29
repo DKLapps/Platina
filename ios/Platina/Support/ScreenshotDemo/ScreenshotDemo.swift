@@ -39,6 +39,10 @@ enum ScreenshotDemo {
         /// Not in the store's frames: a platinum's screen, its moment and the year's story, to look
         /// at on a simulator.
         case trophy, platinum, year
+        /// Not in the store's frames: what the profile opens: the shelf, the statistics, the journal, a day of it.
+        case shelf, statistics, journal, day
+        /// Not in the store's frames: Settings, and Platina Plus of someone who has it.
+        case settings, plus
         /// Not in the store's frames: the story of other years, by their platinums: one, two, three
         /// with long names, many; and a small year of a few bronzes (`yearSample`).
         case yearOne, yearTwo, yearLong, yearMany, yearSmall
@@ -66,7 +70,7 @@ enum ScreenshotDemo {
             case .path, .session, .pathGame, .pathPlain, .steps, .aiguide: .path
             case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet, .consent, .aisettings: .plati
-            case .profile, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share: .profile
+            case .profile, .settings, .plus, .shelf, .statistics, .journal, .day, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share: .profile
             }
         }
 
@@ -101,6 +105,9 @@ enum ScreenshotDemo {
 
         /// The switch in Settings on this picture.
         var allowsAI: Bool { ![.consent, .aisettings, .aiguide].contains(self) }
+
+        /// The person has Platina Plus on this picture.
+        var isSubscriber: Bool { [.profile, .settings, .plus].contains(self) }
 
         var section: GameSection {
             switch self {

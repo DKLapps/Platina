@@ -42,10 +42,10 @@ final class AppModel {
     var isShowingSession = false
     /// The game of the library that runs on the console now, by the last look at it.
     private(set) var runningGameId: String?
-    /// What was played since the person last had the journal on the screen, for the path's card.
-    private(set) var sinceLastTime: SinceLastTime?
     // The full-screen steps of a game (path)
     var stepsGameId: String?
+    /// The game to show on the path, asked for from outside the app.
+    private(set) var pathRequest: PathRequest?
     /// The app is on screen; when it is not, new trophies become notifications.
     var isActive = true
     /// A session that just ended, for its summary sheet.
@@ -53,13 +53,13 @@ final class AppModel {
     /// Trophies earned during the session that the screen has not celebrated yet.
     private(set) var celebration: Celebration?
 
-    /// The game played last since the last time: everything found in it, as one line.
-    struct SinceLastTime: Equatable {
-        /// The latest session, where the note "where I stopped" goes.
-        let sessionId: String
+    struct PathRequest: Equatable {
         let gameId: String
-        let seconds: Double
-        let trophyNames: [String]
+        let id = UUID()
+        let at = Date()
+
+        /// Asked just now, not left from before a sign-out.
+        var isFresh: Bool { Date().timeIntervalSince(at) < 60 }
     }
 
     struct Celebration: Equatable {
@@ -142,21 +142,14 @@ final class AppModel {
         sessions.onEnded = { [weak self] session in
             guard let self else { return }
             endedSession = session
-            dismissSinceLastTime()
         }
         // By themselves, sessions start and end quietly: no sheet. Plati plans and sums up on a tap:
         // a request for every evening would spend the person's free limit.
         sessions.onStarted = { [weak self] _ in
             ProductAnalytics.shared.capture(.sessionStarted)
-            // The last time gives way to the game that runs now.
-            self?.dismissSinceLastTime()
         }
         sessions.onEndedByItself = { [weak self] _ in
             self?.isShowingSession = false
-            self?.refreshSinceLastTime()
-        }
-        sync.onJournaled = { [weak self] _ in
-            self?.refreshSinceLastTime()
         }
         // The walkthrough's step to do now follows every tick: on the Live Activity too.
         assistant.walkthroughs.onChange = { [weak self] in
@@ -171,8 +164,8 @@ final class AppModel {
         }
         // The Control Center's button, the lock screen's and the Action button's: the step to do now.
         SessionIntentHandler.start = { [weak self] in
-            guard let self else { return }
-            stepsGameId = nextSessionGameId()
+            guard let self, let gameId = nextSessionGameId() else { return }
+            openNext(in: gameId)
         }
         PlatiVoice.current = { [weak self] in
             guard let self, let found = stepToDo() else { return nil }
@@ -222,6 +215,37 @@ final class AppModel {
         assistant.guides.onBuild = { report(.guide, $0) }
         assistant.walkthroughs.onBuild = { isChapter, step in report(isChapter ? .chapter : .walkthrough, step) }
         assistant.walkthroughs.onStepDone = { analytics.capture(.stepDone) }
+    }
+
+    // MARK: From outside the app
+
+    /// What to do next in a game: its steps, or its path where nobody has built them (the steps'
+    /// screen would be empty).
+    private func openNext(in gameId: String) {
+        if assistant.walkthroughs.walkthrough(for: gameId) != nil {
+            isShowingSession = false
+            endedSession = nil
+            stepsGameId = gameId
+        } else {
+            pathRequest = PathRequest(gameId: gameId)
+        }
+    }
+
+    /// A tap on a widget or the Live Activity.
+    func open(_ link: WidgetLink) {
+        guard phase != .signedOut else { return }
+        switch link {
+        case .game(let gameId):
+            alerts.open(gameId: gameId)
+        case .trophy(let gameId, let trophyId):
+            alerts.open(gameId: gameId, trophyKey: TrophyRecord.key(gameId: gameId, trophyId: trophyId))
+        case .steps(let gameId):
+            openNext(in: gameId)
+        case .session:
+            stepsGameId = nil
+            endedSession = nil
+            isShowingSession = sessions.isRunning
+        }
     }
 
     // MARK: Walkthrough
@@ -301,7 +325,8 @@ final class AppModel {
 
     /// A step as the lock screen and the Live Activity show it (a spoiler one says so instead).
     private static func stepText(_ step: ChapterSteps.Step) -> String {
-        step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler") : WalkthroughText.plain(step.text)
+        // No "Show" button there, so the words do not name one.
+        step.spoiler && !DisplaySettings.showsSpoilers ? String(localized: "walkthrough.step.spoiler.short") : WalkthroughText.plain(step.text)
     }
 
     // MARK: Sessions
@@ -312,7 +337,6 @@ final class AppModel {
     func opened() async {
         await watchConsole()
         await sync.sync()
-        refreshSinceLastTime()
     }
 
     @ObservationIgnored private var watching: Task<Void, Never>?
@@ -333,52 +357,6 @@ final class AppModel {
         guard phase == .signedIn else { return }
         runningGameId = console.state.gameId
         if console.isFresh { await sessions.observe(console.state) }
-    }
-
-    /// When the person last had the journal's news on the screen: later sessions are "since last time".
-    private static let journalSeenKey = "journal.seenAt"
-    /// Older than this it is no news.
-    private static let journalNewsDays = 7.0
-
-    private func refreshSinceLastTime() {
-        guard !ScreenshotDemo.isOn else { return }
-        let defaults = UserDefaults.standard
-        guard let seenAt = defaults.object(forKey: Self.journalSeenKey) as? Date else {
-            // The first launch: what is in the journal already is not new.
-            defaults.set(Date(), forKey: Self.journalSeenKey)
-            return
-        }
-        let since = max(seenAt, Date().addingTimeInterval(-Self.journalNewsDays * 86_400))
-        let found = ((try? store.sessions(limit: 60)) ?? []).filter { ($0.endedAt ?? .distantPast) > since }
-        guard let latest = found.max(by: { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }) else {
-            sinceLastTime = nil
-            return
-        }
-        let same = found.filter { $0.gameId == latest.gameId }
-        let seconds = same.reduce(0) { $0 + $1.playedSeconds }
-        let earned = Set(same.flatMap(\.earnedTrophyIds))
-        guard seconds >= PlayJournal.minimum || !earned.isEmpty else {
-            sinceLastTime = nil
-            return
-        }
-        let names = ((try? store.game(latest.gameId))?.trophies ?? [])
-            .filter { earned.contains($0.trophyId) }
-            .sorted { ($0.earnedAt ?? .distantPast) < ($1.earnedAt ?? .distantPast) }
-            .map(\.name)
-        let news = SinceLastTime(sessionId: latest.sessionId, gameId: latest.gameId, seconds: seconds, trophyNames: names)
-        if news != sinceLastTime { sinceLastTime = news }
-    }
-
-    /// The person has seen it.
-    func dismissSinceLastTime() {
-        UserDefaults.standard.set(Date(), forKey: Self.journalSeenKey)
-        sinceLastTime = nil
-    }
-
-    /// The summary of the session played last, where "where I stopped" is written.
-    func openSinceLastTimeNote() {
-        guard let news = sinceLastTime else { return }
-        endedSession = try? store.session(news.sessionId)
     }
 
     /// The server's client: App Attest on a device, the dev token in the Simulator; nil without
@@ -479,6 +457,7 @@ final class AppModel {
             // The made-up library first, then the person's side; the screens open on all of it.
             await sync.sync(force: true)
             await ScreenshotDemo.prepare(self)
+            if ScreenshotDemo.screen?.isSubscriber == true { pro.showDemo() }
             phase = .signedIn
             runningGameId = sessions.current?.gameId
             isShowingSession = ScreenshotDemo.screen == .session
@@ -517,7 +496,6 @@ final class AppModel {
         sync.reset()
         friends.reset()
         runningGameId = nil
-        sinceLastTime = nil
         stepsGameId = nil
         endedSession = nil
         phase = .signedOut

@@ -70,7 +70,9 @@ struct FriendsView: View {
                     name: friend.displayName,
                     subtitle: standingText(friend, mine: mine, titles: byFriend[friend.accountId] ?? []),
                     avatar: FriendAvatar(friend: friend)
-                )
+                ) {
+                    DisclosureChevron()
+                }
                 .padding(.vertical, AppSpacing.md)
             }
         }

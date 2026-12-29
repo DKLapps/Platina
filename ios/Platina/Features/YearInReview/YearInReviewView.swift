@@ -20,6 +20,7 @@ struct YearInReviewView: View {
     @State private var isSharing = false
     @State private var isShowingStory = false
     @State private var openedGame: String?
+    @State private var openedTrophy: String?
 
     /// What the review depends on: the earned trophies of each game and its time.
     private var loadKey: Int {
@@ -72,6 +73,9 @@ struct YearInReviewView: View {
         .background(AppColors.Background.page)
         .navigationTitle(Text("year.title \(String(year))"))
         .task(id: loadKey) { trophies = try? app.store.earnedTrophies() }
+        .navigationDestination(item: $openedTrophy) { key in
+            TrophyView(trophyKey: key)
+        }
         .navigationDestination(item: $openedGame) { gameId in
             GameView(gameId: gameId)
         }
@@ -124,9 +128,9 @@ struct YearInReviewView: View {
                 infoTitle: String(localized: "year.stat.newHours.infoTitle")
             ),
         ])
-        StatsStrip(items: TrophyType.allCases.map { type in
-            .init(value: review.earned[type].formatted(), title: type.metalTitle)
-        })
+        CupCounts(counts: review.earned)
+            .padding(AppSpacing.lg)
+            .cardStyle()
 
         if let month = review.bestMonth {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -150,7 +154,7 @@ struct YearInReviewView: View {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "year.rarest.header"), systemImage: "sparkles")
                     .infoTip(TrophyMeta.rateInfoMessage, title: TrophyMeta.rateInfoTitle)
-                CardList([rarest], layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
+                CardList([rarest], layout: .section, onOpen: { openedTrophy = $0.id }) { (trophy: EarnedTrophy) in
                     ThumbnailRow(title: trophy.name) {
                         RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)
                     } details: {
@@ -158,6 +162,7 @@ struct YearInReviewView: View {
                             .lineLimit(2)
                     }
                     .padding(.vertical, AppSpacing.md)
+                    .opensScreen()
                 }
             }
         }
@@ -173,6 +178,7 @@ struct YearInReviewView: View {
                             .lineLimit(1)
                     }
                     .padding(.vertical, AppSpacing.md)
+                    .opensScreen()
                 }
             }
         }
@@ -180,7 +186,7 @@ struct YearInReviewView: View {
         if !review.platinums.isEmpty {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 SectionHeader(String(localized: "year.platinums.header"), systemImage: TrophyType.platinum.systemImage, tint: TrophyType.platinum.color)
-                CardList(review.platinums, layout: .section, onOpen: { openedGame = $0.gameId }) { (trophy: EarnedTrophy) in
+                CardList(review.platinums, layout: .section, onOpen: { openedTrophy = $0.id }) { (trophy: EarnedTrophy) in
                     ThumbnailRow(title: trophy.gameName) {
                         RemotePhoto(key: "trophy-row-\(trophy.id)", url: trophy.iconURL)
                     } details: {
@@ -188,7 +194,7 @@ struct YearInReviewView: View {
                             .lineLimit(1)
                     }
                     .padding(.vertical, AppSpacing.md)
-                    .rowDividerInset(64 + AppSpacing.md)
+                    .opensScreen(dividerInset: TrophyRow.dividerInset)
                 }
             }
         }

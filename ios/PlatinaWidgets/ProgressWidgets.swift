@@ -34,6 +34,7 @@ struct PlatinumProgressWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PlatinumProgress", provider: SnapshotProvider()) { entry in
             PlatinumProgressView(entry: entry)
+                .widgetURL(entry.snapshot?.games.first.flatMap { WidgetLink.game($0.id).url })
                 .containerBackground(AppColors.Background.page, for: .widget)
         }
         .configurationDisplayName(Text(verbatim: "Platina"))
@@ -65,7 +66,12 @@ private struct PlatinumProgressView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Header(title: snapshot.title("chase"))
                     ForEach(snapshot.games) { game in
-                        GameLine(game: game)
+                        // Each game its own tap: a medium widget takes links.
+                        if let url = WidgetLink.game(game.id).url {
+                            Link(destination: url) { GameLine(game: game) }
+                        } else {
+                            GameLine(game: game)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
@@ -166,6 +172,7 @@ struct LatestTrophyWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LatestTrophy", provider: SnapshotProvider()) { entry in
             LatestTrophyView(entry: entry)
+                .widgetURL(entry.snapshot?.latestTrophy?.link?.url)
                 .containerBackground(AppColors.Background.page, for: .widget)
         }
         .configurationDisplayName(Text(verbatim: "Platina"))

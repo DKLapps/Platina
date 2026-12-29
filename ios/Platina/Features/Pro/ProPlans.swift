@@ -177,8 +177,6 @@ struct ProPlanCard: View {
 
 /// What the person has now against Pro: a small table, stacked at accessibility text sizes.
 struct ProComparison: View {
-    /// With Pro already bought, the first column is what is free, not what the person has.
-    let isPro: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private struct Line: Identifiable {
@@ -205,9 +203,7 @@ struct ProComparison: View {
         ]
     }
 
-    private var freeTitle: String {
-        isPro ? String(localized: "pro.table.free") : String(localized: "pro.table.now")
-    }
+    private var freeTitle: String { String(localized: "pro.table.now") }
 
     private var proTitle: String { String(localized: "pro.table.pro") }
 

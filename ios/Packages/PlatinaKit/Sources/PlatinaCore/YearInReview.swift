@@ -75,6 +75,13 @@ public enum YearInReviewCalculator {
         return month == 1 && day <= 15 ? year - 1 : year
     }
 
+    /// The weeks the year in review is news: December and until the middle of January. The profile
+    /// shows it then; the rest of the year it is among the statistics.
+    public static func isSeason(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        calendar.component(.month, from: now) == 12
+            || defaultYear(now: now, calendar: calendar) < calendar.component(.year, from: now)
+    }
+
     public static func compute(
         year: Int,
         games: [YearReviewGame],

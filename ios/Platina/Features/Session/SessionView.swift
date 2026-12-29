@@ -17,6 +17,7 @@ struct SessionView: View {
     @State private var savedNote = ""
     @State private var isConfirmingEnd = false
     @State private var banner: String?
+    @State private var openedTrophy: String?
 
     var body: some View {
         NavigationStack {
@@ -65,6 +66,9 @@ struct SessionView: View {
                 }
             }
             .animation(AppAnimation.gentleSpring, value: banner)
+            .navigationDestination(item: $openedTrophy) { key in
+                TrophyView(trophyKey: key, opensGame: false)
+            }
             .confirmationDialog(Text("session.end.confirm"), isPresented: $isConfirmingEnd, titleVisibility: .visible) {
                 Button(String(localized: "session.end")) {
                     // What was typed just now goes into the journal too.
@@ -91,7 +95,7 @@ struct SessionView: View {
                 SessionHeader(session: session, game: game)
                     .celebration(trigger: session.earnedTrophyIds.count)
 
-                SessionTrophies(session: session, game: game)
+                SessionTrophies(session: session, game: game) { openedTrophy = $0 }
 
                 GoalsSection(session: session)
 
@@ -205,6 +209,7 @@ private struct SessionHeader: View {
 private struct SessionTrophies: View {
     let session: PlaySessionRecord
     let game: GameRecord?
+    let onOpen: (String) -> Void
 
     var body: some View {
         let trophies = session.earnedTrophyIds.compactMap { id in game?.trophies.first { $0.trophyId == id } }
@@ -215,8 +220,9 @@ private struct SessionTrophies: View {
                     .font(AppTypography.bodySmall)
                     .foregroundStyle(AppColors.Text.secondary)
             } else {
-                CardList(trophies, layout: .section) { (trophy: TrophyRecord) in
+                CardList(trophies, layout: .section, onOpen: { onOpen($0.key) }) { (trophy: TrophyRecord) in
                     TrophyRow(trophy: trophy, isRevealed: true)
+                        .opensScreen(dividerInset: TrophyRow.dividerInset)
                 }
             }
         }
@@ -316,14 +322,7 @@ struct SessionSummaryView: View {
     let session: PlaySessionRecord
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var note = ""
-    @State private var isSummarizing = false
-    @AppStorage(AIConsent.key) private var sendsData = false
-    @State private var isShowingAISettings = false
-
-    private static func span(_ start: Int, _ end: Int) -> String {
-        start == end ? PercentText.whole(start) : "\(PercentText.whole(start)) → \(PercentText.whole(end))"
-    }
+    @State private var openedTrophy: String?
 
     var body: some View {
         let game = try? app.store.game(session.gameId)
@@ -339,57 +338,25 @@ struct SessionSummaryView: View {
                     }
                     .frame(maxWidth: .infinity)
 
-                    FormSection(header: String(localized: "session.note.header"), footer: String(localized: "session.note.footer")) {
-                        FormTextField(
-                            text: $note,
-                            placeholder: String(localized: "session.note.placeholder"),
-                            style: .rowMultiline(min: 2, max: 6)
-                        )
-                    }
+                    SessionNoteSection(session: session)
 
                     StatsStrip(items: [
                         .init(value: PlayTimeText.duration(session.playedSeconds), title: String(localized: "session.summary.time")),
                         .init(value: trophies.count.formatted(), title: CounterLabel.trophies(trophies.count)),
                         .init(
-                            value: Self.span(session.startProgress, session.endProgress ?? session.startProgress),
+                            value: JournalText.progress([session]),
                             title: String(localized: "session.summary.progress")
                         ),
                     ])
 
-                    if let psn = session.psnSeconds, psn > 0 {
-                        Text("session.summary.psnTime \(PlayTimeText.duration(psn))")
-                            .font(AppTypography.caption)
-                            .foregroundStyle(AppColors.Text.secondary)
-                    }
-
                     if !trophies.isEmpty {
-                        CardList(trophies, layout: .section) { (trophy: TrophyRecord) in
+                        CardList(trophies, layout: .section, onOpen: { openedTrophy = $0.key }) { (trophy: TrophyRecord) in
                             TrophyRow(trophy: trophy, isRevealed: true)
+                                .opensScreen(dividerInset: TrophyRow.dividerInset)
                         }
                     }
 
-                    if let summary = session.summary {
-                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                            SectionHeader(String(localized: "session.summary.plati"), systemImage: "sparkles")
-                            ArticleBody(Self.blocks(summary: summary, nextSteps: session.nextSteps))
-                        }
-                    } else if app.assistant.isConfigured, PlatiAvailability.current.canWrite {
-                        DSButton(
-                            String(localized: "session.summary.ask"),
-                            systemImage: "sparkles",
-                            appearance: .secondary,
-                            fullWidth: true,
-                            isLoading: isSummarizing
-                        ) {
-                            guard sendsData else { return isShowingAISettings = true }
-                            isSummarizing = true
-                            Task {
-                                await app.assistant.summarizeSession(session)
-                                isSummarizing = false
-                            }
-                        }
-                        .aiSettings(isPresented: $isShowingAISettings)
-                    }
+                    SessionPlatiSection(session: session)
                 }
                 .screenPadding()
                 .readableWidth()
@@ -397,33 +364,15 @@ struct SessionSummaryView: View {
             }
             .background(AppColors.Background.page)
             .navigationTitle(Text("session.summary.title"))
+            .navigationDestination(item: $openedTrophy) { key in
+                TrophyView(trophyKey: key, opensGame: false)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "session.summary.done")) { dismiss() }
                 }
             }
-            .onAppear { note = session.note }
-            // Saved after a pause in typing, as the running session's.
-            .task(id: note) {
-                try? await Task.sleep(for: .milliseconds(700))
-                guard !Task.isCancelled else { return }
-                saveNote()
-            }
-            .onDisappear { saveNote() }
         }
-    }
-
-    private func saveNote() {
-        guard note != session.note else { return }
-        try? app.store.setNote(note, for: session)
-    }
-
-    private static func blocks(summary: String, nextSteps: String?) -> [ArticleBody.Block] {
-        var blocks: [ArticleBody.Block] = [.paragraph(summary)]
-        if let nextSteps, !nextSteps.isEmpty {
-            blocks.append(.note(nextSteps))
-        }
-        return blocks
     }
 }

@@ -248,6 +248,15 @@ public final class TrophyRecord {
     public var type: TrophyType { TrophyType(rawValue: typeRaw) ?? .bronze }
     /// A base game's trophy still to earn on the way to the platinum.
     var isLeftToPlatinum: Bool { groupId == "default" && type != .platinum && !isEarned }
+    /// The trophy for the statistics and the journal, once earned.
+    public func earnedTrophy(gameName: String) -> EarnedTrophy? {
+        guard isEarned, let earnedAt else { return nil }
+        return EarnedTrophy(
+            gameId: gameId, gameName: gameName, trophyId: trophyId, name: name, type: type,
+            earnedAt: earnedAt, earnedRate: earnedRate, iconURL: iconURL
+        )
+    }
+
     public var rarity: TrophyRarity? { rarityRaw.flatMap(TrophyRarity.init(rawValue:)) }
     public var iconURL: URL? { PSNImageURL.from(iconURLString) }
 
@@ -586,6 +595,20 @@ public final class PlaySessionRecord {
     public var playedSeconds: Double {
         if let psnSeconds, psnSeconds > 0 { return psnSeconds }
         return elapsed(at: endedAt ?? startedAt)
+    }
+
+    /// Whether the journal shows it: a minute of play, a trophy or a note. Versions before 1.3 kept
+    /// sessions of a few seconds; they stay in the store and off the screens.
+    public var isWorthShowing: Bool {
+        playedSeconds >= 60 || !earnedTrophyIds.isEmpty || !note.isEmpty
+    }
+
+    /// The finished session as the journal counts it.
+    public var journalSession: JournalDays.Session {
+        JournalDays.Session(
+            id: sessionId, gameId: gameId, gameName: gameName, startedAt: startedAt, endedAt: endedAt ?? startedAt,
+            seconds: playedSeconds, trophyIds: earnedTrophyIds, note: note
+        )
     }
 
     public func isGoalDone(_ trophyId: Int) -> Bool {

@@ -42,7 +42,9 @@ enum WidgetSnapshotWriter {
                         name: trophy.name,
                         gameName: games.first { $0.id == trophy.gameId }?.name ?? "",
                         type: trophy.type.rawValue,
-                        earnedAt: earnedAt
+                        earnedAt: earnedAt,
+                        gameId: trophy.gameId,
+                        trophyId: trophy.trophyId
                     )
                 }
             },

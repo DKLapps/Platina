@@ -119,7 +119,7 @@ private struct SharedGameRow: View {
             }
         }
         .padding(.vertical, AppSpacing.md)
-        .rowDividerInset(64 + AppSpacing.md)
+        .opensScreen(dividerInset: TrophyRow.dividerInset)
         .accessibilityElement(children: .combine)
     }
 

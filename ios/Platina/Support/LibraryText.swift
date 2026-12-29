@@ -90,6 +90,34 @@ enum PlatinumPaceText {
     }
 }
 
+enum DayText {
+    /// "Monday, 28 December"; the year too where it is not this one.
+    static func title(_ day: Date) -> String {
+        let format = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        return capitalized(day.formatted(isThisYear(day) ? format : format.year()))
+    }
+
+    /// "19 December"; the year too where it is not this one.
+    static func short(_ day: Date) -> String {
+        let format = Date.FormatStyle.dateTime.day().month(.wide)
+        return day.formatted(isThisYear(day) ? format : format.year())
+    }
+
+    /// "December 2026".
+    static func month(_ month: Date) -> String {
+        capitalized(month.formatted(.dateTime.month(.wide).year()))
+    }
+
+    private static func isThisYear(_ day: Date) -> Bool {
+        Calendar.current.isDate(day, equalTo: .now, toGranularity: .year)
+    }
+
+    /// Russian writes days and months small, and a title begins with a capital.
+    private static func capitalized(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
+    }
+}
+
 enum LastPlayedText {
     /// When a game was last played, on its counter: "Today", "Yesterday", "27 June", "2024".
     static func counter(_ date: Date) -> String {
@@ -130,6 +158,10 @@ enum CounterLabel {
     static func platinums(_ count: Int) -> String { String(localized: "count.platinums \(count)") }
     static func trophies(_ count: Int) -> String { String(localized: "count.trophies \(count)") }
     static func hours(_ count: Int) -> String { String(localized: "count.hours \(count)") }
+    static func hoursInGames(_ count: Int) -> String { String(localized: "count.hoursInGames \(count)") }
+    static func trophyDaysAYear(_ count: Int) -> String { String(localized: "count.trophyDaysAYear \(count)") }
+    static func completed(_ count: Int) -> String { String(localized: "count.completed \(count)") }
+    static func friends(_ count: Int) -> String { String(localized: "count.friends \(count)") }
     static func games(_ count: Int) -> String { String(localized: "count.games \(count)") }
     static func launches(_ count: Int) -> String { String(localized: "count.launches \(count)") }
     static func playthroughs(_ count: Int) -> String { String(localized: "count.playthroughs \(count)") }

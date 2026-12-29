@@ -87,7 +87,11 @@ final class SessionLiveActivityController {
             progress: game?.progress ?? session.startProgress,
             trophiesText: String(localized: "session.activity.trophies \(session.earnedTrophyIds.count)"),
             goalsText: goals.isEmpty ? nil : String(localized: "session.activity.goals \(done) \(goals.count)"),
-            nextGoal: next?.name,
+            // On the lock screen, where anyone looks: a hidden trophy keeps its name.
+            nextGoal: next.map { trophy in
+                trophy.isHidden && !trophy.isEarned && !DisplaySettings.showsHiddenTrophies
+                    ? String(localized: "trophy.hidden.title") : trophy.name
+            },
             statusText: status
         )
     }

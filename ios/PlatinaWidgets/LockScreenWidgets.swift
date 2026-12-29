@@ -16,6 +16,7 @@ struct CurrentStepWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "CurrentStep", provider: SnapshotProvider()) { entry in
             CurrentStepView(entry: entry)
+                .widgetURL(entry.snapshot?.step.flatMap { WidgetLink.steps($0.gameId).url })
                 .containerBackground(AppColors.Background.page, for: .widget)
         }
         .configurationDisplayName(Text(verbatim: "Platina"))

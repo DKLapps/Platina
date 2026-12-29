@@ -45,10 +45,19 @@ struct GameFriendsSection: View {
         let entries = ranking
         if entries.count > 1 {
             let shown = limit.map { Array(entries.prefix($0)) } ?? entries
-            CardList(shown, layout: .section, onOpen: { entry in
-                if case .friend(let friend, _) = entry { openedFriend = friend.accountId }
-            }) { (entry: Entry) in
-                EntryRow(entry: entry)
+            // The person's own row says where they stand and opens nothing: they are on the game.
+            CardList(shown, layout: .section) { (entry: Entry) in
+                if case .friend(let friend, _) = entry {
+                    Button {
+                        openedFriend = friend.accountId
+                    } label: {
+                        EntryRow(entry: entry)
+                            .opensScreen()
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    EntryRow(entry: entry)
+                }
             }
         } else if friends.isEmpty, app.friends.status == .syncing {
             CardListSkeleton(layout: .section, count: 3)
