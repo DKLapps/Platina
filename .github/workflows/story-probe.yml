@@ -1,0 +1,39 @@
+name: Story probe
+on:
+  push:
+    branches: [claude/year-story-look]
+permissions:
+  contents: write
+jobs:
+  probe:
+    if: ${{ github.actor != 'github-actions[bot]' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27"
+      - run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Probe
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          f = [(tuple(map(int, re.search(r"iOS-(\d+)-(\d+)", r).groups())), d["udid"]) for r, ds in json.load(sys.stdin)["devices"].items() if "iOS-" in r for d in ds if re.match(r"^iPhone \d+ Pro Max$", d["name"])]
+          print(max(f)[1])')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          mkdir -p look
+          (cd ios && xcodebuild build-for-testing -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD|TEST BUILD")
+          (while true; do xcrun simctl io "$UDID" screenshot --type=jpeg "look/$(python3 -c 'import time; print(int(time.time()*10))').jpg" >/dev/null 2>&1; sleep 0.4; done) &
+          SHOTS=$!
+          (cd ios && xcodebuild test-without-building -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build -only-testing:PlatinaUITests/StoryHoldTests -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "PROBE|Test [Cc]ase|error:|TEST") | tee look/log.txt
+          kill $SHOTS || true
+          rm -f look/*.png; for f in look/*.jpg; do sips --resampleHeight 700 "$f" >/dev/null; done
+      - name: Keep
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf screenshots/look; mkdir -p screenshots/look; cp -R look/. screenshots/look/ || true
+          git add -f screenshots/look && git commit -qm "Pictures of the story probe [skip ci]" && git push origin "HEAD:$GITHUB_REF_NAME"
