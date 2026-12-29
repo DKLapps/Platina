@@ -130,25 +130,27 @@ struct SettingsView: View {
     }
 
     /// The permission App Review 5.1.2(i) asks for, off until the person turns it on: the footer
-    /// says who gets the data and what it is before the switch is touched.
+    /// says who gets the data and what it is, so the switch is the row right above it.
     private var aiSection: some View {
         FormSection(
             header: String(localized: "settings.privacy.header"),
             footer: [
                 String(localized: "settings.ai.footer.who"),
                 String(localized: "settings.ai.footer.what"),
+                String(localized: "settings.ai.footer.more"),
                 String(localized: "settings.ai.footer.off"),
             ].joined(separator: " ")
         ) {
             UniversalRow(
-                String(localized: "settings.ai"),
-                icon: "sparkles",
-                accessory: .toggle($sendsDataToAI)
-            )
-            UniversalRow(
                 String(localized: "settings.privacyPolicy"),
                 icon: "lock",
                 accessory: .action { openURL(ProView.privacyURL) }
+            )
+            UniversalRow(
+                String(localized: "settings.ai"),
+                icon: "sparkles",
+                hint: String(localized: "settings.ai.hint"),
+                accessory: .toggle($sendsDataToAI)
             )
         }
     }

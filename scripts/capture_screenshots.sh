@@ -59,12 +59,12 @@ import json, sys
 found = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].split(".")[-1].startswith("iOS-")]
 found.sort(key=lambda r: [int(n) for n in r["version"].split(".")])
 print(found[-1]["identifier"])')
-  for name in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 16e" "iPhone 17e"; do
+  for name in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 16e" "iPhone 17e" "iPhone 17" "iPhone 18"; do
     type=$(xcrun simctl list devicetypes -j | python3 -c '
 import json, sys
 print(next((t["identifier"] for t in json.load(sys.stdin)["devicetypes"] if t["name"] == sys.argv[1]), ""))' "$name")
     [[ -n "$type" ]] || continue
-    udid=$(xcrun simctl create "Platina small" "$type" "$runtime" 2>/dev/null) || continue
+    udid=$(xcrun simctl create "Platina small" "$type" "$runtime") || continue
     echo "$udid|$name"
     return
   done
@@ -96,21 +96,26 @@ for device in $DEVICES; do
       *) locale="ru_RU" ;;
     esac
     result="$RESULTS_ROOT/$device-$language$suffix.xcresult"
-    rm -rf "$result"
     echo "▶ $language $appearance"
-    TEST_RUNNER_SCREENSHOT_LANGUAGE="$language" \
-    TEST_RUNNER_SCREENSHOT_LOCALE="$locale" \
-    TEST_RUNNER_SCREENSHOT_SCREENS="$SCREENS" \
-    xcodebuild test \
-      -project ios/Platina.xcodeproj \
-      -scheme Platina \
-      -destination "platform=iOS Simulator,id=$udid" \
-      -only-testing:PlatinaUITests/ScreenshotCaptureTests \
-      -parallel-testing-enabled NO \
-      -derivedDataPath ios/build/screenshots \
-      -resultBundlePath "$result" \
-      CODE_SIGNING_ALLOWED=NO \
-      2>&1 | grep -aE "Test [Cc]ase .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|error:" | head -40
+    # A slow machine's simulator sometimes does not launch the app: one more try for that alone.
+    for attempt in 1 2; do
+      rm -rf "$result"
+      TEST_RUNNER_SCREENSHOT_LANGUAGE="$language" \
+      TEST_RUNNER_SCREENSHOT_LOCALE="$locale" \
+      TEST_RUNNER_SCREENSHOT_SCREENS="$SCREENS" \
+      xcodebuild test \
+        -project ios/Platina.xcodeproj \
+        -scheme Platina \
+        -destination "platform=iOS Simulator,id=$udid" \
+        -only-testing:PlatinaUITests/ScreenshotCaptureTests \
+        -parallel-testing-enabled NO \
+        -derivedDataPath ios/build/screenshots \
+        -resultBundlePath "$result" \
+        CODE_SIGNING_ALLOWED=NO \
+        2>&1 | grep -aE "Test [Cc]ase .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|error:" | head -40 | tee "$RESULTS_ROOT/attempt.log"
+      grep -q "failed to launch\|Failed to get launch progress" "$RESULTS_ROOT/attempt.log" || break
+      echo "  the simulator did not launch the app (try $attempt)"
+    done
 
     dest="$OUT_ROOT/$device/$language$suffix"
     rm -rf "$dest"

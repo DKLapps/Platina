@@ -6948,19 +6948,53 @@
         }
       }
     },
-    "plati.consent.build": {
+    "plati.consent.build.chapter": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To build it with Plati, allow sending data to Anthropic."
+            "value": "To have Plati build the chapter’s steps, allow sending data to Anthropic."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чтобы собрать с Плати, разрешите отправлять данные в Anthropic."
+            "value": "Чтобы Плати собрал шаги главы, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.build.guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To have Plati build the guide, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы Плати собрал гайд, разрешите отправлять данные в Anthropic."
+          }
+        }
+      }
+    },
+    "plati.consent.build.walkthrough": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To have Plati build the walkthrough, allow sending data to Anthropic."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы Плати собрал прохождение, разрешите отправлять данные в Anthropic."
           }
         }
       }
@@ -6971,13 +7005,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To ask a question, allow sending data to Anthropic in Settings."
+            "value": "Plati answers with Anthropic’s AI. Allow sending data to Anthropic in Settings."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чтобы задать вопрос, разрешите в Настройках отправлять данные в Anthropic."
+            "value": "Плати отвечает с помощью ИИ Anthropic. Разрешите в Настройках отправлять ему данные."
           }
         }
       }
@@ -6988,13 +7022,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sending is allowed. Tap to build it."
+            "value": "Sending is allowed. Tap to have Plati start building."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отправка разрешена. Нажмите, чтобы собрать."
+            "value": "Отправка разрешена. Нажмите, чтобы Плати начал собирать."
           }
         }
       }
@@ -10383,19 +10417,36 @@
         }
       }
     },
+    "settings.ai.footer.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It also sends your games, trophies, sessions, notes and walkthroughs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "А также игры, трофеи, сессии, заметки и прохождения."
+          }
+        }
+      }
+    },
     "settings.ai.footer.off": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "While it’s off, Plati doesn’t answer or build new guides."
+            "value": "While it’s off, none of this is sent there. Everything except Plati works as usual."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока выключено, Плати не отвечает и не собирает новые гайды."
+            "value": "Пока выключено, ничего из этого туда не уходит. Всё, кроме Плати, работает как обычно."
           }
         }
       }
@@ -10406,13 +10457,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It’s your messages, photos, PSN ID, level, games, trophies, sessions, notes, walkthroughs."
+            "value": "The app sends Anthropic your messages and photos, PSN ID and trophy level."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это сообщения и фото, PSN ID и уровень, игры, трофеи, сессии, заметки и прохождения."
+            "value": "В Anthropic уходят ваши сообщения и фото, PSN ID и уровень трофеев."
           }
         }
       }
@@ -10423,13 +10474,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plati runs on Claude, an AI made by Anthropic, and sends it data to answer you."
+            "value": "Plati runs on Claude, an AI made by Anthropic."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плати работает на Claude, ИИ компании Anthropic, и отправляет туда данные для ответа."
+            "value": "Плати работает на Claude, ИИ компании Anthropic."
+          }
+        }
+      }
+    },
+    "settings.ai.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For Plati’s answers and guides"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для ответов и гайдов Плати"
           }
         }
       }

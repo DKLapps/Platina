@@ -334,7 +334,7 @@ struct BuildFailureBanner: View {
             }
             .proSheet(isPresented: $isShowingPro, from: source)
         } else if code == WalkthroughService.noConsent {
-            PlatiConsentBanner(build: retry)
+            PlatiConsentBanner(source: source, build: retry)
         } else {
             StatusBanner(text, status: .warning, action: retry)
         }
