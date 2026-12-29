@@ -7,14 +7,14 @@ import json, re, sys
 f = [(tuple(map(int, re.search(r"iOS-(\d+)-(\d+)", r).groups())), d["udid"]) for r, ds in json.load(sys.stdin)["devices"].items() if "iOS-" in r for d in ds if re.match(sys.argv[1], d["name"])]
 print(max(f)[1] if f else "")' "$1"; }
 BIG=$(udid '^iPhone \d+ Pro Max$'); PAD=$(udid '^iPad Pro 13')
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if "iOS" in r["identifier"]][-1])')
 SMALL=""
-for kind in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 17e" "iPhone 16e"; do
-  SMALL=$(xcrun simctl create "Small" "$kind" "$RUNTIME" 2>/dev/null) && { echo "small: $kind"; break; }
+for runtime in $(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print(*[r["identifier"] for r in json.load(sys.stdin)["runtimes"] if "iOS" in r["identifier"] and r["isAvailable"]][::-1])'); do
+  for kind in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 17e" "iPhone 16e"; do
+    [ -z "$SMALL" ] && SMALL=$(xcrun simctl create "Small" "$kind" "$runtime" 2>/dev/null) && echo "small: $kind $runtime" | tee look/small.txt
+  done
 done
 boot() { xcrun simctl boot "$1" 2>/dev/null; xcrun simctl bootstatus "$1" -b >/dev/null; xcrun simctl status_bar "$1" override --time 9:41 --batteryState charged --batteryLevel 100; }
-boot "$BIG"
-(cd ios && xcodebuild build-for-testing -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$BIG" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*Story|TEST BUILD" | sort -u | tee ../look/build.txt)
+(cd ios && xcodebuild build-for-testing -project Platina.xcodeproj -scheme Platina -destination "platform=iOS Simulator,id=$SMALL" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*Story|TEST BUILD" | sort -u | tee ../look/build.txt)
 grep -q "BUILD SUCCEEDED" look/build.txt || exit 1
 # name, device, language, locale, screens
 shoot() {
