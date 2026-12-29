@@ -10960,6 +10960,40 @@
         }
       }
     },
+    "settings.alerts.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sony will ask you to sign in once more"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sony ещё раз попросит войти"
+          }
+        }
+      }
+    },
+    "settings.alerts.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For every trophy, even with the app closed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О каждом трофее, даже если приложение закрыто"
+          }
+        }
+      }
+    },
     "settings.alerts.paused": {
       "extractionState": "manual",
       "localizations": {

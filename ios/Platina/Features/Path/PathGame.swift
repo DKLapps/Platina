@@ -234,6 +234,7 @@ struct PathGame<LastPlay: View>: View {
 struct PathLastPlay: View {
     let onOpen: (JournalDay.Key) -> Void
     @Query private var sessions: [PlaySessionRecord]
+    @Query private var earned: [TrophyRecord]
 
     init(gameId: String, onOpen: @escaping (JournalDay.Key) -> Void) {
         self.onOpen = onOpen
@@ -243,11 +244,13 @@ struct PathLastPlay: View {
         )
         descriptor.fetchLimit = 20
         _sessions = Query(descriptor)
+        _earned = Query(filter: #Predicate<TrophyRecord> { $0.gameId == gameId && $0.isEarned == true })
     }
 
     var body: some View {
         let sessions = sessions.filter { $0.isWorthShowing && $0.playedSeconds >= 60 }.map(\.journalSession)
-        if let day = JournalDays.make(sessions: sessions, trophies: []).first {
+        let trophies = earned.compactMap { $0.earnedTrophy(gameName: "") }
+        if let day = JournalDays.make(sessions: sessions, trophies: trophies).first(where: { !$0.sessions.isEmpty }) {
             ProfileCard(title: title(day), detail: detail(day)) {
                 onOpen(day.id)
             } leading: {
@@ -268,7 +271,7 @@ struct PathLastPlay: View {
     /// The note, else what was earned, else the way to write one.
     private func detail(_ day: JournalDay) -> String {
         if let note = day.note { return note }
-        let trophies = Set(day.sessions.flatMap(\.trophyIds)).count
+        let trophies = day.trophies.count
         guard trophies == 0 else { return "\(trophies.formatted()) \(CounterLabel.trophies(trophies))" }
         return String(localized: "path.last.note")
     }

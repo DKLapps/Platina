@@ -162,9 +162,10 @@ struct SettingsView: View {
         }
     }
 
-    private var alertsHint: String? {
+    private var alertsHint: String {
         if app.alerts.isWorking { return String(localized: "settings.alerts.working") }
-        return app.alerts.state == .paused ? String(localized: "settings.alerts.paused") : nil
+        if app.alerts.state == .paused { return String(localized: "settings.alerts.paused") }
+        return app.alerts.isOn ? String(localized: "settings.alerts.on") : String(localized: "settings.alerts.hint")
     }
 
     /// On asks Sony's sign-in once more: the server gets a code of its own, never the app's tokens.

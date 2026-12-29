@@ -70,7 +70,7 @@ struct JournalDayView: View {
             case .game: GameView(gameId: key.gameId)
             case .trophy(let trophy): TrophyView(trophyKey: trophy, opensGame: false)
             case .day(let day): JournalDayView(key: day, opensGame: opensGame)
-            case .journal: JournalView(gameId: key.gameId)
+            case .journal: JournalView(gameId: key.gameId, opensGame: opensGame)
             }
         }
     }

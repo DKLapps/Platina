@@ -11,6 +11,8 @@ struct SessionNoteSection: View {
     let session: PlaySessionRecord
     @Environment(AppModel.self) private var app
     @State private var note = ""
+    /// The note as last read or saved: only what the person typed here is written back.
+    @State private var savedNote = ""
 
     var body: some View {
         FormSection(header: String(localized: "session.note.header"), footer: String(localized: "session.note.footer")) {
@@ -20,7 +22,11 @@ struct SessionNoteSection: View {
                 style: .rowMultiline(min: 2, max: 6)
             )
         }
-        .onAppear { note = session.note }
+        .onAppear { take(session.note) }
+        // Written meanwhile on another screen or device.
+        .onChange(of: session.note) { _, written in
+            if note == savedNote { take(written) }
+        }
         // Saved after a pause in typing, as the running session's.
         .task(id: note) {
             try? await Task.sleep(for: .milliseconds(700))
@@ -30,8 +36,15 @@ struct SessionNoteSection: View {
         .onDisappear { save() }
     }
 
+    private func take(_ written: String) {
+        note = written
+        savedNote = written
+    }
+
     private func save() {
-        guard note != session.note else { return }
+        // Two devices' entries of one evening become one: the other may be gone by now.
+        guard note != savedNote, !session.isDeleted, session.modelContext != nil else { return }
+        savedNote = note
         try? app.store.setNote(note, for: session)
     }
 }

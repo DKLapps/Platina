@@ -10,6 +10,8 @@ import PlatinaStore
 struct JournalView: View {
     /// One game's days; nil for all.
     let gameId: String?
+    /// Off where the game is right under this screen.
+    let opensGame: Bool
 
     @Environment(AppModel.self) private var app
     @Query private var games: [GameRecord]
@@ -17,8 +19,9 @@ struct JournalView: View {
     @State private var months: [JournalDays.Month]?
     @State private var openedDay: JournalDay.Key?
 
-    init(gameId: String? = nil) {
+    init(gameId: String? = nil, opensGame: Bool = true) {
         self.gameId = gameId
+        self.opensGame = opensGame
         if let gameId {
             _games = Query(filter: #Predicate<GameRecord> { $0.id == gameId })
             _sessions = Query(filter: #Predicate<PlaySessionRecord> { $0.gameId == gameId && $0.endedAt != nil })
@@ -33,6 +36,7 @@ struct JournalView: View {
         for game in games {
             hasher.combine(game.id)
             hasher.combine(game.earned.total)
+            hasher.combine(game.detailsLastUpdated)
         }
         for session in sessions { hasher.combine(session.journalSession) }
         return hasher.finalize()
@@ -73,8 +77,7 @@ struct JournalView: View {
             months = JournalDays.months(days)
         }
         .navigationDestination(item: $openedDay) { key in
-            // From one game's journal its game is under this screen already.
-            JournalDayView(key: key, opensGame: gameId == nil)
+            JournalDayView(key: key, opensGame: opensGame)
         }
     }
 }

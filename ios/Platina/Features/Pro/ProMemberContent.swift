@@ -97,11 +97,11 @@ struct ProMemberContent: View {
         return plan.isYearly ? String(localized: "pro.member.plan.year") : String(localized: "pro.member.plan.month")
     }
 
-    /// When it renews; when it ends, once cancelled or until the App Store told which.
+    /// When it renews, or ends once cancelled; nothing until the App Store told which.
     private static func until(_ plan: ProStore.Plan) -> String? {
-        guard let until = plan.until else { return nil }
+        guard let until = plan.until, let renews = plan.renews else { return nil }
         let day = DayText.short(until)
-        guard plan.renews == true else { return String(localized: "pro.member.ends \(day)") }
+        guard renews else { return String(localized: "pro.member.ends \(day)") }
         return plan.isTrial ? String(localized: "pro.member.firstCharge \(day)") : String(localized: "pro.member.renews \(day)")
     }
 }

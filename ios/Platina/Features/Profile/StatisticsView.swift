@@ -36,7 +36,7 @@ struct StatisticsView: View {
         }
         .background(AppColors.Background.page)
         .navigationTitle(Text("stats.title"))
-        .task(id: stats.earned.total) {
+        .task(id: stats.days) {
             guard let earned = try? app.store.earnedTrophies() else { return }
             let dates = earned.map(\.earnedAt)
             growth = Dictionary(uniqueKeysWithValues: TrophyGrowth.Period.allCases.map {

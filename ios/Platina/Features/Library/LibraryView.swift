@@ -82,6 +82,8 @@ struct LibraryView: View {
                     .background(AppColors.Background.page)
                 }
             }
+            // Asked for from outside: whatever was open over the game goes.
+            .id(app.alerts.openRequest?.id)
         }
     }
 

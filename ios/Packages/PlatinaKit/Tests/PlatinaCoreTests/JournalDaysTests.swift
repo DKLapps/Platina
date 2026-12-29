@@ -65,6 +65,16 @@ struct JournalDaysTests {
         #expect(days.map { $0.trophies.map(\.trophyId) } == [[8], [7]])
     }
 
+    @Test("A trophy from before the session's day keeps its own")
+    func earlier() {
+        let days = days(
+            [session("psn-1", from: "2026-12-25T13:00", to: "2026-12-25T23:00", trophies: [1, 2])],
+            [trophy(1, at: "2026-12-21T20:00"), trophy(2, at: "2026-12-25T22:00")]
+        )
+        #expect(days.map(\.day) == [date("2026-12-25T00:00"), date("2026-12-21T00:00")])
+        #expect(days.map { $0.trophies.map(\.trophyId) } == [[2], [1]])
+    }
+
     @Test("A day with trophies only has no time and no note")
     func trophiesOnly() {
         let day = days([], [trophy(2, at: "2025-03-01T12:00", .gold), trophy(1, at: "2025-03-01T10:00")]).first

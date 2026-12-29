@@ -249,7 +249,7 @@ struct GameView: View {
             JournalDayView(key: key, opensGame: false)
         }
         .navigationDestination(isPresented: $isShowingJournal) {
-            JournalView(gameId: gameId)
+            JournalView(gameId: gameId, opensGame: false)
         }
         .onChange(of: section) { _, section in
             if section == .guide { ProductAnalytics.shared.capture(.guideOpened(.guide)) }

@@ -99,6 +99,7 @@ final class ProStore {
 
     /// Whether the subscription renews or was cancelled: asked when the person looks at it.
     func loadRenewal() async {
+        if products.isEmpty { await loadProducts() }
         guard let subscription = products.first?.subscription, let statuses = try? await subscription.status else { return }
         for status in statuses where status.state != .expired && status.state != .revoked {
             if case .verified(let renewal) = status.renewalInfo { plan?.renews = renewal.willAutoRenew }

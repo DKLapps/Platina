@@ -70,7 +70,9 @@ public enum JournalDays {
     }
 
     /// The days, the latest first. A session belongs to the day it began, past midnight too, and a
-    /// trophy it brought stays with it; any other trophy goes by its own date.
+    /// trophy it brought stays with it; any other trophy goes by its own date. So does one earned
+    /// before the session's day: with the app closed for a few evenings, one session stands for all
+    /// of them, placed at the last (`PlayJournal`).
     public static func make(
         sessions: [Session],
         trophies: [EarnedTrophy],
@@ -85,8 +87,8 @@ public enum JournalDays {
         }
         var earned: [JournalDay.Key: [EarnedTrophy]] = [:]
         for trophy in trophies {
-            let key = dayOfTrophy[trophy.id]
-                ?? JournalDay.Key(gameId: trophy.gameId, day: calendar.startOfDay(for: trophy.earnedAt))
+            let session = dayOfTrophy[trophy.id].flatMap { trophy.earnedAt >= $0.day ? $0 : nil }
+            let key = session ?? JournalDay.Key(gameId: trophy.gameId, day: calendar.startOfDay(for: trophy.earnedAt))
             earned[key, default: []].append(trophy)
         }
         return Set(played.keys).union(earned.keys)

@@ -21,6 +21,8 @@ struct PathView: View {
     @State private var route: Route?
     /// The game picked here, or the demo's; `lastGameId` keeps it between launches.
     @State private var pickedGameId: String? = ScreenshotDemo.pathGameId
+    /// The game asked for from outside (`AppModel.pathRequest`): in the row even where it would not be.
+    @State private var requestedGameId: String?
     @AppStorage("path.lastGame") private var lastGameId = ""
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
 
@@ -52,9 +54,8 @@ struct PathView: View {
             runningId: app.runningGameId
         )
         var games = ids.compactMap { byId[$0] }
-        // A game asked for from outside (`AppModel.pathRequest`) that the row would not offer.
-        if let pickedGameId, !ids.contains(pickedGameId), let picked = byId[pickedGameId], !picked.isCompleted {
-            games.insert(picked, at: 0)
+        if let requestedGameId, !ids.contains(requestedGameId), let requested = byId[requestedGameId], !requested.isCompleted {
+            games.insert(requested, at: 0)
         }
         return games
     }
@@ -106,6 +107,7 @@ struct PathView: View {
             .onChange(of: app.pathRequest, initial: true) { _, request in
                 guard let request, request.isFresh else { return }
                 route = nil
+                requestedGameId = request.gameId
                 select(request.gameId)
             }
             .task {
@@ -116,6 +118,8 @@ struct PathView: View {
                 }
             }
         }
+        // Asked for from outside: whatever was open over the path goes, so the asked game shows.
+        .id(app.pathRequest?.id)
     }
 
     private func select(_ gameId: String) {

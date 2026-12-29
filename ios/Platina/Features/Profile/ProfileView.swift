@@ -49,6 +49,8 @@ struct ProfileView: View {
         for game in games {
             hasher.combine(game.id)
             hasher.combine(game.earned.total)
+            // The trophies come after the counts, some of them syncs later.
+            hasher.combine(game.detailsLastUpdated)
             hasher.combine(game.progress)
             hasher.combine(game.playSeconds)
         }
