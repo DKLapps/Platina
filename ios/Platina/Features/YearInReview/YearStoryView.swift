@@ -17,6 +17,7 @@ struct YearStoryView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var games: [GameRecord]
     @Query private var profiles: [ProfileRecord]
     /// Worked out once: a sync must not change the slides under the person.
@@ -57,7 +58,11 @@ struct YearStoryView: View {
     }
 
     private func footer(isLast: Bool) -> some View {
-        HStack(spacing: AppSpacing.md) {
+        // Two buttons in a row broke their words at the largest text.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: AppSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.md))
+        return layout {
             if isLast, let onDetails {
                 DSButton(String(localized: "year.story.details"), appearance: .secondary, fullWidth: true, action: onDetails)
             }
