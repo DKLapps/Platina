@@ -1,0 +1,16 @@
+Test Case '-[PlatinaUITests.ScreenshotCaptureTests testCaptureStoreScreens]' passed (307.724 seconds).
+Test Case '-[PlatinaUITests.ScreenshotCaptureTests testCaptureStoreScreens]' passed (118.225 seconds).
+Test Case '-[PlatinaUITests.StoryHoldTests testHold]' started.
+/Users/runner/work/Platina/Platina/ios/PlatinaUITests/StoryHoldTests.swift:20: error: -[PlatinaUITests.StoryHoldTests testHold] : XCTAssertTrue failed
+PROBE still | before | 1798531075.731163 | ["You enter your password on Sony’s page.", "Example, 4 trophies to platinum, Next: Gatekeeper, 13 trophies to platinum, Next: Echo", "See what’s left to platinum", "Sign in, and Platina shows it for your PS5 and PS4 games.", "Example", "4 trophies to platinum", "Next: Gatekeeper", "13 trophies to platinum"]
+PROBE still | released | 1798531088.523316 | ["You enter your password on Sony’s page.", "Example, 4 trophies to platinum, Next: Gatekeeper, 13 trophies to platinum, Next: Echo", "See what’s left to platinum", "Sign in, and Platina shows it for your PS5 and PS4 games.", "Example", "4 trophies to platinum", "Next: Gatekeeper", "13 trophies to platinum"]
+PROBE still | 6 s later | 1798531094.724309 | ["You enter your password on Sony’s page.", "Example, 4 trophies to platinum, Next: Gatekeeper, 13 trophies to platinum, Next: Echo", "See what’s left to platinum", "Sign in, and Platina shows it for your PS5 and PS4 games.", "Example", "4 trophies to platinum", "Next: Gatekeeper", "13 trophies to platinum"]
+PROBE still | tapped | 1798531096.470197 | ["You enter your password on Sony’s page.", "Example, 4 trophies to platinum, Next: Gatekeeper, 13 trophies to platinum, Next: Echo", "See what’s left to platinum", "Sign in, and Platina shows it for your PS5 and PS4 games.", "Example", "4 trophies to platinum", "Next: Gatekeeper", "13 trophies to platinum"]
+Test Case '-[PlatinaUITests.StoryHoldTests testHold]' failed (104.104 seconds).
+Test Case '-[PlatinaUITests.StoryHoldTests testHoldWithADriftingFinger]' started.
+PROBE drift | before | 1798531111.310853 | ["Ваш год в трофеях, platina_hunter", "Итоги 2026", "Ваш год в трофеях", "platina_hunter", "Поделиться", "Профиль", "Все трофеи, 141, +141", "Дни с трофеями, Лучшая серия: 11 дн., 1, дн. подряд"]
+PROBE drift | released | 1798531126.0577989 | ["Ваш год в трофеях, platina_hunter", "Итоги 2026", "33", "3", "11", "94", "Игр: 8, Дней с трофеями: 107", "Поделиться"]
+PROBE drift | 6 s later | 1798531133.0127912 | ["Итоги 2026", "Платины года", "Starwake, 7 декабря", "Mosswick, 19 сентября", "Lumen Tide, 30 июня", "Поделиться", "3", "Starwake"]
+PROBE drift | tapped | 1798531135.9376879 | ["Лучший месяц, Декабрь, Трофеев: 43", "Итоги 2026", "Лучший месяц", "Декабрь", "Я", "Ф", "М", "А"]
+Test Case '-[PlatinaUITests.StoryHoldTests testHoldWithADriftingFinger]' passed (39.630 seconds).
+** TEST EXECUTE FAILED **
