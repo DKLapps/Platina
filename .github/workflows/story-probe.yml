@@ -1,0 +1,25 @@
+name: Story probe
+on:
+  push:
+    branches: [claude/year-story-look2]
+permissions:
+  contents: write
+jobs:
+  probe:
+    if: ${{ github.actor != 'github-actions[bot]' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27"
+      - run: brew install xcodegen && cd ios && xcodegen generate
+      - run: scripts/story_probe.sh
+      - name: Keep
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf screenshots/look; mkdir -p screenshots/look; cp -R look/. screenshots/look/ || true
+          git add -f screenshots/look && git commit -qm "Pictures of the story probe [skip ci]" && git push origin "HEAD:$GITHUB_REF_NAME"
