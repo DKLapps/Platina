@@ -487,11 +487,12 @@ public struct PSNDemoTransport: HTTPTransport {
         let all = counts(earned)
         return [
             "accountId": PSNDemo.accountId,
-            "trophyLevel": 287,
-            "trophyPoint": 98_420,
-            "trophyLevelBasePoint": 97_900,
-            "trophyLevelNextPoint": 98_800,
-            "progress": 58,
+            // What the library's 141 trophies come to by PSN's points: the profile shows them together.
+            "trophyLevel": 72,
+            "trophyPoint": 4_290,
+            "trophyLevelBasePoint": 4_260,
+            "trophyLevelNextPoint": 4_320,
+            "progress": 50,
             "tier": 3,
             "earnedTrophies": [
                 "bronze": (all["bronze"] ?? 0) + 1_420,

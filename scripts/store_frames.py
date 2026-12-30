@@ -45,13 +45,13 @@ METALS = {
 FRAMES = [
     ("game", {"ru": ("Каждый трофей.", "До платины."), "en": ("Every trophy.", "All the way to platinum.")}, AMBER, "tilt"),
     ("plati", {"ru": ("Плати знает,", "что дальше"), "en": ("Plati knows", "what’s next")}, PLASMA, "warning"),
-    ("chapter", {"ru": ("Ни одного", "пропущенного"), "en": ("Never miss", "a missable")}, VIOLET, "missable"),
+    ("chapter", {"ru": ("Не упустите", "ни трофея"), "en": ("Never miss", "a missable")}, VIOLET, "missable"),
     ("session", {"ru": ("Играйте сессиями", "с целями"), "en": ("Play in sessions", "with goals")}, ROSE, None),
     ("walkthrough", {"ru": ("Вся игра", "по главам"), "en": ("The whole game,", "chapter by chapter")}, PLASMA, None),
     ("guide", {"ru": ("Сложность, часы,", "пропускаемое"), "en": ("Difficulty, hours,", "missables")}, INDIGO, None),
-    ("path", {"ru": ("Всё, что вы", "добиваете"), "en": ("Every game", "you’re chasing")}, VIOLET, None),
+    ("path", {"ru": ("Шаг за шагом", "к платине"), "en": ("Step by step", "to platinum")}, VIOLET, None),
     ("library", {"ru": ("Вся библиотека", "в одном месте"), "en": ("Your whole library", "in one place")}, AMBER, None),
-    ("profile", {"ru": ("Статистика", "и серии"), "en": ("Stats", "and streaks")}, PLASMA, None),
+    ("profile", {"ru": ("Ваши кубки", "и платины"), "en": ("Your trophies", "and platinums")}, PLASMA, None),
 ]
 
 # Per device: the page, the headline, the device on it, its bezel and screen corner.
@@ -59,7 +59,7 @@ DEVICES = {
     "iphone": dict(size=(1320, 2868), title_y=190, title_size=118, margin=90,
                    device_width=1000, device_y=560, corner=150, bezel=34, tilt_width=1060),
     "ipad": dict(size=(2064, 2752), title_y=170, title_size=150, margin=140,
-                 device_width=1580, device_y=560, corner=90, bezel=52, tilt_width=1480),
+                 device_width=1740, device_y=560, corner=90, bezel=52, tilt_width=1480),
 }
 
 
@@ -136,10 +136,11 @@ def lifted(shot, box, width, tilt):
     part = part.resize((width, round(part.height * width / part.width)), Image.LANCZOS)
     mask = Image.new("L", part.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, part.width - 1, part.height - 1], 46, fill=255)
-    out = Image.new("RGBA", (part.width + 160, part.height + 160), (0, 0, 0, 0))
-    ImageDraw.Draw(out).rounded_rectangle([80, 100, part.width + 80, part.height + 100], 46, fill=(0, 0, 0, 170))
+    pad = 160  # room for the shadow to fade in
+    out = Image.new("RGBA", (part.width + 2 * pad, part.height + 2 * pad), (0, 0, 0, 0))
+    ImageDraw.Draw(out).rounded_rectangle([pad, pad + 20, part.width + pad, part.height + pad + 20], 46, fill=(0, 0, 0, 170))
     out = out.filter(ImageFilter.GaussianBlur(34))
-    out.paste(part, (80, 80), mask)
+    out.paste(part, (pad, pad), mask)
     return out.rotate(tilt, resample=Image.BICUBIC, expand=True)
 
 
@@ -243,13 +244,13 @@ def place_medal(img, diameter, metal, center, tilt, figure, blur=0):
 
 def sparkle(img, center, size, alpha=230):
     """A four-pointed glint."""
-    layer = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
+    layer = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
-    c, s, w = size, size, size * 0.16
+    c, s, w = size * 2, size, size * 0.16
     draw.polygon([(c, c - s), (c + w, c - w), (c + s, c), (c + w, c + w), (c, c + s), (c - w, c + w), (c - s, c), (c - w, c - w)], fill=(255, 240, 248, alpha))
     halo = layer.filter(ImageFilter.GaussianBlur(size * 0.25))
-    img.alpha_composite(halo, (center[0] - size, center[1] - size))
-    img.alpha_composite(layer, (center[0] - size, center[1] - size))
+    img.alpha_composite(halo, (center[0] - c, center[1] - c))
+    img.alpha_composite(layer, (center[0] - c, center[1] - c))
 
 
 # MARK: Frames
@@ -272,20 +273,29 @@ def render(device_kind, shot, lines, glow, extra, spec, fonts, figure):
         img.alpha_composite(tilted, (x, y))
         place_medal(img, round(330 * u), "platinum", (round(210 * ux), round(1000 * uy)), -14, figure)
         place_medal(img, round(240 * u), "gold", (round(1190 * ux), round(1330 * uy)), 12, figure)
-        place_medal(img, round(210 * u), "silver", (round(1150 * ux), round(2120 * uy)), 16, figure)
-        place_medal(img, round(180 * u), "bronze", (round(150 * ux), round(2380 * uy)), -18, figure, blur=1)
-        for cx, cy, size in [(410, 760, 36), (1010, 1520, 28), (180, 1520, 22), (1240, 1760, 30), (560, 2500, 26)]:
+        place_medal(img, round(210 * u), "silver", (round(1225 * ux), round(2160 * uy)), 16, figure)
+        place_medal(img, round(180 * u), "bronze", (round(90 * ux), round(2440 * uy)), -18, figure, blur=1)
+        for cx, cy, size in [(250, 640, 36), (180, 1520, 22), (1240, 1760, 30), (110, 1980, 26)]:
             sparkle(img, (round(cx * ux), round(cy * uy)), round(size * u))
     else:
+        box = None
+        if extra and device_kind == "iphone":
+            box = warning_box(shot) if extra == "warning" else missable_box(shot)
+        whole = shot
+        if box:
+            # The card leaves its place on the screen: its copy flies right over it.
+            shot = shot.copy()
+            ImageDraw.Draw(shot).rectangle(box, fill=shot.getpixel((8, box[1])))
         body, pad = device(shot, spec["device_width"], spec)
         img.alpha_composite(body, ((width - body.width) // 2, spec["device_y"] - pad))
         if extra and device_kind == "iphone":
-            box = warning_box(shot) if extra == "warning" else missable_box(shot)
             if box:
                 tilt = -3 if extra == "warning" else 2.5
                 card_width = 1160 if extra == "warning" else 1100
-                card = lifted(shot, box, card_width, tilt)
-                img.alpha_composite(card, ((width - card.width) // 2 + (-10 if extra == "warning" else 30), 1780))
+                card = lifted(whole, box, card_width, tilt)
+                scale = spec["device_width"] / shot.width
+                middle = spec["device_y"] + round((box[1] + box[3]) / 2 * scale)
+                img.alpha_composite(card, ((width - card.width) // 2 + (-10 if extra == "warning" else 30), middle - card.height // 2))
             else:
                 print(f"  (no card to lift for {extra})")
     return img.convert("RGB")

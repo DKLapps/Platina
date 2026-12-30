@@ -164,7 +164,7 @@ struct ChatView: View {
                 MessageBubble(
                     message.text,
                     role: .outgoing,
-                    time: message.date,
+                    time: ScreenshotDemo.chatTime(message.date),
                     failure: message.failed ? failureText : nil,
                     onRetry: message.failed ? { retry() } : nil
                 )
@@ -181,7 +181,7 @@ struct ChatView: View {
         case .assistant:
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 if !message.text.isEmpty {
-                    MessageBubble(markdown: message.text, role: .incoming, time: message.date)
+                    MessageBubble(markdown: message.text, role: .incoming, time: ScreenshotDemo.chatTime(message.date))
                 }
                 ForEach(Array(message.cards.enumerated()), id: \.offset) { _, card in
                     ChatCardView(card: card)

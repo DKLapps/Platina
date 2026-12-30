@@ -83,7 +83,7 @@ for device in $DEVICES; do
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
   # The store's status bar: 9:41, full battery and signal.
-  xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 \
+  xcrun simctl status_bar "$udid" override --time "9:41" --batteryState discharging --batteryLevel 100 \
     --cellularMode active --cellularBars 4 --wifiBars 3 2>/dev/null || true
 
   for appearance in $APPEARANCES; do
