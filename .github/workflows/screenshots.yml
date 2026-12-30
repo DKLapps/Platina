@@ -69,23 +69,6 @@ jobs:
           APPEARANCES: ${{ inputs.appearances }}
         run: scripts/capture_screenshots.sh
 
-      - name: Commit the pictures to the branch
-        if: ${{ always() && inputs.commit && github.ref_name != 'main' }}
-        env:
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for picture in $(cd screenshots/raw && find . -name '*.png'); do
-            mkdir -p "screenshots/look/$(dirname "$picture")"
-            sips --resampleHeight 1400 "screenshots/raw/$picture" --out "screenshots/look/$picture" >/dev/null
-          done
-          git add -f screenshots/look
-          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
-          git commit -m "Pictures of the app to look at [skip ci]"
-          for i in 1 2 3; do git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0; sleep 5; done
-          exit 1
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -96,8 +79,8 @@ jobs:
       # The store's frames (scripts/store_frames.py): each picture under its headline in Inter on
       # a dark page; Inter is DesignKit's, at the version the app builds with.
       - name: Store frames
-        # Platina Pro's picture is for App Review, pictures to look at are for the branch: no frame.
-        if: ${{ inputs.screens != 'pro' && !inputs.commit }}
+        # Only the store's own set gets frames: other screens are for App Review or to look at.
+        if: ${{ inputs.screens == '' }}
         run: |
           VERSION=$(python3 -c 'import re; print(re.search(r"DesignKit:\s*\n\s*url:.*\n\s*exactVersion:\s*\"([^\"]+)\"", open("ios/project.yml").read()).group(1))')
           git clone --depth 1 --branch "$VERSION" https://github.com/DKLapps/DesignKit "$RUNNER_TEMP/DesignKit"
@@ -111,3 +94,27 @@ jobs:
           name: store-frames
           path: screenshots/store
           if-no-files-found: warn
+
+      - name: Commit the pictures to the branch
+        if: ${{ always() && inputs.commit && github.ref_name != 'main' }}
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for picture in $(cd screenshots/raw && find . -name '*.png'); do
+            mkdir -p "screenshots/look/$(dirname "$picture")"
+            sips --resampleHeight 1400 "screenshots/raw/$picture" --out "screenshots/look/$picture" >/dev/null
+          done
+          # The store's frames too, small: a cloud session sees them as the page will show them.
+          if [[ -d screenshots/store ]]; then
+            for frame in $(cd screenshots/store && find . -mindepth 3 -name '*.png'); do
+              mkdir -p "screenshots/look/store/$(dirname "$frame")"
+              sips -s format jpeg --resampleHeight 1400 "screenshots/store/$frame" --out "screenshots/look/store/${frame%.png}.jpg" >/dev/null
+            done
+          fi
+          git add -f screenshots/look
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -m "Pictures of the app to look at [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0; sleep 5; done
+          exit 1

@@ -49,9 +49,9 @@ FRAMES = [
     ("session", {"ru": ("Играйте сессиями", "с целями"), "en": ("Play in sessions", "with goals")}, ROSE, None),
     ("walkthrough", {"ru": ("Вся игра", "по главам"), "en": ("The whole game,", "chapter by chapter")}, PLASMA, None),
     ("guide", {"ru": ("Сложность, часы,", "пропускаемое"), "en": ("Difficulty, hours,", "missables")}, INDIGO, None),
-    ("path", {"ru": ("Всё, что вы", "добиваете"), "en": ("Every game", "you’re chasing")}, VIOLET, None),
+    ("path", {"ru": ("Шаг за шагом", "к платине"), "en": ("Step by step", "to platinum")}, VIOLET, None),
     ("library", {"ru": ("Вся библиотека", "в одном месте"), "en": ("Your whole library", "in one place")}, AMBER, None),
-    ("profile", {"ru": ("Статистика", "и серии"), "en": ("Stats", "and streaks")}, PLASMA, None),
+    ("profile", {"ru": ("Ваши кубки", "и платины"), "en": ("Your cups", "and platinums")}, PLASMA, None),
 ]
 
 # Per device: the page, the headline, the device on it, its bezel and screen corner.

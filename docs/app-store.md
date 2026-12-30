@@ -156,9 +156,9 @@ Inter (из DesignKit той версии, с которой собираетс�
 | 4 | Сессия | Играйте сессиями / с целями | Play in sessions / with goals |
 | 5 | Прохождение | Вся игра / по главам | The whole game, / chapter by chapter |
 | 6 | Гайд | Сложность, часы, / пропускаемое | Difficulty, hours, / missables |
-| 7 | Путь | Всё, что вы / добиваете | Every game / you’re chasing |
+| 7 | Путь | Шаг за шагом / к платине | Step by step / to platinum |
 | 8 | Библиотека | Вся библиотека / в одном месте | Your whole library / in one place |
-| 9 | Профиль | Статистика / и серии | Stats / and streaks |
+| 9 | Профиль | Ваши кубки / и платины | Your cups / and platinums |
 
 На скриншотах нет «PS5», «PlayStation» и чужих игр: товарные знаки Sony — только в описании, с
 пометкой о неофициальности (раздел 6). Локально: `python3 scripts/store_frames.py --raw <снимки>
