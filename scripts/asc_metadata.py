@@ -481,6 +481,7 @@ def main():
                 return
             group = made["data"]
         have = {l["attributes"]["locale"]: l for l in pages(f"/v1/subscriptionGroups/{group['id']}/subscriptionGroupLocalizations")}
+        print("  people see: " + "; ".join(f"{k} {show(l['attributes'].get('name'))}" for k, l in sorted(have.items())))
         for locale, texts in conf["group"]["localizations"].items():
             if locale in have:
                 wanted = changed(have[locale]["attributes"], texts)
@@ -520,6 +521,7 @@ def main():
                 sub = made["data"]
 
             have = {l["attributes"]["locale"]: l for l in pages(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")}
+            print("    people see: " + "; ".join(f"{k} {show(l['attributes'].get('name'))}" for k, l in sorted(have.items())))
             for locale, texts in product["localizations"].items():
                 if locale in have:
                     wanted = changed(have[locale]["attributes"], texts)
