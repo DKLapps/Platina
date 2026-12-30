@@ -61,10 +61,6 @@ struct PlatinumDifficultySection: View {
             }
         }
         .animation(AppAnimation.gentleSpring, value: isRating)
-        .task(id: game.id) {
-            guard game.definedPlatinum > 0 else { return }
-            await app.ratings.load([game.id])
-        }
     }
 
     // MARK: What the players say
@@ -155,6 +151,8 @@ struct PlatinumDifficultySection: View {
         } else {
             DSButton(String(localized: "rating.rate"), appearance: .secondary, fullWidth: true) {
                 isRating = true
+                // Rated on another phone: that vote comes back.
+                Task { await app.ratings.restore() }
                 ProductAnalytics.shared.capture(.ratingShown(.game))
             }
         }

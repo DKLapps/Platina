@@ -18,7 +18,6 @@ struct SettingsView: View {
     var opensAtPrivacy = false
     @Environment(AppModel.self) private var app
     @Query private var profiles: [ProfileRecord]
-    @Query(filter: #Predicate<PlatinumRatingRecord> { $0.difficultyRaw != nil }) private var ownRatings: [PlatinumRatingRecord]
     @AppStorage(DisplaySettings.hiddenTrophiesKey) private var showsHiddenTrophies = false
     @AppStorage(DisplaySettings.spoilersKey) private var showsSpoilers = false
     @AppStorage(AIConsent.key) private var sendsDataToAI = false
@@ -65,7 +64,7 @@ struct SettingsView: View {
                             set: { ProductAnalytics.shared.setEnabled($0); sendsStatistics = $0 }
                         ))
                     )
-                    if !ownRatings.isEmpty {
+                    if app.ratings.isAvailable {
                         UniversalRow(
                             String(localized: "settings.ratings.delete"),
                             icon: "trash",

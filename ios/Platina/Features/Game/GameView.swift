@@ -280,6 +280,10 @@ struct GameView: View {
         .task(id: gameId) {
             await app.assistant.walkthroughs.fetchCached(gameId: gameId)
         }
+        // Here, not in its section: a section with nothing to say yet is not on the screen.
+        .task(id: gameId) {
+            if (games.first?.definedPlatinum ?? 0) > 0 { await app.ratings.load([gameId]) }
+        }
         .countsOpening(games.first.map { .gameOpened(isPS4: $0.isPS4) }, id: gameId)
         .task(id: gameId) {
             helpedTrophies = await app.gameHelp.helpedTrophyIds(gameId: gameId)

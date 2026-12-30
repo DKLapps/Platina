@@ -94,7 +94,13 @@ struct PlatinumRatingForm: View {
                 if isNew { ProductAnalytics.shared.capture(.ratingGiven(place)) }
                 onRated()
             }
-            if let hours { hoursRow(hours) }
+            if let hours {
+                hoursRow(hours)
+            } else if place == .moment {
+                Text("rating.hours.later")
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.Text.secondary)
+            }
             if let line = RatingText.others(record) {
                 Text(verbatim: line)
                     .font(AppTypography.bodySmall)
@@ -111,6 +117,10 @@ struct PlatinumRatingForm: View {
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
             ratings.rate(level, hours: hours, gameId: game.id)
+        }
+        // A vote brought from another phone while the question was open.
+        .onChange(of: record?.hours) { _, kept in
+            if !isCorrecting, let kept { hours = kept }
         }
         .onDisappear {
             guard isCorrecting, let level = record?.difficulty else { return }

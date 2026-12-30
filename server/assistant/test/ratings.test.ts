@@ -39,9 +39,10 @@ const OTHER = "NPWR10003_00";
 const vote = (difficulty: number, extra: Partial<Vote> = {}): Vote => ({ game: PS5, name: "Emberfall", shape: "30-12-4", difficulty, ...extra });
 
 function setUp() {
-  const book = new RatingsBook({ storage: storage() });
+  const store = storage();
+  const book = new RatingsBook({ storage: store });
   const RATINGS_BINDING = { idFromName: (name: string) => name, get: () => ({ fetch: (url: string, init: RequestInit) => book.fetch(new Request(url, init)) }) };
-  const env = { ATTEST: new MemoryKV(), QUOTA: new MemoryKV(), GUIDES: new MemoryKV(), RATINGS: RATINGS_BINDING, DEV_TOKEN: "secret", ASSISTANT_ENABLED: "false" };
+  const env = { ATTEST: new MemoryKV(), QUOTA: new MemoryKV(), GUIDES: new MemoryKV(), RATINGS: RATINGS_BINDING, TOKEN_KEY: "a key", DEV_TOKEN: "secret", ASSISTANT_ENABLED: "false" };
   const ask = async (method: string, path: string, body?: unknown, headers: Record<string, string> = { "x-platina-dev": "secret" }) => {
     const request = new Request(`https://plati.example${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     // From Russia, with Plati off: the ratings need no model.
@@ -49,7 +50,7 @@ function setUp() {
     const response = await worker.fetch(request, env as never, {} as never);
     return { status: response.status, body: (await response.json()) as any };
   };
-  return { book, env, ask, summary: async (game = PS5) => (await ask("GET", `/v1/ratings?ids=${game}`)).body.ratings[0] };
+  return { book, store, env, ask, summary: async (game = PS5) => (await ask("GET", `/v1/ratings?ids=${game}`)).body.ratings[0] };
 }
 
 describe("numbers", () => {
@@ -111,6 +112,35 @@ describe("votes", () => {
     await ask("POST", "/v1/ratings", { voter: voter(2), votes: [vote(2, { name: "Пепел" })] });
     await ask("POST", "/v1/ratings", { voter: voter(3), votes: [vote(2, { name: "Пепел", game: PS4 })] });
     expect((await summary()).count).toBe(3);
+  });
+
+  it("joins a game met under two names once a vote ties them, the later vote of an account kept", async () => {
+    const { ask, summary } = setUp();
+    const at = (n: number, votes: Vote[]) => ask("POST", "/v1/ratings", { voter: voter(n), votes });
+    await at(1, [vote(1)]);
+    await at(1, [vote(5, { game: PS4, name: "Пепел" })]);
+    await at(2, [vote(2)]);
+    expect((await summary()).count).toBe(2);
+    expect((await summary(PS4)).count).toBe(1);
+    await at(3, [vote(3, { name: "Пепел" })]);
+    expect((await summary()).count).toBe(3);
+    expect(await summary(PS4)).toEqual({ game: PS4, count: 3 });
+    expect((await ask("POST", "/v1/ratings/mine", { voter: voter(1) })).body.votes).toHaveLength(1);
+  });
+
+  it("keeps the hours when the other console's vote has none", async () => {
+    const { ask } = setUp();
+    await ask("POST", "/v1/ratings", { voter: voter(1), votes: [vote(5, { hours: 80 })] });
+    await ask("POST", "/v1/ratings", { voter: voter(1), votes: [vote(4, { game: PS4 })] });
+    expect((await ask("POST", "/v1/ratings/mine", { voter: voter(1) })).body.votes).toEqual([{ game: PS4, difficulty: 4, hours: 80 }]);
+  });
+
+  it("stores neither the account's code nor the install's key", async () => {
+    const { store, ask } = setUp();
+    await ask("POST", "/v1/ratings", { voter: voter(1), votes: [vote(2)] });
+    const [row] = store.sql.exec("SELECT voter, caller FROM votes").toArray();
+    expect(row!.voter).toMatch(/^[0-9a-f]{64}$/);
+    expect(row!.voter).not.toBe(voter(1));
   });
 
   it("keeps a remake of the same name apart from its original", async () => {

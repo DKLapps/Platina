@@ -17,19 +17,15 @@ public final class RatingsService {
 
     private let store: LibraryStore
     private let transport: (any RatingsTransport)?
-    private let defaults: UserDefaults
     @ObservationIgnored private var sending: Task<Void, Never>?
     @ObservationIgnored private var loading: Set<String> = []
 
     private static let log = Logger(subsystem: "dakacom.Platina", category: "Ratings")
-    /// The account whose votes were brought from the server already.
-    private static let restoredKey = "ratings.restoredVoter"
 
     /// `transport` nil: no server, or a device that cannot sign (a Mac). Nothing to rate with then.
-    public init(store: LibraryStore, transport: (any RatingsTransport)?, defaults: UserDefaults = .standard) {
+    public init(store: LibraryStore, transport: (any RatingsTransport)?) {
         self.store = store
         self.transport = transport
-        self.defaults = defaults
     }
 
     public var isAvailable: Bool { transport != nil }
@@ -47,12 +43,21 @@ public final class RatingsService {
 
     public func rate(_ difficulty: PlatinumDifficulty, hours: Double?, gameId: String) {
         try? store.setRating(difficulty, hours: hours, for: gameId)
+        try? store.mirrorRating(of: gameId, to: twins(of: gameId))
         send()
     }
 
     public func takeBack(gameId: String) {
+        let twins = twins(of: gameId)
         try? store.setRating(nil, hours: nil, for: gameId)
+        try? store.mirrorRating(of: gameId, to: twins)
         send()
+    }
+
+    /// The same game's other lists in the library (PS4 and PS5): the server keeps one vote for them.
+    private func twins(of gameId: String) -> [String] {
+        guard let games = try? store.games(), let game = games.first(where: { $0.id == gameId }), let shape = game.trophyShape else { return [] }
+        return games.filter { $0.id != gameId && $0.name == game.name && $0.trophyShape == shape }.map(\.id)
     }
 
     public func skip(gameId: String) {
@@ -62,10 +67,21 @@ public final class RatingsService {
     /// The next old platinums to rate, the rarest first; empty where all are answered.
     public func deck() -> [PlatinumRatingDeck.Candidate] {
         guard isAvailable, let earned = try? store.earnedTrophies(), let ratings = try? store.ratings() else { return [] }
+        let answered = ratings.filter { $0.isSkipped || $0.difficultyRaw != nil }.map(\.gameId)
         let candidates = earned
             .filter { $0.type == .platinum }
             .map { PlatinumRatingDeck.Candidate(id: $0.gameId, name: $0.gameName, rate: $0.earnedRate, earnedAt: $0.earnedAt) }
-        return PlatinumRatingDeck.next(candidates, answered: Set(ratings.filter { $0.isSkipped || $0.difficultyRaw != nil }.map(\.gameId)))
+        // Two lists of one game are asked about once.
+        let repeated = Dictionary(grouping: candidates, by: \.name).filter { $0.value.count > 1 }
+        var left = Set(answered)
+        for (_, lists) in repeated {
+            var kept = lists.filter { left.contains($0.id) }.map(\.id)
+            for list in lists where !left.contains(list.id) {
+                let isTwin = !Set(twins(of: list.id)).isDisjoint(with: kept)
+                if isTwin { left.insert(list.id) } else { kept.append(list.id) }
+            }
+        }
+        return PlatinumRatingDeck.next(candidates, answered: left)
     }
 
     /// Takes every vote of the person's off the server. Throws: nothing was removed.
@@ -82,28 +98,46 @@ public final class RatingsService {
     /// After a sync: the votes left from without a network. Nothing goes out for someone who has
     /// not rated anything.
     public func refresh() async {
+        fillHours()
         send()
         await sending?.value
     }
 
+    /// Before signing out, which forgets what is not sent: a few seconds for it to go.
+    public func flush(within limit: Duration = .seconds(4)) async {
+        send()
+        guard let sending else { return }
+        let timer = Task {
+            try? await Task.sleep(for: limit)
+            if !Task.isCancelled { sending.cancel() }
+        }
+        await sending.value
+        timer.cancel()
+    }
+
+    /// On the platinum's moment PSN has not counted its session yet: the hours join the vote once it has.
+    private func fillHours() {
+        guard let ratings = try? store.ratings() else { return }
+        for record in ratings where record.changedAt != nil && record.hours == nil {
+            guard let difficulty = record.difficulty, let game = try? store.game(record.gameId), let hours = playedHours(game) else { continue }
+            try? store.setRating(difficulty, hours: hours, for: record.gameId)
+        }
+    }
+
     /// Before the set of old platinums: the votes given on another phone, once per account.
     public func restore() async {
-        guard let transport, let voter, defaults.string(forKey: Self.restoredKey) != voter else { return }
+        guard let transport, let voter, (try? store.profile())??.ratingsRestoredAt == nil else { return }
         do {
             let votes = try await transport.ownVotes(voter: voter)
             guard self.voter == voter else { return }
             try store.restoreRatings(votes.compactMap { vote in
                 PlatinumDifficulty(rawValue: vote.difficulty).map { (vote.game, $0, vote.hours) }
             })
-            defaults.set(voter, forKey: Self.restoredKey)
+            try store.profile()?.ratingsRestoredAt = .now
+            try store.commit()
         } catch {
             Self.log.error("Own ratings failed: \(String(describing: error), privacy: .public)")
         }
-    }
-
-    /// Signed out: the next account brings its own votes.
-    public func reset() {
-        defaults.removeObject(forKey: Self.restoredKey)
     }
 
     /// Sends what is not sent, one request at a time; a vote changed meanwhile goes next.
@@ -160,7 +194,9 @@ public final class RatingsService {
         loading.formUnion(due)
         defer { loading.subtract(due) }
         do {
-            try save(try await transport.ratings(of: Array(due)), at: now)
+            let answers = try await transport.ratings(of: Array(due))
+            // A vote given meanwhile brings numbers of its own, newer than these.
+            try save(answers.filter { answer in ((try? store.rating(answer.game))??.changedAt ?? .distantPast) <= now }, at: now)
         } catch {
             Self.log.error("Ratings failed: \(String(describing: error), privacy: .public)")
         }

@@ -10596,6 +10596,23 @@
         }
       }
     },
+    "rating.hours.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll add your hours once PlayStation updates them."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часы добавим, когда PlayStation их обновит."
+          }
+        }
+      }
+    },
     "rating.hours.own": {
       "extractionState": "manual",
       "localizations": {

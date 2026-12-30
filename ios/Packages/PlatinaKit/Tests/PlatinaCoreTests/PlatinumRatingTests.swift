@@ -32,6 +32,8 @@ struct PlatinumRatingTests {
         #expect(PlatinumHours.hours(playTime: played, lastPlayed: platinum + 3600, platinumAt: platinum) == 38)
         // Played on for a month: the time says more than the platinum took.
         #expect(PlatinumHours.hours(playTime: played, lastPlayed: platinum + 30 * day, platinumAt: platinum) == nil)
+        // PSN has not counted the session of the platinum yet.
+        #expect(PlatinumHours.hours(playTime: played, lastPlayed: platinum - 3600, platinumAt: platinum) == nil)
         #expect(PlatinumHours.hours(playTime: 600, lastPlayed: platinum, platinumAt: platinum) == nil)
         #expect(PlatinumHours.hours(playTime: nil, lastPlayed: platinum, platinumAt: platinum) == nil)
         #expect(PlatinumHours.hours(playTime: played, lastPlayed: nil, platinumAt: platinum) == nil)

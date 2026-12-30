@@ -315,6 +315,9 @@ public final class ProfileRecord {
     public var earnedGold: Int
     public var earnedPlatinum: Int
     public var lastSyncedAt: Date?
+    /// When the account's ratings came from the server (`RatingsService.restore`); here, so that a cache
+    /// started over asks for them again.
+    public var ratingsRestoredAt: Date?
 
     public init(summary: TrophySummary) {
         accountId = summary.accountId

@@ -133,7 +133,11 @@ struct ProfileView: View {
                 }
             }
             .yearInReview(isPresented: $isShowingYear, stats: stats ?? .empty)
-            .sheet(isPresented: $isRating) { RatePlatinumsView() }
+            .sheet(isPresented: $isRating) {
+                hasUnrated = !isRatingInviteDone && !app.ratings.deck().isEmpty
+            } content: {
+                RatePlatinumsView()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

@@ -197,6 +197,18 @@ public final class LibraryStore {
         try commit()
     }
 
+    /// The other list of the same game (PS4 and PS5) shows the vote it shares with this one.
+    func mirrorRating(of gameId: String, to twins: [String]) throws {
+        guard let source = try rating(gameId) else { return }
+        for id in twins {
+            guard let twin = try rating(id), twin.difficultyRaw != nil else { continue }
+            twin.difficultyRaw = source.difficultyRaw
+            twin.hours = source.hours
+            twin.isSent = true
+        }
+        try commit()
+    }
+
     /// Every vote of the person's is gone from the server: from here too.
     func forgetOwnRatings() throws {
         for record in try ratings() {

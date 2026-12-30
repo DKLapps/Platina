@@ -61,10 +61,10 @@ public enum PlatinumHours {
 
     /// The game's time on PlayStation as the hours to its platinum, rounded; nil where it says
     /// something else. PSN counts all the time in a game, so a game played on after the platinum
-    /// does not count, nor does a time under an hour (a list earned with a save from elsewhere).
+    /// does not count, nor one PSN has not counted the platinum's own session of yet, nor a time under an hour (a list earned with a save from elsewhere).
     public static func hours(playTime: TimeInterval?, lastPlayed: Date?, platinumAt: Date?) -> Double? {
         guard let playTime, let lastPlayed, let platinumAt,
-              lastPlayed.timeIntervalSince(platinumAt) <= 24 * 3600 else { return nil }
+              (0...24 * 3600).contains(lastPlayed.timeIntervalSince(platinumAt)) else { return nil }
         let hours = (playTime / 3600).rounded()
         return range.contains(hours) ? hours : nil
     }

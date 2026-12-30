@@ -30,7 +30,8 @@ branch: claude/platinum-ratings
 
 > 2b. Difficulty ratings. When you rate how hard a platinum was, the app sends Platina's server your rating, the
 > hours it took, the game's name, the number of its trophy list and how many trophies it has, with a code made from
-> your PlayStation account number. The code keeps one rating per account; the number itself is not sent. Others see
+> your PlayStation account number. The code keeps one rating per account; the number itself is not sent. We store that code
+> and the installation key only in a scrambled form that cannot be tied to the account without the server's key. Others see
 > only the number of ratings and, from five of them, the average. Ratings are kept until you delete them: change
 > or remove one on the game's page, or delete all in Settings › Privacy. Deleting the app or signing out does not
 > delete them. When you open a game, the app asks the server for its ratings by the number of its trophy list,
@@ -39,7 +40,8 @@ branch: claude/platinum-ratings
 > 2б. Оценки сложности. Когда вы оцениваете, насколько сложной была платина, приложение отправляет на сервер
 > Platina вашу оценку, часы, название игры, номер её списка трофеев и число трофеев, а вместе с ними код,
 > сделанный из номера вашего аккаунта PlayStation. Код нужен, чтобы от аккаунта была одна оценка; сам номер не
-> отправляется. Другие видят только число оценок, а с пяти оценок среднее. Оценки хранятся, пока вы их не
+> отправляется. Код и ключ установки мы храним только в изменённом виде, который без ключа сервера не связать с аккаунтом. Другие
+> видят только число оценок, а с пяти оценок среднее. Оценки хранятся, пока вы их не
 > удалите: одну можно изменить или убрать на экране игры, все сразу в Настройках › Конфиденциальность. Удаление
 > приложения и выход из аккаунта их не удаляют. Когда вы открываете игру, приложение спрашивает у сервера
 > её оценки по номеру списка трофеев, без кода.

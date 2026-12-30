@@ -23,6 +23,8 @@ struct RatePlatinumsView: View {
     @State private var advancing: Task<Void, Never>?
     /// The person corrects the hours of this game: it waits for "Next".
     @State private var isHeld = false
+    /// The game has just changed under the finger: "Don't remember" stands where "Next" was.
+    @State private var isSettling = false
 
     /// Long enough to read what the others say.
     private static let pause: Duration = .milliseconds(1400)
@@ -58,6 +60,11 @@ struct RatePlatinumsView: View {
                     }
                 }
             }
+        }
+        .task(id: index) {
+            isSettling = true
+            try? await Task.sleep(for: .milliseconds(500))
+            isSettling = false
         }
         .task {
             await app.ratings.restore()
@@ -131,7 +138,7 @@ struct RatePlatinumsView: View {
                     if rated.contains(game.id) {
                         DSButton(String(localized: "rating.deck.next"), fullWidth: true) { go(to: index + 1) }
                     } else {
-                        DSButton(String(localized: "rating.deck.skip"), appearance: .secondary, role: .neutral, fullWidth: true) {
+                        DSButton(String(localized: "rating.deck.skip"), appearance: .secondary, role: .neutral, fullWidth: true, isDisabled: isSettling) {
                             app.ratings.skip(gameId: game.id)
                             go(to: index + 1)
                         }

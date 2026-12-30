@@ -501,12 +501,12 @@ final class AppModel {
     func signOut() async {
         await sessions.end()
         await alerts.turnOff()
+        await ratings.flush()
         try? await client.signOut()
         try? store.eraseCache()
         // An outfit this account's trophies opened.
         UserDefaults.standard.removeObject(forKey: PlatiCreature.choiceKey)
         AIConsent.forget()
-        ratings.reset()
         UserDefaults.standard.removeObject(forKey: RatingInvite.doneKey)
         SpotlightIndex.eraseAll()
         sync.reset()

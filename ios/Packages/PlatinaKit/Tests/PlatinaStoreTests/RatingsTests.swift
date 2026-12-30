@@ -58,13 +58,11 @@ struct RatingsTests {
     private let server = FakeRatings()
     private let store: LibraryStore
     private let ratings: RatingsService
-    private let defaults: UserDefaults
 
     init() async throws {
         store = LibraryStore(container: try LibraryStore.makeContainer(inMemory: true))
         await LibrarySync(client: PSNDemo.client(language: "en-US"), store: store).sync(force: true)
-        defaults = try #require(UserDefaults(suiteName: "RatingsTests-\(UUID().uuidString)"))
-        ratings = RatingsService(store: store, transport: server, defaults: defaults)
+        ratings = RatingsService(store: store, transport: server)
     }
 
     private func platinumGame() throws -> GameRecord {
@@ -138,10 +136,26 @@ struct RatingsTests {
         #expect(try store.rating(all[0].id)?.difficulty == .easy)
         #expect(try store.rating(all[1].id)?.difficulty == .medium)
         #expect(try store.rating(all[1].id)?.hours == 20)
-        server.own = []
-        ratings.reset()
+        // Asked once: a vote taken back here does not come back from there.
+        ratings.takeBack(gameId: all[1].id)
         await ratings.restore()
-        #expect(defaults.string(forKey: "ratings.restoredVoter")?.count == 64)
+        #expect(try store.rating(all[1].id)?.difficulty == nil)
+        #expect(try store.profile()?.ratingsRestoredAt != nil)
+    }
+
+    @Test("Hours PSN had not counted yet join the vote after a sync")
+    func lateHours() async throws {
+        let game = try platinumGame()
+        let platinum = try #require(game.platinumTrophy?.earnedAt)
+        game.lastPlayed = platinum - 7200
+        #expect(ratings.playedHours(game) == nil)
+        ratings.rate(.hard, hours: nil, gameId: game.id)
+        await ratings.refresh()
+        #expect(server.kept[game.id]?.hours == nil)
+        game.lastPlayed = platinum + 600
+        game.playSeconds = 38 * 3600
+        await ratings.refresh()
+        #expect(server.kept[game.id]?.hours == 38)
     }
 
     @Test("A game's numbers are asked once a day")

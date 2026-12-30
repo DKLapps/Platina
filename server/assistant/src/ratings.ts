@@ -8,7 +8,8 @@
 //
 // Everything but the GET carries an App Attest assertion over its body. The voter is a code the app
 // makes of the PSN account's number (SHA-256), so an account votes once for a game from any phone;
-// the number itself never comes here. That the platinum is earned the app checks, not the server.
+// the number itself never comes here. The votes keep an HMAC of the code and of the install's key, so
+// the stored votes alone lead to nobody. That the platinum is earned the app checks, not the server.
 //
 // All votes live in one SQLite-backed Durable Object. A game has an id of our own (`work`): the
 // trophy lists of its regions and of PS4 and PS5 lead to it, by the list's id first, then by the
@@ -65,6 +66,14 @@ export type Authenticate = (request: Request, bytes: Uint8Array) => Promise<stri
 
 const isVoter = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
+/** What is kept in place of a code: the same for the same code, and worth nothing without the server's
+ * secret. With another TOKEN_KEY the votes would lose their owners: it is made once. */
+async function seal(secret: string, value: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(`ratings:${secret}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** A vote as it came, or undefined: nothing in it is trusted. */
 export function parseVote(value: unknown): Vote | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -84,7 +93,7 @@ export async function handleRatings(request: Request, env: Env, authenticate: Au
   if (url.pathname !== "/v1/ratings" && !isMine) return null;
   if (isMine ? request.method !== "POST" : !["GET", "POST", "DELETE"].includes(request.method)) return fail(405, "method");
   const ratings = env.RATINGS;
-  if (!ratings) return fail(503, "ratings_unavailable");
+  if (!ratings || !env.TOKEN_KEY) return fail(503, "ratings_unavailable");
   const call = (name: string, payload: unknown) =>
     ratings.get(ratings.idFromName("all"), { locationHint: "weur" }).fetch(`https://ratings/${name}`, {
       method: "POST",
@@ -114,15 +123,17 @@ export async function handleRatings(request: Request, env: Env, authenticate: Au
   if (caller instanceof Response) return caller;
   if (!isVoter(body.voter)) return fail(400, "invalid", { reason: "voter" });
 
-  if (isMine) return pass(await call("mine", { voter: body.voter }));
+  const voter = await seal(env.TOKEN_KEY, `voter:${body.voter}`);
+
+  if (isMine) return pass(await call("mine", { voter }));
   if (request.method === "DELETE") {
     if (body.game !== undefined && (typeof body.game !== "string" || !isValidGameId(body.game))) return fail(400, "invalid", { reason: "game" });
-    return pass(await call("remove", { voter: body.voter, game: body.game }));
+    return pass(await call("remove", { voter, game: body.game }));
   }
   if (!Array.isArray(body.votes) || body.votes.length === 0 || body.votes.length > RATINGS.maxGames) return fail(400, "invalid", { reason: "votes" });
   const votes = body.votes.map(parseVote);
   if (!votes.every((vote): vote is Vote => vote !== undefined)) return fail(400, "invalid", { reason: "votes" });
-  return pass(await call("vote", { caller, voter: body.voter, votes }));
+  return pass(await call("vote", { caller: caller === "dev" ? caller : await seal(env.TOKEN_KEY, `caller:${caller}`), voter, votes }));
 }
 
 // MARK: - The book of votes
@@ -228,9 +239,12 @@ export class RatingsBook {
 
     this.storage.transactionSync(() => {
       for (const vote of votes) {
-        // A second vote for the same game, from its other list too, takes the first one's place.
+        // A second vote for the same game, from its other list too, takes the first one's place; the
+        // hours stay where the new one has none.
         this.storage.sql.exec(
-          "INSERT OR REPLACE INTO votes (work, voter, list, difficulty, hours, caller, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          `INSERT INTO votes (work, voter, list, difficulty, hours, caller, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (work, voter) DO UPDATE SET list = excluded.list, difficulty = excluded.difficulty,
+              hours = COALESCE(excluded.hours, hours), caller = excluded.caller, at = excluded.at`,
           this.workFor(vote), voter, vote.game, vote.difficulty, vote.hours ?? null, caller, this.now(),
         );
       }
@@ -247,13 +261,28 @@ export class RatingsBook {
     // Without the trophies two games of one name (a remake and its original) would become one.
     const key = nameKey(vote.name);
     const name = vote.shape && key ? `${key}|${vote.shape}` : undefined;
-    let work = this.work(vote.game);
-    if (work === undefined && name) work = this.rows<{ work: number }>("SELECT work FROM names WHERE name = ?", name)[0]?.work;
+    const named = name ? this.rows<{ work: number }>("SELECT work FROM names WHERE name = ?", name)[0]?.work : undefined;
+    let work = this.work(vote.game) ?? named;
+    // Met under two names before anything tied them together: one game from here on.
+    if (work !== undefined && named !== undefined && named !== work) this.merge(named, work);
     if (work === undefined) work = this.rows<{ id: number }>("INSERT INTO works (name) VALUES (?) RETURNING id", vote.name.trim())[0]!.id;
     this.storage.sql.exec("INSERT OR IGNORE INTO lists (list, work) VALUES (?, ?)", vote.game, work);
     // The same list under its Russian name: another way to find it.
     if (name) this.storage.sql.exec("INSERT OR IGNORE INTO names (name, work) VALUES (?, ?)", name, work);
     return work;
+  }
+
+  /** Moves a game's lists, names and votes to another id; of an account's two votes the later stays. */
+  private merge(from: number, to: number): void {
+    const { sql } = this.storage;
+    sql.exec(
+      `DELETE FROM votes WHERE work = ? AND voter IN (SELECT a.voter FROM votes a JOIN votes b ON a.voter = b.voter
+        WHERE a.work = ? AND b.work = ? AND b.at >= a.at)`,
+      from, from, to,
+    );
+    sql.exec("DELETE FROM votes WHERE work = ? AND voter IN (SELECT voter FROM votes WHERE work = ?)", to, from);
+    for (const table of ["votes", "lists", "names"]) sql.exec(`UPDATE ${table} SET work = ? WHERE work = ?`, to, from);
+    sql.exec("DELETE FROM works WHERE id = ?", from);
   }
 
   private summaries(games: string[]): RatingSummary[] {
