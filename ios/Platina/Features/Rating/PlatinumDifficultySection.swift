@@ -14,10 +14,17 @@ struct PlatinumDifficultySection: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @Query private var records: [PlatinumRatingRecord]
     @Query private var estimates: [PlatinumEstimateRecord]
     /// The person has asked to rate, or to change their rating.
-    @State private var isRating = false
+    @State private var isRating = ScreenshotDemo.screen == .ratingOpen
+    /// The question closes by itself after the answer.
+    @State private var closing: Task<Void, Never>?
+    /// The person corrects the hours: the question waits for "Done".
+    @State private var isHeld = false
+    /// The question was opened over a rating given before: it can be taken back.
+    @State private var isChange = false
 
     init(game: GameRecord) {
         self.game = game
@@ -31,9 +38,9 @@ struct PlatinumDifficultySection: View {
     private var estimate: PlatinumEstimate? { estimates.first?.estimate }
     private var canRate: Bool { game.isPlatinumEarned && app.ratings.isAvailable }
 
-    /// Something to say: the players' votes, Stratege's numbers, or the question.
+    /// Something to say: the players' average, Stratege's numbers, or the question.
     private var isShown: Bool {
-        game.definedPlatinum > 0 && ((summary?.count ?? 0) > 0 || estimate != nil || canRate)
+        game.definedPlatinum > 0 && (summary?.average != nil || estimate != nil || canRate)
     }
 
     var body: some View {
@@ -74,7 +81,8 @@ struct PlatinumDifficultySection: View {
             (PlatinumDifficulty(average: average).title, String(localized: "rating.outOf \(RatingText.average(average))")),
             summary.hours.map { hours in
                 (String(localized: "game.stat.hours \(Int(hours.median.rounded()))"),
-                 String(localized: "rating.hours.usual \(Int(hours.low.rounded())) \(Int(hours.high.rounded()))"))
+                 String(localized: "rating.hours.to") + "\n"
+                    + String(localized: "rating.hours.usual \(Int(hours.low.rounded())) \(Int(hours.high.rounded()))"))
             }
         )
         DifficultyBars(levels: summary.levels)
@@ -100,8 +108,8 @@ struct PlatinumDifficultySection: View {
     private func numbers(_ first: (value: String, caption: String)?, _ second: (value: String, caption: String)?) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: AppSpacing.md) {
-                if let first { number(first).frame(maxWidth: .infinity, alignment: .leading) }
-                if let second { number(second).frame(maxWidth: .infinity, alignment: .leading) }
+                if let first { number(first).fixedSize().frame(maxWidth: .infinity, alignment: .leading) }
+                if let second { number(second).fixedSize().frame(maxWidth: .infinity, alignment: .leading) }
             }
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 if let first { number(first) }
@@ -119,7 +127,6 @@ struct PlatinumDifficultySection: View {
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.Text.secondary)
         }
-        .fixedSize()
         .accessibilityElement(children: .combine)
     }
 
@@ -132,21 +139,37 @@ struct PlatinumDifficultySection: View {
                 Text("rating.question")
                     .font(AppTypography.bodyEmphasis)
                     .foregroundStyle(AppColors.Text.primary)
-                PlatinumRatingForm(game: game, ratings: app.ratings, place: .game)
-                if record?.difficulty != nil {
-                    DSButton(String(localized: "rating.takeBack"), appearance: .flat, role: .destructive, size: .small) {
-                        app.ratings.takeBack(gameId: game.id)
-                        isRating = false
+                PlatinumRatingForm(game: game, ratings: app.ratings, place: .game) {
+                    if !isHeld { closeSoon() }
+                } onCorrecting: {
+                    isHeld = true
+                    closing?.cancel()
+                }
+                HStack(spacing: AppSpacing.sm) {
+                    DSButton(
+                        record?.difficulty == nil ? String(localized: "common.cancel") : String(localized: "rating.done"),
+                        appearance: .secondary, role: .neutral, size: .small
+                    ) { close() }
+                    Spacer(minLength: 0)
+                    if isChange, record?.difficulty != nil {
+                        DSButton(String(localized: "rating.takeBack"), appearance: .flat, role: .destructive, size: .small) {
+                            app.ratings.takeBack(gameId: game.id)
+                            close()
+                        }
                     }
                 }
             }
+            .onDisappear { closing?.cancel() }
         } else if let own = record?.difficulty {
             HStack(spacing: AppSpacing.md) {
                 Text("rating.own \(own.title)")
                     .font(AppTypography.body)
                     .foregroundStyle(AppColors.Text.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                DSButton(String(localized: "rating.change"), appearance: .flat, size: .small) { isRating = true }
+                DSButton(String(localized: "rating.change"), appearance: .flat, size: .small) {
+                    isChange = true
+                    isRating = true
+                }
             }
         } else {
             DSButton(String(localized: "rating.rate"), appearance: .secondary, fullWidth: true) {
@@ -157,13 +180,31 @@ struct PlatinumDifficultySection: View {
             }
         }
     }
+
+    private func close() {
+        closing?.cancel()
+        isHeld = false
+        isChange = false
+        isRating = false
+    }
+
+    /// Long enough to see the answer taken; with VoiceOver by "Done".
+    private func closeSoon() {
+        closing?.cancel()
+        guard !isVoiceOverOn else { return }
+        closing = Task {
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            close()
+        }
+    }
 }
 
-/// How the votes spread over the levels: a bar and a number each.
+/// How the votes spread over the levels: a bar, its share of all the votes, and a number each.
 private struct DifficultyBars: View {
     let levels: [Int]
 
-    private var most: Int { max(levels.max() ?? 0, 1) }
+    private var total: Int { max(levels.reduce(0, +), 1) }
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: AppSpacing.md, verticalSpacing: AppSpacing.sm) {
@@ -172,7 +213,7 @@ private struct DifficultyBars: View {
                 GridRow {
                     Text(verbatim: level.title)
                         .foregroundStyle(AppColors.Text.secondary)
-                    LinearProgressBar(value: Double(count) / Double(most), animatesOnAppear: false)
+                    LinearProgressBar(value: Double(count) / Double(total), animatesOnAppear: false)
                     Text(verbatim: count.formatted())
                         .monospacedDigit()
                         .foregroundStyle(AppColors.Text.primary)

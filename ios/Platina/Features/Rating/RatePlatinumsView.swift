@@ -26,8 +26,10 @@ struct RatePlatinumsView: View {
     /// The game has just changed under the finger: "Don't remember" stands where "Next" was.
     @State private var isSettling = false
 
-    /// Long enough to read what the others say.
+    /// Long enough to read what the others say, from the moment it is there.
     private static let pause: Duration = .milliseconds(1400)
+    /// How many tenths of a second to wait for the server to say it.
+    private static let patience = 16
 
     private var current: PlatinumRatingDeck.Candidate? {
         guard let deck, deck.indices.contains(index) else { return nil }
@@ -113,7 +115,7 @@ struct RatePlatinumsView: View {
                         .foregroundStyle(AppColors.Text.primary)
                     PlatinumRatingForm(game: game, ratings: app.ratings, place: .deck) {
                         rated.insert(game.id)
-                        advance()
+                        advance(from: game.id)
                     } onCorrecting: {
                         isHeld = true
                         advancing?.cancel()
@@ -152,11 +154,15 @@ struct RatePlatinumsView: View {
     private static let artHeight: CGFloat = 180
 
     /// The next game by itself; with VoiceOver, or the hours in the middle of a correction, by the button.
-    private func advance() {
+    private func advance(from gameId: String) {
         advancing?.cancel()
         guard !isVoiceOverOn, !isHeld else { return }
         let next = index + 1
         advancing = Task {
+            for _ in 0..<Self.patience where !Task.isCancelled {
+                if let record = try? app.store.rating(gameId), record.isSent { break }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             try? await Task.sleep(for: Self.pause)
             guard !Task.isCancelled else { return }
             go(to: next)
@@ -176,15 +182,20 @@ struct RatePlatinumsView: View {
     private var ending: some View {
         EmptyState(
             icon: "checkmark.seal",
-            title: rated.isEmpty ? String(localized: "rating.deck.empty.title") : String(localized: "rating.deck.done.title"),
-            description: rated.isEmpty
-                ? String(localized: "rating.deck.empty.message")
-                : String(localized: "rating.deck.done.message \(rated.count)"),
+            title: endingText.title,
+            description: endingText.message,
             actionTitle: hasMore ? String(localized: "rating.deck.more") : String(localized: "common.close"),
             action: { if hasMore { deal() } else { dismiss() } }
         )
         .screenPadding()
         .frame(maxHeight: .infinity)
+    }
+
+    /// Thanks for the answers; without one, that there are more, or that none are left.
+    private var endingText: (title: String, message: String) {
+        if !rated.isEmpty { return (String(localized: "rating.deck.done.title"), String(localized: "rating.deck.done.message \(rated.count)")) }
+        if hasMore { return (String(localized: "rating.deck.skipped.title"), String(localized: "rating.deck.skipped.message")) }
+        return (String(localized: "rating.deck.empty.title"), String(localized: "rating.deck.empty.message"))
     }
 
     /// The next ten.

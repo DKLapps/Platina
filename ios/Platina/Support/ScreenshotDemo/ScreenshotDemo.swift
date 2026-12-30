@@ -36,7 +36,7 @@ enum ScreenshotDemo {
         switch screen {
         case .gameLight: "NPWR90008_00"
         // Starwake: its platinum is earned, and few have rated it.
-        case .ratingFew: "NPWR90002_00"
+        case .ratingFew, .ratingOpen: "NPWR90002_00"
         default: gameId
         }
     }
@@ -74,8 +74,8 @@ enum ScreenshotDemo {
         /// chat, Settings opened from it at the switch, and a walkthrough they asked to build.
         case consent, aisettings, aiguide
         /// Not in the store's frames: the players' ratings: on the platinum's moment once answered, on
-        /// a game's page (many votes, few), the set of old platinums.
-        case platinumRated, rating, ratingFew, rateDeck
+        /// a game's page (many votes, few, the question open), the set of old platinums.
+        case platinumRated, rating, ratingFew, ratingOpen, rateDeck
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -83,17 +83,17 @@ enum ScreenshotDemo {
         var tab: AppTab {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps, .aiguide: .path
-            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew: .games
+            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet, .consent, .aisettings: .plati
             case .profile, .settings, .plus, .shelf, .statistics, .journal, .day, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share, .platinumRated, .rateDeck: .profile
             }
         }
 
         /// The library opens Emberfall: on a phone over the list, on an iPad beside it.
-        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew].contains(self) }
+        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen].contains(self) }
 
         /// The game's page scrolled to what stands under its header.
-        var showsSections: Bool { [.guide, .rating, .ratingFew].contains(self) }
+        var showsSections: Bool { [.guide, .rating, .ratingFew, .ratingOpen].contains(self) }
 
         /// A phone shows the open game, not the list.
         var showsGameOnPhone: Bool { self != .library }

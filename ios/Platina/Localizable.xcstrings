@@ -10072,7 +10072,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%#@count@ from players who have it"
+            "value": "%#@count@ from platinum owners"
           },
           "substitutions": {
             "count": {
@@ -10100,7 +10100,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%#@count@ от тех, у кого она есть"
+            "value": "%#@count@ от обладателей платины"
           },
           "substitutions": {
             "count": {
@@ -10269,13 +10269,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every platinum is rated"
+            "value": "Nothing left to rate"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все платины оценены"
+            "value": "Больше нечего оценивать"
           }
         }
       }
@@ -10303,7 +10303,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%#@count@ to go until an average"
+            "value": "%#@count@ more and the average shows"
           },
           "substitutions": {
             "count": {
@@ -10331,7 +10331,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не хватает %#@count@ до среднего"
+            "value": "Ещё %#@count@, и появится средняя"
           },
           "substitutions": {
             "count": {
@@ -10342,7 +10342,7 @@
                   "few": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg оценок"
+                      "value": "%arg оценки"
                     }
                   },
                   "many": {
@@ -10354,7 +10354,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg оценки"
+                      "value": "%arg оценка"
                     }
                   },
                   "other": {
@@ -10438,19 +10438,70 @@
         }
       }
     },
+    "rating.deck.skipped.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can look at the next platinums."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно посмотреть следующие платины."
+          }
+        }
+      }
+    },
+    "rating.deck.skipped.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ratings yet"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока без оценок"
+          }
+        }
+      }
+    },
     "rating.deck.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your rarest platinums"
+            "value": "Platinum difficulty"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваши редкие платины"
+            "value": "Сложность платин"
+          }
+        }
+      }
+    },
+    "rating.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
           }
         }
       }
@@ -10596,23 +10647,6 @@
         }
       }
     },
-    "rating.hours.later": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We'll add your hours once PlayStation updates them."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Часы добавим, когда PlayStation их обновит."
-          }
-        }
-      }
-    },
     "rating.hours.own": {
       "extractionState": "manual",
       "localizations": {
@@ -10643,6 +10677,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "По данным PlayStation"
+          }
+        }
+      }
+    },
+    "rating.hours.set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Указать"
+          }
+        }
+      }
+    },
+    "rating.hours.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set your own"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставьте свои"
+          }
+        }
+      }
+    },
+    "rating.hours.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to the platinum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до платины"
+          }
+        }
+      }
+    },
+    "rating.hours.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours to the platinum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часы до платины"
           }
         }
       }
@@ -10687,13 +10789,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rate your platinums"
+            "value": "Rate your platinums' difficulty"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оцените свои платины"
+            "value": "Оцените сложность платин"
           }
         }
       }
@@ -10848,6 +10950,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "rating.private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Others see only the totals, never your name."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие увидят только общие цифры, без вашего имени."
           }
         }
       }

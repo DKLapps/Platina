@@ -20,7 +20,7 @@ final class ScreenshotCaptureTests: XCTestCase {
     /// The `extras` last and only when asked: Platina Pro's screen for App Review and the screens
     /// the store does not show.
     private static let screens = ["path", "game", "plati", "chapter", "session", "walkthrough", "guide", "profile", "library"] + extras
-    private static let extras = ["pro", "plus", "settings", "shelf", "statistics", "journal", "day", "profileEnd", "statisticsEnd", "settingsEnd", "trophy", "platinum", "year", "yearOne", "yearTwo", "yearLong", "yearMany", "yearSmall", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide", "platinumRated", "rating", "ratingFew", "rateDeck"]
+    private static let extras = ["pro", "plus", "settings", "shelf", "statistics", "journal", "day", "profileEnd", "statisticsEnd", "settingsEnd", "trophy", "platinum", "year", "yearOne", "yearTwo", "yearLong", "yearMany", "yearSmall", "bare", "crown", "hat", "taqiya", "dressed", "wardrobe", "closet", "pathPlain", "steps", "chapterFailed", "gameLight", "share", "consent", "aisettings", "aiguide", "platinumRated", "rating", "ratingFew", "rateDeck", "ratingOpen"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
