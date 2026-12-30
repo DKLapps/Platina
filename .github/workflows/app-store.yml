@@ -15,11 +15,11 @@ on:
         type: boolean
         default: false
       parts:
-        description: "info, texts, screenshots, age, review, rights, price, availability, subscriptions, submit (comma-separated)"
+        description: "info, texts, screenshots, age, review, rights, price, availability, subscriptions, build, submit (comma-separated)"
         required: false
         default: "info,texts,screenshots,age,review"
       build:
-        description: "With the submit part: the build number to pick and send to App Review"
+        description: "With the build part: the build number to pick for the version; with submit: to pick and send to App Review"
         required: false
         default: ""
       screenshots_run:
