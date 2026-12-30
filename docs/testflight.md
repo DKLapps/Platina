@@ -20,12 +20,9 @@ DesignKit X…» или «…generated before these files came…» и подс�
 1. В Xcode у целей **Platina** и **PlatinaWidgets** (Signing & Capabilities) — ваша команда
    (`SY2L2VMQP7` уже стоит), «Automatically manage signing». Xcode сам зарегистрирует
    App Group `group.dakacom.Platina` и iCloud-контейнер `iCloud.dakacom.Platina`.
-2. Плати (необязательно): впишите хост сервера в `ios/Config/Local.xcconfig` (файл не в git):
-   ```
-   PLATINA_ASSISTANT_HOST = platina-assistant.<аккаунт>.workers.dev
-   ```
-   Как поднять сервер — `server/assistant/README.md`. Без сервера всё остальное работает,
-   вкладка Плати объясняет, что сервер не настроен.
+2. Плати: хост сервера уже в `ios/Config/Platina.xcconfig`. Другой сервер — строкой
+   `PLATINA_ASSISTANT_HOST` в `ios/Config/Local.xcconfig` (файл не в git); как его поднять —
+   [server/assistant/README.md](../server/assistant/README.md). С пустым хостом всё остальное работает.
 3. Выберите iPhone и запустите (⌘R).
 
 Что проверить в первую очередь:
@@ -34,7 +31,8 @@ DesignKit X…» или «…generated before these files came…» и подс�
   «Войти по токену NPSSO» — войти в PlayStation Store в Safari, в том же Safari открыть
   страницу токена, скопировать ответ целиком и вставить;
 - первая синхронизация: игры PS5 и PS4 появляются, трофеи догружаются партиями;
-- сессия: запустить игру на консоли и открыть приложение, через три минуты Live Activity на экране блокировки, «Проверить трофеи»;
+- сессия: запустить игру на консоли и открыть приложение; Live Activity появляется на экране блокировки сразу
+  (или через три минуты, если приложение только что спрашивало PSN), «Проверить трофеи»;
 - виджеты «Путь к платине» и «Последний трофей» на домашнем экране;
 - Плати: вопрос в чате, гайд на экране игры.
 

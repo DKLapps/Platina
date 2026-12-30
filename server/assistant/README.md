@@ -17,7 +17,11 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `src/builds.ts` | сборщик (Durable Object): гайд, план или глава собираются до конца и без приложения, одна сборка на всех |
 | `src/guide.ts` | сборка гайда: вход для модели, `save_guide`, проверка, кэш |
 | `src/walkthrough.ts` | прохождение по главам: план, шаги главы, `web_fetch`, проверка, кэш |
+| `src/pagemedia.ts` | картинки и видео со страниц гайдов для шагов главы |
 | `src/stratege.ts` | поиск и разбор страницы Stratege.ru без модели |
+| `src/catalog.ts` | оценка платины со Stratege по названию игры ([docs/assistant.md](../../docs/assistant.md) §10) |
+| `src/pro.ts` | Platina Plus: проверка чека Apple, бесплатные лимиты (§2) |
+| `src/alerts.ts`, `watcher.ts`, `sony.ts`, `vault.ts`, `apns.ts`, `alerts-text.ts` | уведомления о трофеях: запросы, наблюдатель (Durable Object), вход в PSN, шифрование токенов, пуши, тексты (§9) |
 | `src/quota.ts`, `src/validate.ts` | квоты в KV, проверка тел запросов |
 | `src/appattest.ts`, `cbor.ts`, `der.ts`, `apple-root.ts` | App Attest (как в Tenra) |
 | `test/` | юнит-тесты (`npm test`), страницы Stratege в `test/fixtures/` |
@@ -29,7 +33,7 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 
 | Запрос | Что отвечает |
 |---|---|
-| `GET /v1/health` | `{ok, protocol, prompt, guide_prompt, walkthrough_prompt}` |
+| `GET /v1/health` | `{ok, protocol, prompt, guide_prompt, walkthrough_prompt, alerts}`; `alerts` — можно ли включить уведомления о трофеях |
 | `GET /v1/attest/challenge` | `{challenge}`: одноразовый, 5 минут |
 | `POST /v1/attest` | регистрирует ключ App Attest: `{keyId, attestation, challenge}` → `{ok, environment}` |
 | `POST /v1/turn` | один вызов модели чата, SSE: `text`, `tool`, `search`, `done`, `error` |
@@ -38,12 +42,17 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `POST /v1/walkthrough` | план прохождения (главы) из кэша или сборка: `progress` (`search`, `reading`, `writing`), `walkthrough` или `error` |
 | `POST /v1/walkthrough/chapter` | шаги главы (`chapterId`), так же: `chapter` или `error` (`no_walkthrough` — сначала план) |
 | `GET /v1/walkthrough/{id}[/chapter/{cid}]?language=ru` | план или шаги из кэша, или 404 |
+| `GET /v1/catalog/stratege?name=…&platform=PS5` | оценка платины со Stratege, без модели и без App Attest |
+| `POST /v1/alerts`, `DELETE /v1/alerts` | уведомления о трофеях: включить, выключить |
+| `PUT /v1/alerts/token` | новый push-токен устройства |
 
-`/v1/turn`, `POST /v1/guide` и `POST /v1/walkthrough[/chapter]` принимают только подписанные App Attest запросы
+`/v1/turn`, `POST /v1/guide`, `POST /v1/walkthrough[/chapter]` и `/v1/alerts*` принимают только подписанные App Attest запросы
 (`x-platina-key`, `x-platina-assertion`) или, пока задан секрет `DEV_TOKEN`, заголовок
 `x-platina-dev: <DEV_TOKEN>` (симулятор). Ошибки до потока: 400 `invalid` (с `reason`),
-401 `attest` (с `reason`; `unknown_key` — приложение делает новый ключ), 429 `quota`
-(`reason`: `monthly`, `daily` или `global`), 451 `region_unavailable`, 503 `disabled`.
+401 `attest` (с `reason`; `unknown_key` — приложение делает новый ключ), 402 `pro` (бесплатное
+кончилось; `reason`: `calls` или `games`), 429 `quota` (`reason`: `monthly`, `daily` или `global`), 451
+`region_unavailable`, 503 `disabled`. Без ключа APNs или `TOKEN_KEY` `/v1/alerts*` отвечает 503
+`alerts_unavailable`.
 
 ## Настройка (`wrangler.toml`, `[vars]`)
 
@@ -52,19 +61,24 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `ASSISTANT_ENABLED` | `true` | `false` — все ходы и гайды отвечают 503, модель не вызывается |
 | `ASSISTANT_MODEL`, `ASSISTANT_EFFORT` | `claude-haiku-5-5`, `low` | модель чата |
 | `GUIDE_MODEL`, `GUIDE_EFFORT` | `claude-sonnet-5-5`, `medium` | модель сборки гайдов |
+| `ASSISTANT_MAX_TOKENS`, `GUIDE_MAX_TOKENS` | `16000`, `32000` | предел ответа модели в чате и в сборке |
 | `GUIDE_MAX_SEARCHES` | `5` | веб-поисков на вызов модели гайда (`0` — гайд только по Stratege) |
 | `WALKTHROUGH_MAX_FETCHES` | `4` | страниц, которые вызов модели прохождения читает `web_fetch` |
 | `IMAGE_SOURCES` | `powerpyx.com,psnprofiles.com,stratege.ru,playstationtrophies.org` | сайты, чьи картинки может показать шаг (пусто — ни одной) |
 | `WEB_SEARCH_ENABLED`, `WEB_SEARCH_MAX_USES` | `true`, `3` | веб-поиск в чате и его лимит на вызов |
 | `MONTHLY_CALLS` | `3000` | вызовов модели на ключ App Attest в месяц |
+| `PRO_ENABLED` | `true` | `false` снимает бесплатные лимиты со всех |
+| `FREE_MONTHLY_CALLS`, `FREE_GAMES` | `60`, `1` | бесплатно: вызовов чата в месяц и игр со сборкой на установку; те же числа в `ProLimits` приложения |
+| `PRO_PRODUCTS`, `PRO_DEVICES` | обе подписки, `10` | продукты Platina Plus и сколько установок открывает одна подписка |
 | `DAILY_GUIDES` | `20` | сборок гайда, плана или главы на ключ в день (из кэша бесплатно) |
 | `GLOBAL_DAILY_CALLS` | `3000` | всех вызовов за день — предохранитель трат |
 | `GUIDE_CALL_WEIGHT` | `50` | сколько вызовов в `GLOBAL_DAILY_CALLS` весит одна сборка гайда |
 | `BLOCKED_COUNTRIES` | `RU,BY` | страны, где Anthropic не работает → 451 |
 | `APP_ID` | `SY2L2VMQP7.dakacom.Platina` | Team ID + bundle id для App Attest |
 
-Секреты (не в файлах): `ANTHROPIC_API_KEY`, необязательный `DEV_TOKEN`. KV: `ATTEST`
-(ключи App Attest), `QUOTA` (счётчики), `GUIDES` (гайды, планы и главы прохождений на 30 дней, разобранный
+Секреты (не в файлах): `ANTHROPIC_API_KEY`, необязательный `DEV_TOKEN`; для уведомлений о трофеях —
+`APNS_KEY_P8` и `APNS_KEY_ID` (ключ APNs) и `TOKEN_KEY` (деплой создаёт его сам, один раз). KV: `ATTEST`
+(ключи App Attest), `QUOTA` (счётчики, установки подписок, бесплатные игры), `GUIDES` (гайды, планы и главы прохождений на 30 дней, разобранный
 Stratege на 14 дней).
 
 Новая модель или лимит — правка `wrangler.toml` и деплой. Изменение промпта — новый
@@ -90,6 +104,8 @@ Stratege на 14 дней).
      (`openssl rand -hex 24`); тот же токен — в Debug-конфигурацию приложения
      (`PlatinaAssistantDevToken` в Info.plist через xcconfig). Без него симулятор к серверу
      не пройдёт, а деплой удалит старый `DEV_TOKEN` с Worker'а;
+   - `APNS_KEY_P8` (текст файла `.p8` целиком), `APNS_KEY_ID` — ключ APNs из аккаунта разработчика
+     Apple; без них нет уведомлений о трофеях;
    - `ANTHROPIC_EVAL_API_KEY` — по желанию, ключ «Platina eval».
 5. **KV-пространства.** Actions → Assistant server → Run workflow → action `setup`. Он
    создаст `platina-assistant-attest`, `-quota`, `-guides` (если их нет) и напечатает их id.
@@ -127,6 +143,9 @@ npx wrangler dev          # локально; секреты — в .dev.vars (�
 Eval (тратит кредиты, только вручную): `ANTHROPIC_API_KEY=<ключ eval> npm run eval -- --models
 claude-haiku-5-5 --effort low --yes` или Actions → action `eval`. Без `--yes` печатает только
 оценку стоимости. Отчёт — `eval/out/<время>/summary.md`.
+
+Action `probe` показывает, что `web_fetch` отдаёт со страницы гайда: текст, адреса картинок, id видео
+YouTube (два вызова модели).
 
 ## Стоимость
 

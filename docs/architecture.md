@@ -12,9 +12,9 @@ ios/
 │   │                           игры и трофеи в поиске iPhone, переход в игру или трофей)
 │   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
 │   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
-│   │                           Trophy, Session, Plati, Profile, Friends, YearInReview, Settings
-│   │                           (шестерёнка в профиле: аккаунт, спойлеры), SignIn, Onboarding,
-│   │                           Share, Widgets
+│   │                           Trophy, Session, Journal (журнал по дням), Plati, Pro (Platina
+│   │                           Plus), Profile, Friends, YearInReview, Settings (шестерёнка в
+│   │                           профиле: аккаунт, спойлеры), SignIn, Onboarding, Share, Widgets
 │   ├── Support/                цвета приложения, тексты, кэш картинок (`PhotoCache`)
 │   ├── Localizable.xcstrings   строки: русский (основной) и английский, плюс ключи DesignKit
 │   └── Platina.entitlements    App Group (виджеты), iCloud (данные человека), пуши CloudKit

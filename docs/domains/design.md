@@ -4,19 +4,19 @@
 | Где | Компоненты |
 |---|---|
 | Кнопки, формы, настройки | `DSButton`, `FormSection` + `UniversalRow` |
-| Библиотека игр | `CardList`, `ThumbnailCard`, `RemotePhoto`, `ChipPicker`, `UniversalFilterButton`, `.dsSearchSuggestions` |
-| Прогресс | `ProgressRing`, `LinearProgressBar`, `ProgressRingTileGrid`, `ProportionBar` (доли типов трофеев) |
-| Трофеи | `AchievementMedal`, `AchievementTile`, `AchievementProgressRow`; крупный кубок — `TrophyCupPicture`, полка платин — `PlatinumGrid`, кубки с числами — `CupCounts`: картинки PlayStation, не `TrophyCup` DesignKit; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
-| Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `ScoreCard` (сложность), `InfoTip` (откуда цифра) |
-| Дорожная карта | `StepTracker`, `ChecklistRow`, `ChecklistSummaryRow` |
+| Библиотека игр | `CardList`, `ThumbnailRow` + `MetaLine`, `RemotePhoto`, `ChipPicker` |
+| Прогресс | `ProgressRing`, `LinearProgressBar` |
+| Трофеи | `ThumbnailRow` с картинкой трофея, у скрытого — `AchievementMedal`; крупный кубок — `TrophyCupPicture`, полка платин — `PlatinumGrid`, кубки с числами — `CupCounts`: картинки PlayStation, не `TrophyCup` DesignKit; тип и дата получения текстом — `AppColors.readable` / `Status.positiveText` (металлы на серой карточке читались 2,1–3,6:1) |
+| Экран игры | `.heroBackground(clearHeight:picture:)` + `.heroScrollEdge(isHeroUnderBar:)`, `ChipPicker` (разделы), `SegmentedPicker` (все, осталось, получены), `StatsStrip`, `InfoTip` (откуда цифра) |
+| Дорожная карта и главы | `ChecklistRow`, `ChecklistSummaryRow`, `.completionMoment` |
 | Подсказки и гайды | `ArticleBody`, `ExpandableText`, `StatusBanner` (пропускаемый), `RecommendationBox` |
-| Сессия | `RelativeTime(.clock)`, `ChecklistRow`, `.completionMoment`, `.celebration`, `.sparkleBurst` |
-| Журнал | `CardList` с `JournalRow` (своё: знает `JournalDay`), `CalendarHeatmap` |
-| Статистика | `StatsStrip`, `SegmentedPicker`, `MiniBars` (карточка в профиле) |
+| Сессия | `RelativeTime(.clock)`, `ChecklistRow`, `SearchablePicker` (цели), `MessageBanner` (новый трофей), `.celebration` |
+| Журнал | `CardList` с `JournalRow` (своё: знает `JournalDay`) |
+| Статистика | `StatsStrip`, `SegmentedPicker`, `CalendarHeatmap`, `MiniBars` (карточка в профиле) |
 | Чат | `ParticleCreature` (через `PlatiCreature`: вещи по дню), `CreatureTabLabel`, `MessageBubble(markdown:)`, `MessageComposer`, `TypingIndicator`, `SuggestionChips`, `ConversationDivider`, `.thinkingShimmer` |
 | Гардероб Плати | `PickerCarousel`, `ParticleCreature(accessory:)` |
-| Состояния | скелетоны `<Name>Skeleton` + `.skeletonReveal`, `EmptyState`, `MessageBanner` |
-| Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet`, `AuroraBackground` |
+| Состояния | скелетоны `<Name>Skeleton`, `SkeletonReveal`, `EmptyState`, `StatusBanner`, `MessageBanner`, `NoticeCard` |
+| Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet` |
 | Итоги года | `StoryPlayer`, `StoryStage`, `StoryCaption`, `StoryFigure`, `StoryBars` |
 | Трофеи в «Статистике» | `BarChart` и `HeroValueChart` в `TrophyChartCard` |
 | Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
@@ -25,9 +25,6 @@
 Чего в DesignKit нет и что, по правилам DesignKit, надо будет добавить туда отдельными PR
 (с общими названиями, страницей в Gallery и снапшотами):
 
-- Медаль трофея четырёх типов (бронза, серебро, золото, платина) — скорее всего стиль
-  `AchievementMedal`, а не новый компонент.
-- Строка счётчиков трофеев по типам (`🏆 1 · 12 · 30 · 48`) — возможно `StatsStrip` со стилем.
 - Цвета бронзы, серебра, золота и платины как токены (или палитра в приложении через
   `AppColors.readable` / `pale`).
 - Вариант подписки с ценой (`ProPlanCard`), таблица «сейчас и Plus» (`ProComparison`) и низ экрана с

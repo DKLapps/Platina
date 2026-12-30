@@ -48,7 +48,8 @@ Markdown-текст, а не блоки `render_reply`.
   used, limit}`.
 - **Platina Plus** (решения 2026-12-21-platina-pro и 2026-12-24-platina-plus-name; в коде и на сервере `Pro`): приложение шлёт в каждом подписанном запросе
   заголовок `x-platina-pro` — JWS текущей транзакции подписки StoreKit 2
-  (`Transaction.currentEntitlements`, `jwsRepresentation`) или пустую строку без подписки.
+  (`Transaction.currentEntitlements`, а если список пуст, последняя транзакция тарифа: `ProEntitlement`;
+  `jwsRepresentation`) или пустую строку без подписки.
   Сервер (`src/pro.ts`) проверяет цепочку x5c до Apple Root CA G3 (`src/apple-root.ts`), OID
   листа и промежуточного, подпись ES256, `bundleId` (`dakacom.Platina`), продукт из
   `PRO_PRODUCTS`, отзыв и срок (`expiresDate` плюс сутки). Одна подписка — до `PRO_DEVICES` (10)
@@ -405,7 +406,7 @@ PlayStationTrophies), читает одну-две страницы `web_fetch` 
 ## 9. Уведомления о трофеях: `/v1/alerts` (1.1)
 
 Пуш о каждом трофее, даже когда приложение не запущено (решение владельца 2026-11-25,
-docs/plans/2026-11-25-platina-1.1-design.md). Включает сам человек (Настройки →
+[дизайн 1.1](archive/plans/2026-11-25-platina-1.1-design.md)). Включает сам человек (Настройки →
 «Уведомления о трофеях»): только тогда у сервера появляется **свой** доступ к PSN. Токены
 телефона на сервер по-прежнему не уходят: приложение из `npsso` входа просит у Sony второй код
 авторизации (`authorize`, как при входе) и отдаёт серверу только его; сервер меняет код на свою
@@ -441,7 +442,7 @@ docs/plans/2026-11-25-platina-1.1-design.md). Включает сам челов
 **APNs** (`src/apns.ts`): по токену (секреты `APNS_KEY_P8` — весь текст .p8, `APNS_KEY_ID`; команда
 `SY2L2VMQP7`, тема `dakacom.Platina`), JWT ES256 живёт 50 минут; `api.sandbox.push.apple.com` для
 сборок из Xcode, `api.push.apple.com` для TestFlight и App Store. В пуше, кроме текста,
-`gameId` и `trophyIds` (нажатие открывает игру), у платины `platinum: true`, у «войдите снова» —
+`gameId` и `trophyIds` (нажатие открывает трофей, если он один, иначе игру), у платины `platinum: true`, у «войдите снова» —
 `signIn: true`; `thread-id` — id игры.
 
 **Секреты** загружает `deploy`: `APNS_KEY_P8`, `APNS_KEY_ID` — из секретов репозитория;
