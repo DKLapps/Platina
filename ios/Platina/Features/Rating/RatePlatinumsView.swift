@@ -64,7 +64,8 @@ struct RatePlatinumsView: View {
         .task(id: index) {
             isSettling = true
             try? await Task.sleep(for: .milliseconds(500))
-            isSettling = false
+            // Cancelled: the next game is settling already.
+            if !Task.isCancelled { isSettling = false }
         }
         .task {
             await app.ratings.restore()
