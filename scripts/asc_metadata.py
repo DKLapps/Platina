@@ -35,9 +35,12 @@ EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADAT
 # "What's New"; the first version cannot have it (App Store Connect refuses the field).
 RELEASED = {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION",
             "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}
+# A subscription in one of these states was never sent to App Review.
+UNSENT = {"MISSING_METADATA", "READY_TO_SUBMIT"}
 WHATS_NEW_LIMIT = 4000
 ALL_PARTS = ["info", "texts", "screenshots", "age", "review", "rights", "price", "availability"]
-# "submit" is never in the default: it picks --build for the version and sends it to App Review.
+# "submit" is never in the default: it picks --build for the version and sends it to App Review;
+# "build" only picks it.
 # "subscriptions" is not either: Platina Pro's group, products, prices and free trial (made once).
 
 
@@ -109,7 +112,7 @@ def main():
     parser.add_argument("--apply", action="store_true", help="write to App Store Connect (otherwise only show)")
     parser.add_argument("--parts", default=",".join(ALL_PARTS), help="comma-separated: " + ",".join(ALL_PARTS))
     parser.add_argument("--frames", default=os.path.join(ROOT, "screenshots/store"))
-    parser.add_argument("--build", default="", help="with the submit part: the build number to send for review")
+    parser.add_argument("--build", default="", help="with the build or submit part: the build number")
     parser.add_argument("--metadata", default=os.path.join(ROOT, "appstore/metadata.json"))
     args = parser.parse_args()
     parts = [p.strip() for p in args.parts.split(",") if p.strip()]
@@ -640,11 +643,11 @@ def main():
 
     # MARK: Build and App Review submission
 
-    def submit_part():
+    def build_part():
         if not version:
-            raise RuntimeError("no version to submit")
+            raise RuntimeError("no version to pick a build for")
         if not args.build:
-            raise RuntimeError("submit needs a build number")
+            raise RuntimeError("a build number is needed")
         builds = asc.get("/v1/builds", **{"filter[app]": app["id"], "filter[version]": args.build,
                                           "filter[preReleaseVersion.version]": meta["versionString"]})["data"]
         if not builds:
@@ -660,6 +663,17 @@ def main():
                       {"data": {"type": "builds", "id": build["id"]}}, f"build {args.build} for {meta['versionString']}")
         else:
             print(f"  build {args.build} already chosen")
+
+    def submit_part():
+        # Apple takes an app's first subscriptions only with a version, sent on the App Store Connect
+        # site (docs/release.md, step 8): sent from here, the version would go without them.
+        names = {p["productId"] for p in meta["subscriptions"]["products"]}
+        for group in pages(f"/v1/apps/{app['id']}/subscriptionGroups"):
+            for product in pages(f"/v1/subscriptionGroups/{group['id']}/subscriptions"):
+                if product["attributes"]["productId"] in names and product["attributes"].get("state") in UNSENT:
+                    raise RuntimeError(f"{product['attributes']['productId']} was never reviewed: send the version with the "
+                                       "subscriptions on the App Store Connect site (docs/release.md, step 8)")
+        build_part()
         made = asc.write("POST", "/v1/reviewSubmissions", {"data": {
             "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
             "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}}, "new review submission")
@@ -678,7 +692,7 @@ def main():
              "rights": ("Copyright, content rights", rights_part), "price": ("Price", price_part),
              "availability": ("Countries", availability_part),
              "subscriptions": ("Subscriptions", subscriptions_part),
-             "submit": ("Build and App Review", submit_part)}
+             "build": ("Build", build_part), "submit": ("Build and App Review", submit_part)}
     for part in parts:
         asc.step(*steps[part])
 
