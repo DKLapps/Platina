@@ -44,6 +44,9 @@
 | `paywall` | шаг экрана Platina Plus | `paywall_step`, `paywall_source`, `paywall_plan` |
 | `pro_purchased` | куплена Platina Plus | `plan`: `monthly`, `annual`; `trial` |
 | `session_started` | сессия началась сама: игра запущена на консоли, приложение открыто (`SessionTracker.onStarted`); записи журнала по времени PSN не считаются | |
+| `rating_shown` | на экране вопрос о сложности платины (§3.9 [screens.md](screens.md)) или приглашение к десятке | `place`: `moment`, `deck`, `invite`, `game` |
+| `rating_given` | платина оценена; изменение оценки не считается | `place`: `moment`, `deck`, `game` |
+| `rating_deck_closed` | десятка старых платин закрыта | `rated`: `0`, `1-4`, `5-9`, `10+` |
 | `app_error` | ошибка, без текста | `area`: `sign_in`, `session_expired`, `sync`, `plati`, `purchase`; `reason`, тип и код |
 | `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) | |
 

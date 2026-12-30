@@ -19,6 +19,7 @@
 | Платина | `MomentOverlay` через `MomentPresenter`, `TrophyCupPicture`, `ShareCardSheet` |
 | Итоги года | `StoryPlayer`, `StoryStage`, `StoryCaption`, `StoryFigure`, `StoryBars` |
 | Трофеи в «Статистике» | `BarChart` и `HeroValueChart` в `TrophyChartCard` |
+| Сложность платины | `DSButton` в ряд (`DifficultyPicker`, своё: знает ступени), `LinearProgressBar`, `ProfileCard`, `PinnedBar` |
 | Platina Plus | `SelectionIndicator` + `.selectionOutline` (варианты), `Grid` на `.cardStyle()` (таблица), `PinnedBar` (своё: закреплённый низ), `StatusBanner` |
 | Первый запуск | `ThumbnailRow` + `LinearProgressBar` (пример), `PinnedBar`, `PromptSheet` (вопрос об уведомлениях) |
 

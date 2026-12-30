@@ -22,6 +22,7 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `src/catalog.ts` | оценка платины со Stratege по названию игры ([docs/assistant.md](../../docs/assistant.md) §10) |
 | `src/pro.ts` | Platina Plus: проверка чека Apple, бесплатные лимиты (§2) |
 | `src/alerts.ts`, `watcher.ts`, `sony.ts`, `vault.ts`, `apns.ts`, `alerts-text.ts` | уведомления о трофеях: запросы, наблюдатель (Durable Object), вход в PSN, шифрование токенов, пуши, тексты (§9) |
+| `src/ratings.ts` | оценки сложности платин от игроков: запросы и все голоса (Durable Object с SQLite), [§11](../../docs/assistant.md) |
 | `src/quota.ts`, `src/validate.ts` | квоты в KV, проверка тел запросов |
 | `src/appattest.ts`, `cbor.ts`, `der.ts`, `apple-root.ts` | App Attest (как в Tenra) |
 | `test/` | юнит-тесты (`npm test`), страницы Stratege в `test/fixtures/` |
@@ -45,8 +46,10 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `GET /v1/catalog/stratege?name=…&platform=PS5` | оценка платины со Stratege, без модели и без App Attest |
 | `POST /v1/alerts`, `DELETE /v1/alerts` | уведомления о трофеях: включить, выключить |
 | `PUT /v1/alerts/token` | новый push-токен устройства |
+| `GET /v1/ratings?ids=…` | сложность платин по оценкам игроков, без App Attest |
+| `POST /v1/ratings`, `POST /v1/ratings/mine`, `DELETE /v1/ratings` | оценить, свои оценки, убрать одну или все |
 
-`/v1/turn`, `POST /v1/guide`, `POST /v1/walkthrough[/chapter]` и `/v1/alerts*` принимают только подписанные App Attest запросы
+`/v1/turn`, `POST /v1/guide`, `POST /v1/walkthrough[/chapter]` `/v1/alerts*` и `/v1/ratings` (кроме `GET`) принимают только подписанные App Attest запросы
 (`x-platina-key`, `x-platina-assertion`) или, пока задан секрет `DEV_TOKEN`, заголовок
 `x-platina-dev: <DEV_TOKEN>` (симулятор). Ошибки до потока: 400 `invalid` (с `reason`),
 401 `attest` (с `reason`; `unknown_key` — приложение делает новый ключ), 402 `pro` (бесплатное
