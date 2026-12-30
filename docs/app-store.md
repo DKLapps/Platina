@@ -155,7 +155,7 @@ Inter (из DesignKit той версии, с которой собираетс�
 | 3 | Глава | Не упустите / ни трофея | Never miss / a missable |
 | 4 | Сессия | Играйте сессиями / с целями | Play in sessions / with goals |
 | 5 | Прохождение | Вся игра / по главам | The whole game, / chapter by chapter |
-| 6 | Гайд | Сложность, часы, / пропускаемое | Difficulty, hours, / missables |
+| 6 | Гайд | Сложность, часы, / что легко упустить | Difficulty, hours, / missables |
 | 7 | Путь | Шаг за шагом / к платине | Step by step / to platinum |
 | 8 | Библиотека | Вся библиотека / в одном месте | Your whole library / in one place |
 | 9 | Профиль | Ваши кубки / и платины | Your trophies / and platinums |

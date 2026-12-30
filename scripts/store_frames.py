@@ -48,7 +48,7 @@ FRAMES = [
     ("chapter", {"ru": ("Не упустите", "ни трофея"), "en": ("Never miss", "a missable")}, VIOLET, "missable"),
     ("session", {"ru": ("Играйте сессиями", "с целями"), "en": ("Play in sessions", "with goals")}, ROSE, None),
     ("walkthrough", {"ru": ("Вся игра", "по главам"), "en": ("The whole game,", "chapter by chapter")}, PLASMA, None),
-    ("guide", {"ru": ("Сложность, часы,", "пропускаемое"), "en": ("Difficulty, hours,", "missables")}, INDIGO, None),
+    ("guide", {"ru": ("Сложность, часы,", "что легко упустить"), "en": ("Difficulty, hours,", "missables")}, INDIGO, None),
     ("path", {"ru": ("Шаг за шагом", "к платине"), "en": ("Step by step", "to platinum")}, VIOLET, None),
     ("library", {"ru": ("Вся библиотека", "в одном месте"), "en": ("Your whole library", "in one place")}, AMBER, None),
     ("profile", {"ru": ("Ваши кубки", "и платины"), "en": ("Your trophies", "and platinums")}, PLASMA, None),

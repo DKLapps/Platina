@@ -70,6 +70,22 @@ print(next((t["identifier"] for t in json.load(sys.stdin)["devicetypes"] if t["n
   done
 }
 
+# The store's status bar: 9:41, full battery and signal.
+store_status_bar() {
+  xcrun simctl status_bar "$1" override --time "9:41" --batteryState discharging --batteryLevel 100 \
+    --cellularMode active --cellularBars 4 --wifiBars 3 2>/dev/null || true
+}
+
+# The simulator's own language: an iPad's status bar writes the date in it, not in the app's.
+system_language() {
+  xcrun simctl spawn "$1" defaults write "Apple Global Domain" AppleLanguages -array "$2"
+  xcrun simctl spawn "$1" defaults write "Apple Global Domain" AppleLocale -string "$3"
+  xcrun simctl shutdown "$1"
+  xcrun simctl boot "$1"
+  xcrun simctl bootstatus "$1" -b >/dev/null
+  store_status_bar "$1"
+}
+
 for device in $DEVICES; do
   if [[ "$device" == small ]]; then picked=$(small_device); else picked=$(pick_device "$device"); fi
   if [[ -z "$picked" ]]; then
@@ -82,9 +98,7 @@ for device in $DEVICES; do
   echo "━━━ $device: ${picked#*|} ━━━"
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
-  # The store's status bar: 9:41, full battery and signal.
-  xcrun simctl status_bar "$udid" override --time "9:41" --batteryState discharging --batteryLevel 100 \
-    --cellularMode active --cellularBars 4 --wifiBars 3 2>/dev/null || true
+  store_status_bar "$udid"
 
   for appearance in $APPEARANCES; do
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
@@ -97,6 +111,7 @@ for device in $DEVICES; do
     esac
     result="$RESULTS_ROOT/$device-$language$suffix.xcresult"
     echo "▶ $language $appearance"
+    [[ "$device" != ipad ]] || system_language "$udid" "$language" "$locale"
     # A slow machine's simulator sometimes does not launch the app: one more try for that alone.
     for attempt in 1 2; do
       rm -rf "$result"
