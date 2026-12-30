@@ -59,13 +59,15 @@ public struct PlatinumRatingSummary: Equatable, Sendable {
 public enum PlatinumHours {
     public static let range: ClosedRange<Double> = 1...5000
 
-    /// The game's time on PlayStation as the hours to its platinum, rounded; nil where it says
+    /// The game's time on PlayStation as the hours to its platinum; nil where it says
     /// something else. PSN counts all the time in a game, so a game played on after the platinum
-    /// does not count, nor one PSN has not counted the platinum's own session of yet, nor a time under an hour (a list earned with a save from elsewhere).
+    /// does not count, nor one PSN has not counted the platinum's own session of yet, nor a time under
+    /// an hour (a list earned with a save from elsewhere).
     public static func hours(playTime: TimeInterval?, lastPlayed: Date?, platinumAt: Date?) -> Double? {
         guard let playTime, let lastPlayed, let platinumAt,
               (0...24 * 3600).contains(lastPlayed.timeIntervalSince(platinumAt)) else { return nil }
-        let hours = (playTime / 3600).rounded()
+        // Whole hours, as the shelf and the game's page count them.
+        let hours = (playTime / 3600).rounded(.down)
         return range.contains(hours) ? hours : nil
     }
 

@@ -28,7 +28,7 @@ struct PlatinumRatingTests {
 
     @Test("PlayStation's time counts as the platinum's only if the game was left with it")
     func hours() {
-        let played = 38.4 * 3600
+        let played = 38.9 * 3600
         #expect(PlatinumHours.hours(playTime: played, lastPlayed: platinum + 3600, platinumAt: platinum) == 38)
         // Played on for a month: the time says more than the platinum took.
         #expect(PlatinumHours.hours(playTime: played, lastPlayed: platinum + 30 * day, platinumAt: platinum) == nil)

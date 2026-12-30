@@ -10960,13 +10960,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Others see only the totals, never your name."
+            "value": "Others see only the totals."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Другие увидят только общие цифры, без вашего имени."
+            "value": "Другим видны только общие цифры."
           }
         }
       }
