@@ -81,9 +81,12 @@ struct ProfileView: View {
                     if let profile = profiles.first, let stats {
                         PlayerCard(profile: profile, earned: stats.earned, isPlus: app.pro.isPro)
                         // On an iPad or a Mac window the cards stand beside the shelf and the journal.
+                        // One stack: the main column is a single view, or each one becomes a column.
                         AdaptiveColumns {
-                            shelfSection(stats)
-                            journalSection
+                            VStack(alignment: .leading, spacing: AppSpacing.xl) {
+                                shelfSection(stats)
+                                journalSection
+                            }
                         } side: {
                             yearCard
                             friendsCard

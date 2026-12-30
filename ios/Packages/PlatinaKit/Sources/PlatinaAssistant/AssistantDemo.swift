@@ -40,7 +40,7 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
             let reply = Self.text(
                 language,
                 "You're in chapter 6, The Citadel Gate, two steps done. Ahead: the Gate Sentinel and two more Ember Shards, which make 33 of 40. Mira's quest and the golden carp are already yours, so the point of no return is safe to pass.",
-                "Вы в главе 6 «Врата Цитадели», два шага позади. Впереди Страж врат и ещё два осколка углей — будет 33 из 40. Задание Миры и золотой карп у вас уже есть, так что точку невозврата можно проходить спокойно."
+                "Вы в главе 6 «Врата Цитадели», два шага позади. Впереди Страж врат и ещё два осколка углей, будет 33 из 40. Задание Миры и золотой карп у вас уже есть, так что точку невозврата можно проходить спокойно."
             )
             events = [.text(reply), .done(AssistantTurnDone(content: [["type": "text", "text": .string(reply)]], stopReason: "end_turn"))]
         } else {
@@ -50,7 +50,7 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
                 "text": .string(Self.text(
                     language,
                     "Before the Citadel there is a choice tied to a hidden trophy. Step 6 says which, on a tap.",
-                    "Перед Цитаделью будет выбор, связанный со скрытым трофеем. Какой — в шаге 6, по нажатию."
+                    "Перед Цитаделью будет выбор, связанный со скрытым трофеем. Какой именно, скажет шаг 6, по нажатию."
                 )),
             ]
             let checklist: JSONValue = [
@@ -130,7 +130,7 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
                 missableTrophies: 3, glitchedTrophies: 0, difficultyAffects: false,
                 overview: t(
                     "One careful playthrough with a save before the Citadel. The bosses ask for patience more than skill; the shards and echoes are the long part.",
-                    "Одно внимательное прохождение с сохранением перед Цитаделью. Боссы требуют скорее терпения, чем мастерства; дольше всего — осколки и отзвуки."
+                    "Одно внимательное прохождение с сохранением перед Цитаделью. Боссы требуют скорее терпения, чем мастерства; дольше всего собирать осколки и отзвуки."
                 )
             ),
             steps: [
@@ -178,8 +178,8 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
             language: language,
             generatedAt: generatedAt,
             overview: t(
-                "Eight chapters and a DLC. Three trophies can be lost: Mira's quest, the golden carp and a choice at the Citadel's gate; everything else waits for the cleanup.",
-                "Восемь глав и дополнение. Потерять можно три трофея: задание Миры, золотого карпа и выбор у ворот Цитадели; всё остальное ждёт зачистки."
+                "Seven chapters and a DLC. Three trophies can be lost: Mira's quest, the golden carp and a choice at the Citadel's gate; everything else waits for the cleanup.",
+                "Семь глав и дополнение. Потерять можно три трофея: задание Миры, золотого карпа и выбор у ворот Цитадели; всё остальное ждёт зачистки."
             ),
             playthroughs: 1,
             chapters: [
@@ -206,7 +206,7 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
             ],
             cleanup: t(
                 "- Ember Shards: the map marks the regions where some are left.\n- The 12 Echoes: listen at shrines at night.\n- Cartographer: the last fog is in the Blackwood's north.",
-                "- Осколки углей: карта отмечает области, где они ещё остались.\n- 12 отзвуков: слушайте у святилищ ночью.\n- «Картограф»: последний туман — на севере Чёрного леса."
+                "- Осколки углей: карта отмечает области, где они ещё остались.\n- 12 отзвуков: слушайте у святилищ ночью.\n- «Картограф»: последний туман на севере Чёрного леса."
             ),
             sources: sources(language)
         )
@@ -229,11 +229,11 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
                 ), sourceId: "s1"),
                 .init(id: "s2", kind: .path, text: t(
                     "Climb the watchtower by the wall and kick down the ladder: a shortcut back to the camp.",
-                    "Поднимитесь на сторожевую башню у стены и сбросьте лестницу — короткий путь к лагерю."
+                    "Поднимитесь на сторожевую башню у стены и сбросьте лестницу: это короткий путь к лагерю."
                 ), sourceId: "s1"),
                 .init(id: "s3", kind: .boss, text: t(
                     "**The Gate Sentinel.** Stay close and parry his second swing; at half health he calls hounds, kill them first.",
-                    "**Страж врат.** Держитесь вплотную и парируйте второй удар; на половине здоровья он зовёт гончих — сначала их."
+                    "**Страж врат.** Держитесь вплотную и парируйте второй удар; на половине здоровья он зовёт гончих, сначала убейте их."
                 ), sourceId: "s1"),
                 .init(id: "s4", kind: .collectible, text: t(
                     "In the guardhouse after the fight, on the top shelf behind the barrels.",
@@ -245,7 +245,7 @@ public struct AssistantDemoTransport: AssistantTransport, WalkthroughTransport {
                 ), sourceId: "s1"),
                 .init(id: "s6", kind: .choice, text: t(
                     "Captain Oren asks you to swear the oath. **Refuse** it for *Oathbreaker*; save first to see the other answer.",
-                    "Капитан Орен просит принести клятву. **Откажитесь** — это «Клятвопреступник»; сохранитесь, чтобы увидеть другой ответ."
+                    "Капитан Орен просит принести клятву. **Откажитесь**, это «Клятвопреступник»; сохранитесь, чтобы увидеть другой ответ."
                 ), trophyIds: [10], spoiler: true, sourceId: "s1"),
                 .init(id: "s7", kind: .pointOfNoReturn, text: t(
                     "Once you enter the Citadel, Varn and the Mere close until the ending.",

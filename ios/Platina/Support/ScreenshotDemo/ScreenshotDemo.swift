@@ -14,6 +14,11 @@ import PlatinaAssistant
 enum ScreenshotDemo {
     static let isOn = ProcessInfo.processInfo.arguments.contains("-ScreenshotDemo")
 
+    /// A message's time: on the pictures the status bar's 9:41, else its own.
+    static func chatTime(_ date: Date) -> Date {
+        isOn ? Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: date) ?? date : date
+    }
+
     /// The game of the screenshots: Emberfall, and the chapter the player is in.
     static let gameId = AssistantDemoTransport.gameId
     static var chapterId: String { screen == .chapterFailed ? "c7" : AssistantDemoTransport.currentChapterId }
