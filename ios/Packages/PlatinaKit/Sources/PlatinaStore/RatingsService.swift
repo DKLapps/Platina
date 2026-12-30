@@ -190,7 +190,7 @@ extension GameRecord {
     var trophyShape: String? {
         let base = trophies.filter { $0.groupId == "default" }
         guard !base.isEmpty else { return nil }
-        return [TrophyType.bronze, .silver, .gold].map { type in String(base.count { $0.type == type }) }.joined(separator: "-")
+        return [TrophyType.bronze, .silver, .gold].map { type in String(base.count(where: { $0.type == type })) }.joined(separator: "-")
     }
 }
 #endif
