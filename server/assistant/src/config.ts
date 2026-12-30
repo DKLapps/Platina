@@ -37,6 +37,8 @@ export interface Env {
   BUILDS: DurableObjectNamespace;
   /** Trophy watchers, one per install (docs/assistant.md §9). */
   WATCHERS?: DurableObjectNamespace;
+  /** The players' ratings of platinums, one for everyone (docs/assistant.md §11). */
+  RATINGS?: DurableObjectNamespace;
   /** Secret: 32 bytes in Base64 sealing the watchers' PSN tokens (made once by the deploy). */
   TOKEN_KEY?: string;
   /** Secrets: the APNs auth key (.p8) and its id. */

@@ -33,6 +33,8 @@ final class AppModel {
     let catalog: CatalogService
     /// Stratege's hours and difficulty of the platinums to chase: "quick platinums", Plati's advice.
     let estimates: PlatinumEstimateService
+    /// The players' ratings of platinums (docs/assistant.md §11).
+    let ratings: RatingsService
     /// Trophy notifications from Plati's server, the app closed or not (docs/assistant.md §9).
     let alerts = TrophyAlerts.shared
     /// Platina Pro, the subscription: lifts Plati's free limits on the server.
@@ -99,6 +101,7 @@ final class AppModel {
         let lookupClient = ScreenshotDemo.isOn ? nil : AssistantConfig.serverURL.map { CatalogLookupClient(baseURL: $0) }
         catalog = CatalogService(client: client, store: store, lookupClient: lookupClient)
         estimates = PlatinumEstimateService(store: store, client: lookupClient)
+        ratings = RatingsService(store: store, transport: Self.ratingsTransport())
         assistant = AssistantService(
             store: store,
             sessions: sessions,
@@ -131,6 +134,7 @@ final class AppModel {
             writeWidgets()
             SpotlightIndex.update(store: store)
             Task { await self.estimates.refresh() }
+            Task { await self.ratings.refresh() }
         }
         sessions.onChange = { [weak self] session in
             self?.updateLiveActivity(session)
@@ -390,6 +394,16 @@ final class AppModel {
         return nil
     }
 
+    /// The ratings' server, with Plati's signature: a vote comes from the real app (nil: unavailable).
+    private static func ratingsTransport() -> (any RatingsTransport)? {
+        if ScreenshotDemo.isOn { return DemoRatings() }
+        guard let url = AssistantConfig.serverURL else { return nil }
+        if AssistantAttestation.isSupported {
+            return RatingsClient(baseURL: url, signer: AssistantAttestation(baseURL: url))
+        }
+        return AssistantConfig.devToken.map { RatingsClient(baseURL: url, signer: DevTokenSigner(token: $0)) }
+    }
+
     func endSession() async {
         isShowingSession = false
         await sessions.end()
@@ -492,6 +506,8 @@ final class AppModel {
         // An outfit this account's trophies opened.
         UserDefaults.standard.removeObject(forKey: PlatiCreature.choiceKey)
         AIConsent.forget()
+        ratings.reset()
+        UserDefaults.standard.removeObject(forKey: RatingInvite.doneKey)
         SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()

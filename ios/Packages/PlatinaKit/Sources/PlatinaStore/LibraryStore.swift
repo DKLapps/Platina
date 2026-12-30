@@ -13,7 +13,7 @@ public final class LibraryStore {
     public static let cacheModels: [any PersistentModel.Type] = [
         GameRecord.self, TrophyRecord.self, TrophyGroupRecord.self, ProfileRecord.self, TitleLinkRecord.self,
         GuideRecord.self, WalkthroughRecord.self, ChapterRecord.self, FriendRecord.self, FriendTitleRecord.self,
-        PlatinumEstimateRecord.self,
+        PlatinumEstimateRecord.self, PlatinumRatingRecord.self,
     ]
     public static let userModels: [any PersistentModel.Type] = [
         GamePlanRecord.self, PlaySessionRecord.self, NoteRecord.self, ConversationRecord.self,
@@ -133,6 +133,81 @@ public final class LibraryStore {
         }
         context.insert(PlatinumEstimateRecord(gameId: gameId, found: found, estimate: estimate, urlString: url, checkedAt: date))
         try context.save()
+    }
+
+    // MARK: Ratings of platinums
+
+    public func rating(_ gameId: String) throws -> PlatinumRatingRecord? {
+        var descriptor = FetchDescriptor<PlatinumRatingRecord>(predicate: #Predicate { $0.gameId == gameId })
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
+    public func ratings() throws -> [PlatinumRatingRecord] {
+        try context.fetch(FetchDescriptor<PlatinumRatingRecord>())
+    }
+
+    private func ratingToWrite(_ gameId: String) throws -> PlatinumRatingRecord {
+        if let existing = try rating(gameId) { return existing }
+        let record = PlatinumRatingRecord(gameId: gameId)
+        context.insert(record)
+        return record
+    }
+
+    /// The person's vote, or nil to take it back: waits here until the server has it.
+    public func setRating(_ difficulty: PlatinumDifficulty?, hours: Double?, for gameId: String, at date: Date = .now) throws {
+        let record = try ratingToWrite(gameId)
+        guard record.difficulty != difficulty || record.hours != hours else { return }
+        record.difficultyRaw = difficulty?.rawValue
+        record.hours = difficulty == nil ? nil : hours
+        record.changedAt = date
+        record.isSent = false
+        record.isSkipped = false
+        try commit()
+    }
+
+    /// "I don't remember".
+    public func skipRating(for gameId: String) throws {
+        try ratingToWrite(gameId).isSkipped = true
+        try commit()
+    }
+
+    /// The server took these votes, unless they have changed since.
+    func ratingsSent(_ sent: [(gameId: String, changedAt: Date?)]) throws {
+        for (gameId, changedAt) in sent {
+            guard let record = try rating(gameId), record.changedAt == changedAt else { continue }
+            record.isSent = true
+        }
+        try commit()
+    }
+
+    public func saveRatings(_ summaries: [String: PlatinumRatingSummary], at date: Date = .now) throws {
+        for (gameId, summary) in summaries { try ratingToWrite(gameId).update(summary, at: date) }
+        try commit()
+    }
+
+    /// The person's votes from the server, on a new phone: what was changed here stays.
+    func restoreRatings(_ votes: [(gameId: String, difficulty: PlatinumDifficulty, hours: Double?)]) throws {
+        for vote in votes {
+            let record = try ratingToWrite(vote.gameId)
+            guard record.changedAt == nil else { continue }
+            record.difficultyRaw = vote.difficulty.rawValue
+            record.hours = vote.hours
+        }
+        try commit()
+    }
+
+    /// Every vote of the person's is gone from the server: from here too.
+    func forgetOwnRatings() throws {
+        for record in try ratings() {
+            record.difficultyRaw = nil
+            record.hours = nil
+            record.changedAt = nil
+            record.isSent = true
+            // The numbers counted the vote: asked again.
+            record.checkedAt = nil
+        }
+        try commit()
     }
 
     public func plans() throws -> [String: GamePlanStatus] {
@@ -324,6 +399,7 @@ public final class LibraryStore {
         for friend in try context.fetch(FetchDescriptor<FriendRecord>()) { context.delete(friend) }
         for title in try context.fetch(FetchDescriptor<FriendTitleRecord>()) { context.delete(title) }
         for estimate in try context.fetch(FetchDescriptor<PlatinumEstimateRecord>()) { context.delete(estimate) }
+        for rating in try context.fetch(FetchDescriptor<PlatinumRatingRecord>()) { context.delete(rating) }
         try context.save()
     }
 

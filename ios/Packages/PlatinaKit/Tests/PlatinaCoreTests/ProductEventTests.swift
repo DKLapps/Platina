@@ -33,6 +33,11 @@ import PSNKit
         }
     }
 
+    @Test func aSetOfRatingsCountsInWords() {
+        #expect([0, 1, 4, 5, 9, 10, 30].map { ProductEvent.ratingDeckClosed(rated: $0).properties["rated"] } == ["0", "1-4", "1-4", "5-9", "5-9", "10+", "10+"])
+        #expect(ProductEvent.ratingGiven(.moment).properties == ["place": "moment"])
+    }
+
     @Test func plansByProduct() {
         #expect(PaywallPlan(productId: "dakacom.Platina.pro.monthly") == .monthly)
         #expect(PaywallPlan(productId: "dakacom.Platina.pro.yearly") == .annual)
