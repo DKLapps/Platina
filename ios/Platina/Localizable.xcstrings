@@ -32,7 +32,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выполнено"
+            "value": "Готово"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собрано"
+            "value": "Готово"
           }
         }
       }
@@ -1340,30 +1340,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ban from commenting"
+            "value": "Ban author"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть автору комментарии"
+            "value": "Забанить автора"
           }
         }
       }
     },
-    "comments.ban.confirm": {
+    "comments.ban.confirm %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove all of this author's comments and ban them?"
+            "value": "Ban %@? All their comments will be removed. This can't be undone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убрать всё, что написал автор, и закрыть ему комментарии?"
+            "value": "Забанить %@? Все комментарии этого автора исчезнут, вернуть их нельзя."
           }
         }
       }
@@ -1380,7 +1380,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В бан"
+            "value": "Забанить"
           }
         }
       }
@@ -1402,6 +1402,23 @@
         }
       }
     },
+    "comments.banned.appeal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can't comment because the rules were broken. If it's a mistake, contact us."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вам закрыли комментарии за нарушение правил. Если это ошибка, напишите нам."
+          }
+        }
+      }
+    },
     "comments.block": {
       "extractionState": "manual",
       "localizations": {
@@ -1419,6 +1436,23 @@
         }
       }
     },
+    "comments.block.confirm %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block %@? You won't see their comments. You can unblock them in Settings."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировать %@? Комментарии автора у вас пропадут. Вернуть можно в Настройках."
+          }
+        }
+      }
+    },
     "comments.block.done %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1432,6 +1466,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Комментарии от %@ вы больше не увидите"
+          }
+        }
+      }
+    },
+    "comments.block.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировать"
           }
         }
       }
@@ -1476,7 +1527,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nobody has written yet. Tell others what to know."
+            "value": "No comments yet. Share a tip."
           }
         },
         "ru": {
@@ -1544,7 +1595,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Write what will help those going for the platinum after you."
+            "value": "Share a tip for the next platinum hunter."
           }
         },
         "ru": {
@@ -1793,19 +1844,19 @@
         }
       }
     },
-    "comments.more": {
+    "comments.more %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment actions"
+            "value": "Actions for the comment by %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Действия с комментарием"
+            "value": "Действия с комментарием %@"
           }
         }
       }
@@ -1861,6 +1912,23 @@
         }
       }
     },
+    "comments.remove.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this comment for everyone? This can't be undone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать комментарий у всех? Вернуть его нельзя."
+          }
+        }
+      }
+    },
     "comments.remove.short": {
       "extractionState": "manual",
       "localizations": {
@@ -1884,13 +1952,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment removed"
+            "value": "Comment hidden or removed"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Комментарий удалён"
+            "value": "Комментарий скрыт или удалён"
           }
         }
       }
@@ -1969,13 +2037,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Author blocked"
+            "value": "Blocked by"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Автора заблокировали"
+            "value": "Заблокировали автора"
           }
         }
       }
@@ -1986,13 +2054,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hidden for you. We are passing the report on."
+            "value": "Thanks. It's hidden for you, and we'll review it."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Комментарий скрыт у вас, жалобу передаём"
+            "value": "Спасибо. Комментарий скрыт у вас, мы его проверим."
           }
         }
       }
@@ -2111,7 +2179,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Согласен"
+            "value": "Принимаю"
           }
         }
       }
@@ -2128,7 +2196,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Согласен, отправить"
+            "value": "Принять и отправить"
           }
         }
       }
@@ -2213,7 +2281,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Увидели нарушение, пожалуйтесь"
+            "value": "Увидели нарушение? Пожалуйтесь"
           }
         }
       }
@@ -2258,13 +2326,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We remove it and ban the author"
+            "value": "Zero tolerance: we remove it and ban the author"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Такое удаляем, а автору закрываем комментарии"
+            "value": "Такое не терпим: удаляем и баним автора"
           }
         }
       }
@@ -5961,7 +6029,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пояснение: %@"
+            "value": "Подробнее: %@"
           }
         }
       }
@@ -5979,7 +6047,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пояснение"
+            "value": "Подробнее"
           }
         }
       }
@@ -14029,7 +14097,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По плану"
+            "value": "В пределах плана"
           }
         }
       }
@@ -14047,7 +14115,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "сверх лимита"
+            "value": "сверх"
           }
         }
       }
@@ -16065,7 +16133,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отвечаю"
+            "value": "Говорю"
           }
         }
       }

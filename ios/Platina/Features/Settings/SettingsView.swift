@@ -33,7 +33,7 @@ struct SettingsView: View {
 
     /// The policy names this group: «Настройки › Конфиденциальность».
     private static let privacyId = "privacy"
-    private static let supportURL = URL(string: "https://dklapps.github.io/Platina/support.html")!
+    static let supportURL = URL(string: "https://dklapps.github.io/Platina/support.html")!
 
     var body: some View {
         ScrollViewReader { proxy in

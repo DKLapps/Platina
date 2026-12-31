@@ -45,6 +45,17 @@ public final class CommentsService {
         let reason: CommentReport
     }
 
+    /// A comment not sent yet.
+    public struct Draft: Equatable, Sendable {
+        public let text: String
+        public let answered: GameComment?
+
+        public init(text: String = "", answered: GameComment? = nil) {
+            self.text = text
+            self.answered = answered
+        }
+    }
+
     public static let maxLength = 500
     /// How long a thread stays fresh.
     static let freshFor: TimeInterval = 5 * 60
@@ -65,8 +76,8 @@ public final class CommentsService {
     @ObservationIgnored private var reported: [Int]
     @ObservationIgnored private var unsent: [Report]
     @ObservationIgnored private var sendingReports: Task<Void, Never>?
-    /// What was being written when its screen closed.
-    @ObservationIgnored private var drafts: [String: String] = [:]
+    /// What was being written when its screen closed, and whom it answers.
+    @ObservationIgnored private var drafts: [String: Draft] = [:]
 
     private static let rulesKey = "comments.rulesAccepted"
     private static let blockedKey = "comments.blocked"
@@ -197,16 +208,18 @@ public final class CommentsService {
 
     // MARK: Writing
 
-    public func draft(for gameId: String) -> String { drafts[gameId] ?? "" }
-    public func keepDraft(_ text: String, for gameId: String) { drafts[gameId] = text }
+    public func draft(for gameId: String) -> Draft { drafts[gameId] ?? Draft() }
+    public func keepDraft(_ draft: Draft, for gameId: String) { drafts[gameId] = draft }
 
     public func acceptRules() {
         hasAcceptedRules = true
         defaults.set(true, forKey: Self.rulesKey)
     }
 
-    /// Writes a comment, or an answer to one. Throws `CommentRefusal` where the server does not take it.
-    public func write(_ text: String, about gameId: String, answering target: GameComment? = nil) async throws {
+    /// Writes a comment, or an answer to one, and gives it back as it stands in the thread. Throws
+    /// `CommentRefusal` where the server does not take it.
+    @discardableResult
+    public func write(_ text: String, about gameId: String, answering target: GameComment? = nil) async throws -> GameComment {
         guard let transport, let me, let about = about(gameId) else { throw AssistantServerError.notConfigured }
         let hasPlatinum = (try? store.game(gameId))?.isPlatinumEarned == true
         do {
@@ -214,6 +227,7 @@ public final class CommentsService {
                 voter: me.voter, name: me.name, about: about, platinum: hasPlatinum, text: text, to: target?.id
             ))
             change(gameId) { $0.add(comment, answering: target?.id) }
+            return comment
         } catch CommentRefusal.banned {
             standing = CommentStanding(banned: true, moderator: standing?.moderator ?? false, waiting: standing?.waiting)
             throw CommentRefusal.banned

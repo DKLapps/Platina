@@ -42,7 +42,9 @@ struct ReportedCommentsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var reports: [ReportedComment]?
     @State private var isFailed = false
-    @State private var banned: ReportedComment?
+    @State private var question: CommentQuestion?
+    /// The reports whose decision is on its way.
+    @State private var deciding: Set<Int> = []
     @State private var actionError: String?
 
     var body: some View {
@@ -69,13 +71,12 @@ struct ReportedCommentsView: View {
         }
         .task { await load() }
         .messageBanner($actionError, type: .error)
-        .confirmationDialog(
-            Text("comments.ban.confirm"),
-            isPresented: Binding(get: { banned != nil }, set: { if !$0 { banned = nil } }),
-            titleVisibility: .visible,
-            presenting: banned
-        ) { report in
-            Button(String(localized: "comments.ban"), role: .destructive) { decide(report, .ban) }
+        .commentQuestion($question) { question in
+            switch question {
+            case .remove(let id): decide(id, .remove)
+            case .ban(let id, _): decide(id, .ban)
+            case .erase, .block: break
+            }
         }
     }
 
@@ -114,11 +115,12 @@ struct ReportedCommentsView: View {
             MetaLine(facts(report))
                 .font(AppTypography.caption)
             HStack(spacing: AppSpacing.sm) {
-                DSButton(String(localized: "comments.keep"), appearance: .secondary, role: .neutral, size: .small) { decide(report, .keep) }
-                DSButton(String(localized: "comments.remove.short"), appearance: .secondary, role: .destructive, size: .small) { decide(report, .remove) }
+                DSButton(String(localized: "comments.keep"), appearance: .secondary, role: .neutral, size: .small) { decide(report.id, .keep) }
+                DSButton(String(localized: "comments.remove.short"), appearance: .secondary, role: .destructive, size: .small) { question = .remove(report.id) }
                 Spacer(minLength: 0)
-                DSButton(String(localized: "comments.ban.short"), appearance: .flat, role: .destructive, size: .small) { banned = report }
+                DSButton(String(localized: "comments.ban.short"), appearance: .flat, role: .destructive, size: .small) { question = .ban(report.id, name: report.name) }
             }
+            .disabled(deciding.contains(report.id))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AppSpacing.lg)
@@ -143,14 +145,60 @@ struct ReportedCommentsView: View {
         }
     }
 
-    private func decide(_ report: ReportedComment, _ decision: CommentDecision) {
+    private func decide(_ id: Int, _ decision: CommentDecision) {
+        guard deciding.insert(id).inserted else { return }
         Task {
+            defer { deciding.remove(id) }
             do {
-                try await app.comments.decide(report.id, decision)
+                try await app.comments.decide(id, decision)
+                reports?.removeAll { $0.id == id }
                 await load()
+            } catch CommentRefusal.gone {
+                reports?.removeAll { $0.id == id }
             } catch {
                 actionError = CommentText.message(for: error)
             }
+        }
+    }
+}
+
+/// What cannot be taken back, or changes what the person sees, is asked about first.
+enum CommentQuestion: Equatable {
+    case erase(GameComment)
+    case block(GameComment)
+    /// The moderator's.
+    case remove(Int)
+    case ban(Int, name: String)
+
+    var title: String {
+        switch self {
+        case .erase: String(localized: "comments.delete.confirm")
+        case .block(let comment): String(localized: "comments.block.confirm \(comment.name)")
+        case .remove: String(localized: "comments.remove.confirm")
+        case .ban(_, let name): String(localized: "comments.ban.confirm \(name)")
+        }
+    }
+
+    var action: String {
+        switch self {
+        case .erase: String(localized: "comments.delete")
+        case .block: String(localized: "comments.block.short")
+        case .remove: String(localized: "comments.remove.short")
+        case .ban: String(localized: "comments.ban.short")
+        }
+    }
+}
+
+extension View {
+    /// Asks the question; its button answers it.
+    func commentQuestion(_ question: Binding<CommentQuestion?>, onConfirm: @escaping (CommentQuestion) -> Void) -> some View {
+        confirmationDialog(
+            Text(verbatim: question.wrappedValue?.title ?? ""),
+            isPresented: Binding(get: { question.wrappedValue != nil }, set: { if !$0 { question.wrappedValue = nil } }),
+            titleVisibility: .visible,
+            presenting: question.wrappedValue
+        ) { asked in
+            Button(asked.action, role: .destructive) { onConfirm(asked) }
         }
     }
 }

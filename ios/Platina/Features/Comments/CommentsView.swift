@@ -23,11 +23,13 @@ struct CommentsView: View {
     @State private var isShowingReports = ScreenshotDemo.screen == .reports
     @State private var isLoadingMore = false
     @State private var moreFailed = false
-    @State private var erased: GameComment?
-    @State private var banned: GameComment?
+    @State private var question: CommentQuestion?
+    /// The comment just sent: the thread goes to it.
+    @State private var sentId: Int?
     @State private var actionError: String?
     @State private var actionDone: String?
     @FocusState private var isWriting: Bool
+    @Environment(\.openURL) private var openURL
 
     private var comments: CommentsService { app.comments }
     private var thread: CommentsService.Conversation { comments.thread(gameId) }
@@ -35,27 +37,35 @@ struct CommentsView: View {
     private var isModerator: Bool { comments.standing?.moderator == true }
 
     var body: some View {
-        ScrollView {
-            content
-                .screenPadding()
-                .readableWidth()
-                .padding(.vertical, AppSpacing.lg)
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .screenPadding()
+                    .readableWidth()
+                    .padding(.vertical, AppSpacing.lg)
+            }
+            .dsRefreshable { await comments.load(gameId, force: true) }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .safeAreaBar(edge: .bottom) { composer }
+            .onChange(of: sentId) { _, id in
+                guard let id else { return }
+                withAnimation(AppAnimation.gentleSpring) { proxy.scrollTo(id, anchor: .center) }
+            }
         }
-        .dsRefreshable { await comments.load(gameId, force: true) }
-        .scrollDismissesKeyboard(.interactively)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
-        .safeAreaBar(edge: .bottom) { composer }
         .background(AppColors.Background.page)
         .navigationTitle(Text("comments.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .task {
-            draft = comments.draft(for: gameId)
+            let kept = comments.draft(for: gameId)
+            draft = kept.text
+            answered = kept.answered
             ProductAnalytics.shared.capture(.commentsOpened)
             await comments.load(gameId)
             await comments.refreshStanding()
         }
-        .onDisappear { comments.keepDraft(draft, for: gameId) }
+        .onDisappear { comments.keepDraft(.init(text: draft, answered: trimmed.isEmpty ? nil : answered), for: gameId) }
         .sheet(isPresented: $isShowingRules) {
             CommentRulesSheet(name: comments.ownName ?? "PSN", sends: !trimmed.isEmpty) {
                 comments.acceptRules()
@@ -70,20 +80,16 @@ struct CommentsView: View {
         }
         .messageBanner($actionError, type: .error)
         .messageBanner($actionDone, type: .success)
-        .confirmationDialog(Text("comments.delete.confirm"), isPresented: isPresent($erased), titleVisibility: .visible, presenting: erased) { comment in
-            Button(String(localized: "comments.delete"), role: .destructive) {
-                act { try await comments.erase(comment, in: gameId) }
+        .commentQuestion($question) { question in
+            switch question {
+            case .erase(let comment): act { try await comments.erase(comment, in: gameId) }
+            case .block(let comment):
+                comments.block(authorOf: comment)
+                actionDone = String(localized: "comments.block.done \(comment.name)")
+            case .remove(let id): act { try await comments.decide(id, .remove) }
+            case .ban(let id, _): act { try await comments.decide(id, .ban) }
             }
         }
-        .confirmationDialog(Text("comments.ban.confirm"), isPresented: isPresent($banned), titleVisibility: .visible, presenting: banned) { comment in
-            Button(String(localized: "comments.ban"), role: .destructive) {
-                act { try await comments.decide(comment.id, .ban) }
-            }
-        }
-    }
-
-    private func isPresent(_ comment: Binding<GameComment?>) -> Binding<Bool> {
-        Binding(get: { comment.wrappedValue != nil }, set: { if !$0 { comment.wrappedValue = nil } })
     }
 
     // MARK: The thread
@@ -181,10 +187,11 @@ struct CommentsView: View {
                     } label: {
                         Text("comments.reply")
                             .foregroundStyle(AppColors.Text.action)
-                            .padding(.vertical, AppSpacing.xs)
+                            .frame(minWidth: AppIconSize.Tile.sm, minHeight: AppIconSize.Tile.sm, alignment: .leading)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .padding(.vertical, -AppSpacing.md)
                 }
             }
         }
@@ -202,7 +209,7 @@ struct CommentsView: View {
         Menu {
             if comment.author == comments.ownAuthor {
                 Button(role: .destructive) {
-                    erased = comment
+                    question = .erase(comment)
                 } label: {
                     Label(String(localized: "comments.delete"), symbol: "trash")
                 }
@@ -218,20 +225,19 @@ struct CommentsView: View {
                     Label(String(localized: "comments.report"), symbol: "flag")
                 }
                 Button {
-                    comments.block(authorOf: comment)
-                    actionDone = String(localized: "comments.block.done \(comment.name)")
+                    question = .block(comment)
                 } label: {
                     Label(String(localized: "comments.block"), symbol: "person.slash")
                 }
                 if isModerator {
                     Divider()
                     Button(role: .destructive) {
-                        act { try await comments.decide(comment.id, .remove) }
+                        question = .remove(comment.id)
                     } label: {
                         Label(String(localized: "comments.remove"), symbol: "trash")
                     }
                     Button(role: .destructive) {
-                        banned = comment
+                        question = .ban(comment.id, name: comment.name)
                     } label: {
                         Label(String(localized: "comments.ban"), symbol: "nosign")
                     }
@@ -239,10 +245,13 @@ struct CommentsView: View {
             }
         } label: {
             Icon("ellipsis", size: AppIconSize.sm, tint: .monochrome(AppColors.Text.secondary))
-                .frame(width: AppIconSize.xl, height: AppIconSize.lg)
+                .frame(width: AppIconSize.Tile.sm, height: AppIconSize.Tile.sm)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel(Text("comments.more"))
+        // A whole finger's room to tap, in the line's own height.
+        .padding(.vertical, -AppSpacing.md)
+        .padding(.trailing, -AppSpacing.md)
+        .accessibilityLabel(Text("comments.more \(comment.name)"))
     }
 
     /// Something done to a comment on the server; a banner says if it did not work.
@@ -258,10 +267,24 @@ struct CommentsView: View {
 
     // MARK: Writing
 
+    @ViewBuilder
     private var composer: some View {
+        Group {
+            if isBanned {
+                StatusBanner(String(localized: "comments.banned.appeal"), status: .warning) { openURL(SettingsView.supportURL) }
+            } else {
+                field
+            }
+        }
+        .screenPadding()
+        .readableWidth()
+        .padding(.bottom, AppSpacing.sm)
+    }
+
+    private var field: some View {
         MessageComposer(
             text: $draft,
-            placeholder: String(localized: isBanned ? "comments.banned" : answered == nil ? "comments.placeholder" : "comments.placeholder.reply"),
+            placeholder: String(localized: answered == nil ? "comments.placeholder" : "comments.placeholder.reply"),
             quote: answered.map { MessageQuote(title: String(localized: "comments.replyTo \($0.name)"), text: $0.text) },
             isSending: isSending,
             errorMessage: sendError,
@@ -272,10 +295,6 @@ struct CommentsView: View {
                 if comments.hasAcceptedRules { send() } else { isShowingRules = true }
             }
         )
-        .disabled(isBanned)
-        .screenPadding()
-        .readableWidth()
-        .padding(.bottom, AppSpacing.sm)
         .onChange(of: draft) { sendError = nil }
     }
 
@@ -290,10 +309,14 @@ struct CommentsView: View {
         Task {
             defer { isSending = false }
             do {
-                try await comments.write(text, about: gameId, answering: target)
-                draft = ""
-                answered = nil
-                isWriting = false
+                let sent = try await comments.write(text, about: gameId, answering: target)
+                // What was typed meanwhile stays.
+                if trimmed == text {
+                    draft = ""
+                    answered = nil
+                    isWriting = false
+                }
+                sentId = sent.id
                 ProductAnalytics.shared.capture(.commentSent(isReply: target != nil))
                 AccessibilityAnnouncer.announce(String(localized: "comments.sent"))
             } catch {

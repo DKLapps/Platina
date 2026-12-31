@@ -132,6 +132,17 @@ struct CommentsTests {
         #expect(comments.thread(gameId).count == 6)
     }
 
+    @Test("An answer not sent keeps whom it answers")
+    func keptDraft() async throws {
+        await comments.load(gameId)
+        let answered = try #require(comments.thread(gameId).comments.first)
+        comments.keepDraft(.init(text: "Try", answered: answered), for: gameId)
+        #expect(comments.draft(for: gameId) == .init(text: "Try", answered: answered))
+        #expect(comments.draft(for: "another") == .init())
+        comments.reset()
+        #expect(comments.draft(for: gameId) == .init())
+    }
+
     @Test("A refusal leaves the thread as it was; a ban is remembered")
     func refusal() async throws {
         await comments.load(gameId)

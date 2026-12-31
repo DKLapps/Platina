@@ -31,6 +31,7 @@ struct CommentRulesSheet: View {
                     }
                     FormSection {
                         UniversalRow(String(localized: "settings.privacyPolicy"), icon: "lock", accessory: .action { openURL(ProView.privacyURL) })
+                        UniversalRow(String(localized: "settings.support"), icon: "questionmark.circle", accessory: .action { openURL(SettingsView.supportURL) })
                     }
                 }
                 .screenPadding()
