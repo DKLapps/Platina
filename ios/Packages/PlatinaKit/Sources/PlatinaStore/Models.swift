@@ -28,6 +28,7 @@ extension GameRecord: AssignsChanges {}
 extension FriendRecord: AssignsChanges {}
 extension FriendTitleRecord: AssignsChanges {}
 extension TrophyRecord: AssignsChanges {}
+extension PlatinumRatingRecord: AssignsChanges {}
 extension TrophyGroupRecord: AssignsChanges {}
 extension ProfileRecord: AssignsChanges {}
 
@@ -314,6 +315,9 @@ public final class ProfileRecord {
     public var earnedGold: Int
     public var earnedPlatinum: Int
     public var lastSyncedAt: Date?
+    /// When the account's ratings came from the server (`RatingsService.restore`); here, so that a cache
+    /// started over asks for them again.
+    public var ratingsRestoredAt: Date?
 
     public init(summary: TrophySummary) {
         accountId = summary.accountId
@@ -393,6 +397,58 @@ public final class PlatinumEstimateRecord {
         guard found else { return nil }
         let value = PlatinumEstimate(difficulty: difficulty, hoursMin: hoursMin, hoursMax: hoursMax, averageHours: averageHours)
         return value.isEmpty ? nil : value
+    }
+}
+
+/// A platinum's difficulty (docs/assistant.md §11): the person's own vote, until the server has it
+/// and after, and what the other players say. Cache: a sent vote comes back from the server.
+@Model
+public final class PlatinumRatingRecord {
+    @Attribute(.unique) public var gameId: String
+
+    /// The person's vote, 1 to 5; nil: none, or taken back.
+    public var difficultyRaw: Int?
+    public var hours: Double?
+    /// When the vote was given, changed or taken back.
+    public var changedAt: Date?
+    /// The server has the vote as it is here.
+    public var isSent: Bool = true
+    /// "I don't remember": the set of old platinums does not ask again.
+    public var isSkipped: Bool = false
+
+    /// The players' numbers, as of `checkedAt` (nil: never asked).
+    public var count: Int = 0
+    public var average: Double?
+    public var levels: [Int] = []
+    public var hoursMedian: Double?
+    public var hoursLow: Double?
+    public var hoursHigh: Double?
+    public var checkedAt: Date?
+
+    public init(gameId: String) {
+        self.gameId = gameId
+    }
+
+    public var difficulty: PlatinumDifficulty? { difficultyRaw.flatMap(PlatinumDifficulty.init(rawValue:)) }
+
+    /// Nil until the server was asked.
+    public var summary: PlatinumRatingSummary? {
+        guard checkedAt != nil else { return nil }
+        var hours: PlatinumRatingSummary.Hours?
+        if let hoursMedian, let hoursLow, let hoursHigh {
+            hours = .init(median: hoursMedian, low: hoursLow, high: hoursHigh)
+        }
+        return PlatinumRatingSummary(count: count, average: average, levels: levels, hours: hours)
+    }
+
+    func update(_ summary: PlatinumRatingSummary, at date: Date) {
+        assign(\.count, summary.count)
+        assign(\.average, summary.average)
+        assign(\.levels, summary.levels)
+        assign(\.hoursMedian, summary.hours?.median)
+        assign(\.hoursLow, summary.hours?.low)
+        assign(\.hoursHigh, summary.hours?.high)
+        checkedAt = date
     }
 }
 

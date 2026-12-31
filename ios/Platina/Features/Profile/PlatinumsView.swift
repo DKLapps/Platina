@@ -11,12 +11,19 @@ import PlatinaStore
 struct PlatinumsView: View {
     let platinums: [EarnedTrophy]
     @Query private var games: [GameRecord]
+    @Environment(AppModel.self) private var app
     @State private var openedTrophy: String?
+    /// Some platinums are not rated yet: the card that opens the set.
+    @State private var hasUnrated = false
+    @State private var isRating = false
 
     var body: some View {
         let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.xxl) {
+                if hasUnrated {
+                    RatingInvite { isRating = true }
+                }
                 ForEach(PlatinumYear.make(platinums)) { year in
                     VStack(alignment: .leading, spacing: AppSpacing.lg) {
                         SectionHeader(String(year.id)) {
@@ -35,6 +42,12 @@ struct PlatinumsView: View {
         }
         .background(AppColors.Background.page)
         .navigationTitle(Text("profile.platinums.header"))
+        .task { hasUnrated = !app.ratings.deck().isEmpty }
+        .sheet(isPresented: $isRating) {
+            hasUnrated = !app.ratings.deck().isEmpty
+        } content: {
+            RatePlatinumsView()
+        }
         .navigationDestination(item: $openedTrophy) { key in
             TrophyView(trophyKey: key)
         }

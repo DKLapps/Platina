@@ -32,7 +32,14 @@ enum ScreenshotDemo {
     private static let plainGameId = "NPWR90003_00"
 
     /// The game the library opens on its pictures.
-    static var openedGameId: String { screen == .gameLight ? "NPWR90008_00" : gameId }
+    static var openedGameId: String {
+        switch screen {
+        case .gameLight: "NPWR90008_00"
+        // Starwake: its platinum is earned, and few have rated it.
+        case .ratingFew, .ratingOpen: "NPWR90002_00"
+        default: gameId
+        }
+    }
 
     /// The screen a screenshot opens on (`-ScreenshotScreen game`): the app goes there itself,
     /// the same on a phone and an iPad, so the UI test only waits and takes the picture.
@@ -66,6 +73,9 @@ enum ScreenshotDemo {
         /// Not in the store's frames: before the person allows sending data to Anthropic, the empty
         /// chat, Settings opened from it at the switch, and a walkthrough they asked to build.
         case consent, aisettings, aiguide
+        /// Not in the store's frames: the players' ratings: on the platinum's moment once answered, on
+        /// a game's page (many votes, few, the question open), the set of old platinums.
+        case platinumRated, rating, ratingFew, ratingOpen, rateDeck
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -73,14 +83,17 @@ enum ScreenshotDemo {
         var tab: AppTab {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps, .aiguide: .path
-            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed: .games
+            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet, .consent, .aisettings: .plati
-            case .profile, .settings, .plus, .shelf, .statistics, .journal, .day, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share: .profile
+            case .profile, .settings, .plus, .shelf, .statistics, .journal, .day, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share, .platinumRated, .rateDeck: .profile
             }
         }
 
         /// The library opens Emberfall: on a phone over the list, on an iPad beside it.
-        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed].contains(self) }
+        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen].contains(self) }
+
+        /// The game's page scrolled to what stands under its header.
+        var showsSections: Bool { [.guide, .rating, .ratingFew, .ratingOpen].contains(self) }
 
         /// A phone shows the open game, not the list.
         var showsGameOnPhone: Bool { self != .library }
@@ -248,7 +261,8 @@ enum ScreenshotDemo {
         // Plati's answer, with its cards, in the Plati tab.
         await app.assistant.thread(gameId: nil).send(AssistantDemoTransport.question(language: AppLanguage.code))
 
-        if screen == .platinum, let game = (try? store.games())?.first(where: \.isPlatinumEarned) {
+        if screen == .platinum || screen == .platinumRated, let game = (try? store.games())?.first(where: \.isPlatinumEarned) {
+            if screen == .platinumRated { app.ratings.rate(.hard, hours: app.ratings.playedHours(game), gameId: game.id) }
             app.celebratePlatinum(gameId: game.id)
         }
         if screen == .share {

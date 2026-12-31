@@ -24,6 +24,8 @@ struct SettingsView: View {
     @AppStorage(ProductAnalytics.isEnabledKey) private var sendsStatistics = true
     @Environment(\.openURL) private var openURL
     @State private var isConfirmingSignOut = false
+    @State private var isConfirmingRatings = false
+    @State private var ratingsError: String?
     /// Turning trophy notifications on: Sony's sign-in once more, for the server's own code.
     @State private var isShowingAlertsSignIn = false
     @State private var isShowingPro = false
@@ -62,6 +64,14 @@ struct SettingsView: View {
                             set: { ProductAnalytics.shared.setEnabled($0); sendsStatistics = $0 }
                         ))
                     )
+                    if app.ratings.isAvailable {
+                        UniversalRow(
+                            String(localized: "settings.ratings.delete"),
+                            icon: "trash",
+                            hint: String(localized: "settings.ratings.delete.hint"),
+                            accessory: .action { isConfirmingRatings = true }
+                        )
+                    }
                     UniversalRow(
                         String(localized: "settings.privacyPolicy"),
                         icon: "lock",
@@ -98,6 +108,16 @@ struct SettingsView: View {
                 Task { await app.alerts.turnOn(npsso: token, psn: app.client) }
             }
         }
+        .messageBanner($ratingsError, type: .error)
+        .confirmationDialog(
+            Text("settings.ratings.delete.confirm"),
+            isPresented: $isConfirmingRatings,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "settings.ratings.delete"), role: .destructive) {
+                Task { await deleteRatings() }
+            }
+        }
         .confirmationDialog(
             Text("library.signOut.confirm"),
             isPresented: $isConfirmingSignOut,
@@ -106,6 +126,14 @@ struct SettingsView: View {
             Button(String(localized: "library.signOut"), role: .destructive) {
                 Task { await app.signOut() }
             }
+        }
+    }
+
+    private func deleteRatings() async {
+        do {
+            try await app.ratings.removeAll()
+        } catch {
+            ratingsError = String(localized: "settings.ratings.delete.error")
         }
     }
 

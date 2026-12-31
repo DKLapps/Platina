@@ -45,6 +45,21 @@ public enum ProductEvent: Equatable, Sendable {
     case proPurchased(PaywallPlan, isTrial: Bool)
     /// A play session started.
     case sessionStarted
+    /// The question how hard a platinum was came on the screen, or the invitation to the set.
+    case ratingShown(RatingPlace)
+    /// A platinum rated.
+    case ratingGiven(RatingPlace)
+    /// The set of old platinums closed: how many of them were rated.
+    case ratingDeckClosed(rated: Int)
+
+    public enum RatingPlace: String, Sendable, CaseIterable {
+        /// Right after the platinum.
+        case moment
+        /// The set of old platinums, and the card that opens it.
+        case deck, invite
+        /// The game's screen.
+        case game
+    }
 
     public enum NotificationAnswer: String, Sendable, CaseIterable {
         case granted, denied, later
@@ -108,6 +123,9 @@ public enum ProductEvent: Equatable, Sendable {
         case .paywall: "paywall"
         case .proPurchased: "pro_purchased"
         case .sessionStarted: "session_started"
+        case .ratingShown: "rating_shown"
+        case .ratingGiven: "rating_given"
+        case .ratingDeckClosed: "rating_deck_closed"
         }
     }
 
@@ -139,6 +157,20 @@ public enum ProductEvent: Equatable, Sendable {
             ["paywall_step": step.rawValue, "paywall_source": source.rawValue, "paywall_plan": plan?.rawValue ?? "none"]
         case .proPurchased(let plan, let isTrial):
             ["plan": plan.rawValue, "trial": String(isTrial)]
+        case .ratingShown(let place), .ratingGiven(let place):
+            ["place": place.rawValue]
+        case .ratingDeckClosed(let rated):
+            ["rated": Self.ratedBucket(rated)]
+        }
+    }
+
+    /// The set's result in a word: five and more is what the plan waits for.
+    static func ratedBucket(_ rated: Int) -> String {
+        switch rated {
+        case ...0: "0"
+        case ..<5: "1-4"
+        case ..<10: "5-9"
+        default: "10+"
         }
     }
 

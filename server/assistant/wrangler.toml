@@ -101,3 +101,13 @@ class_name = "GuideBuilder"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["GuideBuilder"]
+
+# The players' ratings of platinums (docs/assistant.md §11): one SQLite-backed Durable Object with all
+# the votes. Unlike the others, it keeps what cannot be made again: never delete or rename its class.
+[[durable_objects.bindings]]
+name = "RATINGS"
+class_name = "RatingsBook"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["RatingsBook"]

@@ -110,6 +110,8 @@ struct GameView: View {
 
     /// The part under the header: on a phone, the chips first.
     private static let sectionsAnchor = "sections"
+    /// How hard the platinum is, over them.
+    private static let ratingAnchor = "rating"
 
     init(gameId: String) {
         self.gameId = gameId
@@ -156,6 +158,11 @@ struct GameView: View {
                             )
                             .gameArt(game)
 
+                            PlatinumDifficultySection(game: game)
+                                .id(Self.ratingAnchor)
+                                .screenPadding()
+                                .readableWidth()
+
                             // An iPad or a Mac window: the trophies, and beside them the guide, the
                             // walkthrough and the sessions. Narrower (a phone, a panel open beside
                             // the screen): chips over one part at a time.
@@ -193,9 +200,9 @@ struct GameView: View {
                     }
                     // The App Store's screenshot of the guide: its chips under the bar.
                     .task {
-                        guard ScreenshotDemo.screen == .guide, horizontalSizeClass == .compact else { return }
+                        guard ScreenshotDemo.screen?.showsSections == true, horizontalSizeClass == .compact else { return }
                         try? await Task.sleep(for: .seconds(1.5))
-                        proxy.scrollTo(Self.sectionsAnchor, anchor: .top)
+                        proxy.scrollTo(ScreenshotDemo.screen == .guide ? Self.sectionsAnchor : Self.ratingAnchor, anchor: .top)
                     }
                 }
             } else {
@@ -272,6 +279,10 @@ struct GameView: View {
         // The header's button: steps when someone has built this game's walkthrough.
         .task(id: gameId) {
             await app.assistant.walkthroughs.fetchCached(gameId: gameId)
+        }
+        // Here, not in its section: a section with nothing to say yet is not on the screen.
+        .task(id: gameId) {
+            if (games.first?.definedPlatinum ?? 0) > 0 { await app.ratings.load([gameId]) }
         }
         .countsOpening(games.first.map { .gameOpened(isPS4: $0.isPS4) }, id: gameId)
         .task(id: gameId) {

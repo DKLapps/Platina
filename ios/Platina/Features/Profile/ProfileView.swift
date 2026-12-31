@@ -23,6 +23,10 @@ struct ProfileView: View {
     /// The numbers, worked out when what they count changes, not on every pass of the screen:
     /// they read every earned trophy.
     @State private var stats: LibraryStats?
+    /// Platinums to rate, and no set gone through yet: the invitation under the shelf.
+    @AppStorage(RatingInvite.doneKey) private var isRatingInviteDone = false
+    @State private var hasUnrated = false
+    @State private var isRating = false
     /// The journal's latest days.
     @State private var journal: [JournalDay] = []
 
@@ -67,6 +71,7 @@ struct ProfileView: View {
         let statuses = Dictionary(plans.map { ($0.gameId, $0.status) }, uniquingKeysWith: { first, _ in first })
         let days = (try? app.store.journal(earned: earned)) ?? []
         journal = Array(days.prefix(Self.journalCount))
+        hasUnrated = !isRatingInviteDone && !app.ratings.deck().isEmpty
         stats = StatsCalculator.compute(
             games: games.map { $0.summary(status: statuses[$0.id] ?? .none) },
             trophies: earned
@@ -128,6 +133,11 @@ struct ProfileView: View {
                 }
             }
             .yearInReview(isPresented: $isShowingYear, stats: stats ?? .empty)
+            .sheet(isPresented: $isRating) {
+                hasUnrated = !isRatingInviteDone && !app.ratings.deck().isEmpty
+            } content: {
+                RatePlatinumsView()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -149,6 +159,7 @@ struct ProfileView: View {
         case .statistics: route = .statistics
         case .journal: route = .journal
         case .settings: route = .settings
+        case .rateDeck: isRating = true
         case .day: route = journal.first.map { .day($0.id) }
         case let screen? where screen.isYearStory: isShowingYear = true
         default: break
@@ -186,6 +197,9 @@ struct ProfileView: View {
                     games: gamesById,
                     isOneRow: true
                 ) { route = .trophy($0.id) }
+                if hasUnrated, !isRatingInviteDone {
+                    RatingInvite { isRating = true }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

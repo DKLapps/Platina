@@ -10,6 +10,7 @@ import { GUIDE_PROMPT_VERSION, readGuide } from "./guide";
 import { PROMPT_VERSION, type Language } from "./prompt";
 import { tierOf } from "./pro";
 import { consumeCall, quotaRefusal, refund } from "./quota";
+import { handleRatings } from "./ratings";
 import { eventStream } from "./sse";
 import {
   isValidChapterId,
@@ -41,6 +42,8 @@ import { readChapter, readWalkthrough, WALKTHROUGH_PROMPT_VERSION } from "./walk
 //                                      numbers from Stratege.ru (catalog.ts), no model
 //   POST /v1/alerts, PUT /v1/alerts/token, DELETE /v1/alerts   trophy notifications (alerts.ts,
 //                                      watcher.ts): on, a new device token, off
+//   GET, POST, DELETE /v1/ratings, POST /v1/ratings/mine   the players' ratings of platinums
+//                                      (ratings.ts), no model
 //
 // /v1/turn and the POSTs that build come only from the real app: each carries an App Attest
 // assertion over its body (x-platina-key, x-platina-assertion), or, while the DEV_TOKEN secret
@@ -80,6 +83,9 @@ export default {
     // Trophy notifications call no model: they answer whatever ASSISTANT_ENABLED says.
     const alerts = await handleAlerts(request, env, (req, bytes) => authenticate(req, env, config, bytes));
     if (alerts) return alerts;
+    // So do the players' ratings, in every country.
+    const ratings = await handleRatings(request, env, (req, bytes) => authenticate(req, env, config, bytes));
+    if (ratings) return ratings;
 
     const guidePath = /^\/v1\/guide\/([^/]+)$/.exec(url.pathname);
     const walkthroughPath = /^\/v1\/walkthrough\/([^/]+)(?:\/chapter\/([^/]+))?$/.exec(url.pathname);
@@ -128,6 +134,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 export { GuideBuilder } from "./builds";
+export { RatingsBook } from "./ratings";
 export { TrophyWatcher } from "./watcher";
 
 // MARK: - The caller

@@ -12,7 +12,8 @@ ios/
 │   │                           игры и трофеи в поиске iPhone, переход в игру или трофей)
 │   ├── Features/<Экран>/       Path, Library, Catalog (поиск в PlayStation Store, карточка
 │   │                           чужой игры), Game (+ гайд), Walkthrough (прохождение по главам),
-│   │                           Trophy, Session, Journal (журнал по дням), Plati, Pro (Platina
+│   │                           Trophy, Session, Journal (журнал по дням), Plati, Rating (сложность
+│   │                           платины по оценкам игроков), Pro (Platina
 │   │                           Plus), Profile, Friends, YearInReview, Settings (шестерёнка в
 │   │                           профиле: аккаунт, спойлеры), SignIn, Onboarding, Share, Widgets
 │   ├── Support/                цвета приложения, тексты, кэш картинок (`PhotoCache`)
@@ -35,7 +36,7 @@ ios/
     │                           прохождение (модели, где человек — `WalkthroughPosition`)
     ├── PlatinaShared           общее с расширением: атрибуты Live Activity, снимок виджетов
     └── PlatinaStore            SwiftData (кэш PSN + данные человека), LibrarySync,
-                                FriendsSync, PlatinumEstimateService,
+                                FriendsSync, PlatinumEstimateService, RatingsService,
                                 SessionTracker, AssistantService, GuideService,
                                 WalkthroughService, AssistantToolkit, GameHelpService
                                 (только Apple; на Linux файлы в `#if canImport(SwiftData)`)
@@ -83,7 +84,7 @@ PlatinaStore — на симуляторе в CI.
 
 | Хранилище | Записи |
 |---|---|
-| Кэш (`cacheModels`, пересобирается синхронизацией) | `GameRecord` (игра, платформа, арт, счётчики, время), `TrophyRecord`, `TrophyGroupRecord`, `ProfileRecord`, `TitleLinkRecord` (игра → список трофеев), `GuideRecord` (гайд Плати), `WalkthroughRecord` и `ChapterRecord` (план и главы прохождения), `FriendRecord` и `FriendTitleRecord` (друзья и их прогресс), `PlatinumEstimateRecord` (оценка платины Stratege) |
+| Кэш (`cacheModels`, пересобирается синхронизацией) | `GameRecord` (игра, платформа, арт, счётчики, время), `TrophyRecord`, `TrophyGroupRecord`, `ProfileRecord`, `TitleLinkRecord` (игра → список трофеев), `GuideRecord` (гайд Плати), `WalkthroughRecord` и `ChapterRecord` (план и главы прохождения), `FriendRecord` и `FriendTitleRecord` (друзья и их прогресс), `PlatinumEstimateRecord` (оценка платины Stratege), `PlatinumRatingRecord` (своя оценка сложности и что говорят другие; отправленная возвращается с сервера) |
 | Данные человека (`userModels`, iCloud) | `GamePlanRecord` (статус игры, цели), `PlaySessionRecord`, `NoteRecord`, `ConversationRecord` (разговоры с Плати), `WalkthroughProgressRecord` (где человек в прохождении), `WishlistRecord` (игра магазина в «Хочу платину»: сама игра JSON и оценка Stratege) |
 
 Кэш, который новая версия не может открыть, создаётся заново. Данные человека не удаляются никогда

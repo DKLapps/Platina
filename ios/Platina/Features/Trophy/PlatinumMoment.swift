@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import DesignTokens
 import DesignSupport
 import DesignComponents
@@ -14,7 +15,7 @@ struct PlatinumMoment: Equatable {
 
 extension View {
     /// Shows a new platinum over the whole app, its sheets included (docs/domains/screens.md §3.5):
-    /// the cup, the game, a picture to share.
+    /// the cup, the game, the question how hard it was, a picture to share.
     func platinumMoment() -> some View {
         modifier(PlatinumMomentModifier())
     }
@@ -49,17 +50,26 @@ private struct PlatinumMomentModifier: ViewModifier {
     }
 
     private func present(_ moment: PlatinumMoment) -> Bool {
-        MomentPresenter.shared.present {
-            MomentOverlay(
-                title: String(localized: "platinum.moment.title"),
-                message: String(localized: "platinum.moment.message \(moment.gameName) \(moment.count)"),
-                celebrates: true,
-                primary: MomentAction(String(localized: "game.share")) {
-                    app.sharedGame = try? app.store.game(moment.gameId)
-                },
-                dismissTitle: String(localized: "common.close")
-            ) {
+        let title = String(localized: "platinum.moment.title")
+        let message = String(localized: "platinum.moment.message \(moment.gameName) \(moment.count)")
+        let share = MomentAction(String(localized: "game.share")) {
+            app.sharedGame = try? app.store.game(moment.gameId)
+        }
+        let close = String(localized: "common.close")
+        guard app.ratings.isAvailable, let game = try? app.store.game(moment.gameId) else {
+            return MomentPresenter.shared.present {
+                MomentOverlay(title: title, message: message, celebrates: true, primary: share, dismissTitle: close) {
+                    TrophyCupPicture(type: .platinum)
+                }
+            }
+        }
+        return MomentPresenter.shared.present {
+            MomentOverlay(title: title, message: message, celebrates: true, primary: share, dismissTitle: close) {
                 TrophyCupPicture(type: .platinum)
+            } reward: {
+                PlatinumRatingCard(game: game, ratings: app.ratings)
+                    // The moment stands in a window of its own, outside the app's environment.
+                    .modelContainer(app.store.container)
             }
         }
     }
