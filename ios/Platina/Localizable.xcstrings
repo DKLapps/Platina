@@ -1374,13 +1374,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ban author"
+            "value": "Ban"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрыть комментарии"
+            "value": "В бан"
           }
         }
       }
@@ -1567,7 +1567,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Комментариев пока нет"
+            "value": "Пока пусто"
           }
         }
       }
