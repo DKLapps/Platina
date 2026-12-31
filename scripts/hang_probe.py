@@ -87,6 +87,40 @@ def busy_frames(frames: list[tuple[int, int, str]], top: int = 25) -> list[tuple
     return [(count, label) for label, count in own.most_common(top)]
 
 
+# Where a thread stands when it has nothing to do.
+WAITS = re.compile(r"^(mach_msg2_trap|__workq_kernreturn|__psynch_cvwait|semaphore_\w*wait\w*trap|__ulock_wait2?|"
+                   r"kevent\w*|__select|__sigwait|__semwait_signal|start_wqthread|poll|read|__recvfrom)\b")
+
+
+def other_threads(sample: str, top: int = 3) -> None:
+    """The threads besides the main one that work: an app whose main thread waits can still keep
+    the processor, and the battery, busy (2026-12-31: a screen at 100% with an idle main thread)."""
+    pattern = re.compile(r"^(\s*[+!:| ]*)(\d+)\s+(.*)$")
+    threads: list[tuple[str, list[tuple[int, int, str]]]] = []
+    for line in sample.splitlines():
+        if re.match(r"^\s{4}\d+\s+Thread_", line):
+            threads.append((line.strip(), []))
+        elif line.startswith("Total number in stack"):
+            break
+        elif threads and (match := pattern.match(line)):
+            threads[-1][1].append((len(match.group(1)), int(match.group(2)), match.group(3)))
+    found = []
+    for name, frames in threads:
+        if "main-thread" in name or "Main Thread" in name:
+            continue
+        busy = [(count, label) for count, label in busy_frames(frames, top=1000) if not WAITS.match(label)]
+        found.append((sum(count for count, _ in busy), name, busy, frames))
+    for total, name, busy, frames in sorted(found, key=lambda item: -item[0])[:top]:
+        if total < 50:
+            break
+        print(f"Busy beside the main thread: {total} samples in {name[:120]}")
+        for count, label in busy[:12]:
+            print(f"  {count:5d}  {label[:200]}")
+        print("  Its stack:")
+        for depth, count, frame in [f for f in frames if f[1] >= total * 0.3][:45]:
+            print(f"  {' ' * min(depth, 50)}{count} {frame[:180]}")
+
+
 def crash_report(since: float) -> None:
     """The newest crash report of the app since `since`: its exception, reason and backtrace."""
     folder = Path.home() / "Library/Logs/DiagnosticReports"
@@ -164,6 +198,7 @@ def probe(device: str, screen: str, out: Path, wait: float) -> bool:
 
     hung = False
     if sample_path.exists():
+        other_threads(sample_path.read_text(errors="replace"))
         frames = main_thread(sample_path.read_text(errors="replace"))
         if frames:
             total = frames[0][1]

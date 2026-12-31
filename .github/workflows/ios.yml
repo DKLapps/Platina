@@ -136,15 +136,11 @@ jobs:
           print((pro or regular or [d for _, d in phones])[0]["udid"])
           ')
           xcrun simctl list devices | grep "$DEVICE_ID" || true
-          # TEMPORARY: what the comments do as they open, the first time and again.
-          for turn in 1 2; do
-            python3 ../scripts/hang_probe.py --device "$DEVICE_ID" --wait 10 \
-              --app build/Build/Products/Debug-iphonesimulator/Platina.app \
-              --out "$RUNNER_TEMP/hang-comments-$turn" comments || true
-          done
-          python3 ../scripts/hang_probe.py --device "$DEVICE_ID" \
+          # TEMPORARY: what keeps the processor busy with the comments open.
+          python3 ../scripts/hang_probe.py --device "$DEVICE_ID" --wait 25 \
             --app build/Build/Products/Debug-iphonesimulator/Platina.app \
-            --out "$RUNNER_TEMP/hang-probe" comments pathGame path library game plati profile wardrobe || HUNG=1
+            --out "$RUNNER_TEMP/hang-probe" path comments commentsEmpty rating comments || HUNG=1
+          exit "${HUNG:-0}"
           # The wardrobe again while it opens: nine still Platis are drawn then.
           python3 ../scripts/hang_probe.py --device "$DEVICE_ID" --wait 12 \
             --app build/Build/Products/Debug-iphonesimulator/Platina.app \
