@@ -15,6 +15,7 @@
 // trophy lists of its regions and of PS4 and PS5 lead to it, by the list's id first, then by the
 // name with the number of trophies of each metal. The votes outlive any of Sony's ids that way.
 
+import { CommentsDesk } from "./comments";
 import type { Env } from "./config";
 import { isValidGameId } from "./validate";
 
@@ -32,11 +33,15 @@ export const RATINGS = {
 
 const MAX_BODY = 32 * 1024;
 
-export interface Vote {
+/** A game as the app names it. */
+export interface GameRef {
   game: string;
   name: string;
   /** Bronze, silver and gold trophies of the base game: "30-12-4". */
   shape?: string;
+}
+
+export interface Vote extends GameRef {
   difficulty: number;
   hours?: number;
 }
@@ -64,26 +69,34 @@ const fail = (status: number, code: string, extra: Record<string, unknown> = {})
 
 export type Authenticate = (request: Request, bytes: Uint8Array) => Promise<string | Response>;
 
-const isVoter = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+export const isVoter = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 /** What is kept in place of a code: the same for the same code, and worth nothing without the server's
  * secret. With another TOKEN_KEY the votes would lose their owners: it is made once. */
-async function seal(secret: string, value: string): Promise<string> {
+export async function seal(secret: string, value: string): Promise<string> {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", encoder.encode(`ratings:${secret}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** A vote as it came, or undefined: nothing in it is trusted. */
-export function parseVote(value: unknown): Vote | undefined {
+/** The game a vote or a comment is about, or undefined. */
+export function parseGame(value: unknown): GameRef | undefined {
   if (!value || typeof value !== "object") return undefined;
-  const { game, name, shape, difficulty, hours } = value as Record<string, unknown>;
+  const { game, name, shape } = value as Record<string, unknown>;
   if (typeof game !== "string" || !isValidGameId(game)) return undefined;
   if (typeof name !== "string" || name.trim().length === 0 || name.length > 200) return undefined;
-  if (typeof difficulty !== "number" || !Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) return undefined;
   if (shape !== undefined && (typeof shape !== "string" || !/^\d{1,3}-\d{1,3}-\d{1,3}$/.test(shape))) return undefined;
+  return { game, name, ...(shape ? { shape } : {}) };
+}
+
+/** A vote as it came, or undefined: nothing in it is trusted. */
+export function parseVote(value: unknown): Vote | undefined {
+  const ref = parseGame(value);
+  if (!ref) return undefined;
+  const { difficulty, hours } = value as Record<string, unknown>;
+  if (typeof difficulty !== "number" || !Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5) return undefined;
   if (hours !== undefined && (typeof hours !== "number" || !Number.isFinite(hours) || hours < 1 || hours > RATINGS.maxHours)) return undefined;
-  return { game, name, difficulty, ...(shape ? { shape } : {}), ...(hours ? { hours } : {}) };
+  return { ...ref, difficulty, ...(hours ? { hours } : {}) };
 }
 
 /** Answers /v1/ratings and /v1/ratings/mine, or null for another path. */
@@ -190,6 +203,8 @@ export function summarize(game: string, votes: { difficulty: number; hours: numb
 export class RatingsBook {
   private readonly storage: RatingsStorage;
   private readonly now: () => number;
+  /** The comments stand on the same games (comments.ts). */
+  private readonly comments: CommentsDesk;
 
   constructor(state: { storage: RatingsStorage }, _env?: unknown, now: () => number = () => Date.now()) {
     this.storage = state.storage;
@@ -205,16 +220,19 @@ export class RatingsBook {
     ]) {
       this.storage.sql.exec(statement);
     }
+    this.comments = new CommentsDesk(state.storage, this.now, { find: (list) => this.work(list), make: (game) => this.workFor(game) });
   }
 
   private rows<T>(query: string, ...bindings: (string | number | null)[]): T[] {
     return this.storage.sql.exec(query, ...bindings).toArray() as T[];
   }
 
-  /** The Worker's calls: POST /vote, /summaries, /mine, /remove. */
+  /** The Worker's calls: POST /vote, /summaries, /mine, /remove, and /comments/… */
   async fetch(request: Request): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/comments/")) return this.comments.answer(pathname.slice("/comments/".length), await request.json());
     const body = (await request.json()) as { caller: string; voter: string; votes: Vote[]; games: string[]; game?: string };
-    switch (new URL(request.url).pathname) {
+    switch (pathname) {
       case "/vote":
         return this.vote(body.caller, body.voter, body.votes);
       case "/summaries":
@@ -257,7 +275,7 @@ export class RatingsBook {
   }
 
   /** The game's id of our own: its list's, else that of the same name and trophies, else a new one. */
-  private workFor(vote: Vote): number {
+  private workFor(vote: GameRef): number {
     // Without the trophies two games of one name (a remake and its original) would become one.
     const key = nameKey(vote.name);
     const name = vote.shape && key ? `${key}|${vote.shape}` : undefined;
@@ -281,7 +299,7 @@ export class RatingsBook {
       from, from, to,
     );
     sql.exec("DELETE FROM votes WHERE work = ? AND voter IN (SELECT voter FROM votes WHERE work = ?)", to, from);
-    for (const table of ["votes", "lists", "names"]) sql.exec(`UPDATE ${table} SET work = ? WHERE work = ?`, to, from);
+    for (const table of ["votes", "lists", "names", "comments"]) sql.exec(`UPDATE ${table} SET work = ? WHERE work = ?`, to, from);
     sql.exec("DELETE FROM works WHERE id = ?", from);
   }
 

@@ -163,6 +163,10 @@ struct GameView: View {
                                 .screenPadding()
                                 .readableWidth()
 
+                            GameCommentsCard(game: game)
+                                .screenPadding()
+                                .readableWidth()
+
                             // An iPad or a Mac window: the trophies, and beside them the guide, the
                             // walkthrough and the sessions. Narrower (a phone, a panel open beside
                             // the screen): chips over one part at a time.

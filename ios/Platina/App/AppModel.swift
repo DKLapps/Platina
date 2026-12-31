@@ -35,6 +35,8 @@ final class AppModel {
     let estimates: PlatinumEstimateService
     /// The players' ratings of platinums (docs/assistant.md §11).
     let ratings: RatingsService
+    /// The players' comments on games (docs/assistant.md §12).
+    let comments: CommentsService
     /// Trophy notifications from Plati's server, the app closed or not (docs/assistant.md §9).
     let alerts = TrophyAlerts.shared
     /// Platina Pro, the subscription: lifts Plati's free limits on the server.
@@ -102,6 +104,7 @@ final class AppModel {
         catalog = CatalogService(client: client, store: store, lookupClient: lookupClient)
         estimates = PlatinumEstimateService(store: store, client: lookupClient)
         ratings = RatingsService(store: store, transport: Self.ratingsTransport())
+        comments = CommentsService(store: store, transport: Self.commentsTransport(), defaults: ScreenshotDemo.isOn ? DemoComments.defaults : .standard)
         assistant = AssistantService(
             store: store,
             sessions: sessions,
@@ -397,11 +400,19 @@ final class AppModel {
     /// The ratings' server, with Plati's signature: a vote comes from the real app (nil: unavailable).
     private static func ratingsTransport() -> (any RatingsTransport)? {
         if ScreenshotDemo.isOn { return DemoRatings() }
+        return signedServer().map { RatingsClient(baseURL: $0.url, signer: $0.signer) }
+    }
+
+    /// The comments' server, on the same terms.
+    private static func commentsTransport() -> (any CommentsTransport)? {
+        if ScreenshotDemo.isOn { return DemoComments() }
+        return signedServer().map { CommentsClient(baseURL: $0.url, signer: $0.signer) }
+    }
+
+    private static func signedServer() -> (url: URL, signer: any AssistantSigner)? {
         guard let url = AssistantConfig.serverURL else { return nil }
-        if AssistantAttestation.isSupported {
-            return RatingsClient(baseURL: url, signer: AssistantAttestation(baseURL: url))
-        }
-        return AssistantConfig.devToken.map { RatingsClient(baseURL: url, signer: DevTokenSigner(token: $0)) }
+        if AssistantAttestation.isSupported { return (url, AssistantAttestation(baseURL: url)) }
+        return AssistantConfig.devToken.map { (url, DevTokenSigner(token: $0)) }
     }
 
     func endSession() async {
@@ -511,6 +522,7 @@ final class AppModel {
         SpotlightIndex.eraseAll()
         sync.reset()
         friends.reset()
+        comments.reset()
         runningGameId = nil
         stepsGameId = nil
         endedSession = nil

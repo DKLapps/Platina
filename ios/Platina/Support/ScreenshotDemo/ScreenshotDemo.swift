@@ -36,7 +36,7 @@ enum ScreenshotDemo {
         switch screen {
         case .gameLight: "NPWR90008_00"
         // Starwake: its platinum is earned, and few have rated it.
-        case .ratingFew, .ratingOpen: "NPWR90002_00"
+        case .ratingFew, .ratingOpen, .commentsEmpty: "NPWR90002_00"
         default: gameId
         }
     }
@@ -76,6 +76,9 @@ enum ScreenshotDemo {
         /// Not in the store's frames: the players' ratings: on the platinum's moment once answered, on
         /// a game's page (many votes, few, the question open), the set of old platinums.
         case platinumRated, rating, ratingFew, ratingOpen, rateDeck
+        /// Not in the store's frames: a game's comments, a game without any, the rules before the first
+        /// one, the moderator's reports.
+        case comments, commentsEmpty, commentRules, reports
         /// Not a screenshot: CI's hang probe (scripts/hang_probe.py) opens the game from the Path,
         /// as a tap on its card would.
         case pathGame
@@ -83,14 +86,17 @@ enum ScreenshotDemo {
         var tab: AppTab {
             switch self {
             case .path, .session, .pathGame, .pathPlain, .steps, .aiguide: .path
-            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen: .games
+            case .library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen, .comments, .commentsEmpty, .commentRules, .reports: .games
             case .plati, .bare, .crown, .hat, .taqiya, .dressed, .wardrobe, .closet, .consent, .aisettings: .plati
             case .profile, .settings, .plus, .shelf, .statistics, .journal, .day, .pro, .trophy, .platinum, .year, .yearOne, .yearTwo, .yearLong, .yearMany, .yearSmall, .share, .platinumRated, .rateDeck: .profile
             }
         }
 
         /// The library opens Emberfall: on a phone over the list, on an iPad beside it.
-        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen].contains(self) }
+        var opensGame: Bool { [.library, .game, .gameLight, .guide, .walkthrough, .chapter, .chapterFailed, .rating, .ratingFew, .ratingOpen].contains(self) || opensComments }
+
+        /// The game's comments over its page.
+        var opensComments: Bool { [.comments, .commentsEmpty, .commentRules, .reports].contains(self) }
 
         /// The game's page scrolled to what stands under its header.
         var showsSections: Bool { [.guide, .rating, .ratingFew, .ratingOpen].contains(self) }

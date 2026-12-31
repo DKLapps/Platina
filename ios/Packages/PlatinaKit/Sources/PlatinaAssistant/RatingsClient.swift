@@ -101,69 +101,30 @@ public enum RatingVoter {
 
 #if canImport(Darwin)
 /// Asks Plati's server. Reading takes no signature; a vote is signed, as the builds are.
-public final class RatingsClient: RatingsTransport, @unchecked Sendable {
-    private let baseURL: URL
-    private let session: URLSession
-    private let signer: any AssistantSigner
+public final class RatingsClient: RatingsTransport, Sendable {
+    private let requests: SignedRequests
 
     public init(baseURL: URL, signer: any AssistantSigner, session: URLSession = .shared) {
-        self.baseURL = baseURL
-        self.signer = signer
-        self.session = session
+        requests = SignedRequests(baseURL: baseURL, signer: signer, session: session)
     }
 
     public func ratings(of games: [String]) async throws -> [RatingAnswer] {
-        var components = URLComponents(url: baseURL.appending(path: "v1/ratings"), resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "ids", value: games.joined(separator: ","))]
-        let data = try await load(URLRequest(url: components.url!))
+        let data = try await requests.get("v1/ratings", query: ["ids": games.joined(separator: ",")])
         return try JSONDecoder().decode(RatingsWire.Answers.self, from: data).ratings
     }
 
     public func vote(_ votes: [RatingVote], voter: String) async throws -> [RatingAnswer] {
-        let data = try await send("POST", path: "v1/ratings", body: RatingsWire.Votes(voter: voter, votes: votes))
+        let data = try await requests.send("POST", path: "v1/ratings", body: RatingsWire.Votes(voter: voter, votes: votes))
         return try JSONDecoder().decode(RatingsWire.Answers.self, from: data).ratings
     }
 
     public func ownVotes(voter: String) async throws -> [RatingOwnVote] {
-        let data = try await send("POST", path: "v1/ratings/mine", body: RatingsWire.Mine(voter: voter))
+        let data = try await requests.send("POST", path: "v1/ratings/mine", body: RatingsWire.Mine(voter: voter))
         return try JSONDecoder().decode(RatingsWire.Own.self, from: data).votes
     }
 
     public func remove(game: String?, voter: String) async throws {
-        _ = try await send("DELETE", path: "v1/ratings", body: RatingsWire.Removal(voter: voter, game: game))
-    }
-
-    private func send(_ method: String, path: String, body: some Encodable) async throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        let data = try encoder.encode(body)
-        do {
-            return try await attempt(method, path: path, body: data)
-        } catch let error as AssistantServerError where error == .attestation(reason: "unknown_key") {
-            // The server forgot the key: a new one, once.
-            await signer.reset()
-            return try await attempt(method, path: path, body: data)
-        }
-    }
-
-    private func attempt(_ method: String, path: String, body: Data) async throws -> Data {
-        var request = URLRequest(url: baseURL.appending(path: path))
-        request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = body
-        for (name, value) in try await signer.headers(for: body) {
-            request.setValue(value, forHTTPHeaderField: name)
-        }
-        return try await load(request)
-    }
-
-    private func load(_ request: URLRequest) async throws -> Data {
-        var request = request
-        request.timeoutInterval = 30
-        let (data, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw AssistantServerError.from(status: status, body: data) }
-        return data
+        _ = try await requests.send("DELETE", path: "v1/ratings", body: RatingsWire.Removal(voter: voter, game: game))
     }
 }
 #endif
