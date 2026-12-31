@@ -1,17 +1,24 @@
 // The players' comments on games (docs/assistant.md §12): a thread under a game, one level of replies,
 // under the writer's PSN ID. No model is called.
 //
-//   GET    /v1/comments?game=NPWR1_00&before=120   20 comments with their replies, the newest first
+//   GET    /v1/comments?game=NPWR1_00&name=…&shape=30-12-4&before=120   20 comments with their replies, the
+//                                      newest first; by the name and trophies another console's list finds them
 //   POST   /v1/comments         {voter, name, about, platinum, text, to?}   write, or answer `to`
 //   DELETE /v1/comments         {voter, id?}               the person's own: one, or all of them
 //   POST   /v1/comments/report  {voter, id, reason}        spam, abuse, spoiler, other, block
+//   POST   /v1/comments/unblock {voter, author}            shows an author again
 //   POST   /v1/comments/me      {voter, name}              is the person banned, a moderator
 //   POST   /v1/comments/queue   {voter, name}              a moderator's: the reported ones
 //   POST   /v1/comments/decide  {voter, name, id, action}  a moderator's: keep, remove, ban
 //
 // Everything but the GET carries an App Attest assertion over its body. `voter` is the ratings' code of
 // the account; it is kept under a seal of its own, so the table does not tie a name to its votes. The
-// others see `author`, a code made from it: the app hides the authors a person blocked by it.
+// others see `author`, a code made from it: the app hides the authors a person blocked by it, and the
+// blocked cannot reach the person's phone with a push.
+//
+// The app says who the person is; App Attest proves it is the app, not that PSN told it the truth (a phone
+// that trusts its owner's proxy can be told otherwise). So a moderator's name is not enough: the seat goes to
+// the first install that comes with it and to no other (`seats`).
 //
 // App Review 1.2: words and links are refused before a comment is kept (moderate.ts), two people's
 // reports hide it until a moderator decides, and the moderator gets a push for each report.
@@ -23,8 +30,8 @@ import { isValidGameId } from "./validate";
 
 export const COMMENTS = {
   page: 20,
-  /** Replies shown under one comment. */
-  replies: 100,
+  /** Replies one comment takes. */
+  replies: 200,
   /** Reports of different people that hide a comment until a moderator looks. */
   reportsToHide: 2,
   perDay: 30,
@@ -36,6 +43,8 @@ export const COMMENTS = {
   authorsPerKey: 3,
   reportsPerDay: 50,
   queue: 100,
+  /** What its author took back after a report waits this long for the moderator. */
+  withdrawn: 7 * 24 * 3_600_000,
 } as const;
 
 const DAY = 24 * 3_600_000;
@@ -70,9 +79,11 @@ export interface Reported {
   reasons: Partial<Record<Reason, number>>;
 }
 
-/** A push the Worker sends after the book has answered: `device` is the watcher's id (watcher.ts). */
+/** A push the Worker sends after the book has answered: `device` is the watcher's id (watcher.ts), `writer`
+ * whose it is: another account may have signed in on that phone since. */
 export interface Notice {
   device: string;
+  writer: string;
   kind: "reply" | "report";
   game: string;
   gameName: string;
@@ -86,6 +97,12 @@ const fail = (status: number, code: string, extra: Record<string, unknown> = {})
 
 // MARK: - The endpoints
 
+/** The code the app makes of an account's number (`RatingVoter`). */
+export async function voterCode(accountId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`platina.ratings:${accountId}`));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 const isId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 /** Sony's own rule for an online id, and its old short ones. */
 const isName = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{2,16}$/.test(value);
@@ -96,18 +113,22 @@ export async function authorCode(voter: string): Promise<string> {
   return [...new Uint8Array(digest).slice(0, 12)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-const isModerator = (env: Env, name: unknown) =>
-  isName(name) &&
+/** The seats as the secret lists them: "Name", or "Name:2" to give the seat to a new phone. */
+const seats = (env: Env) =>
   (env.MODERATORS ?? "")
     .split(",")
     .map((one) => one.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(name.toLowerCase());
+    .filter(Boolean);
+
+const seatOf = (env: Env, name: unknown) => (isName(name) ? seats(env).find((seat) => seat.split(":")[0] === name.toLowerCase()) : undefined);
+
+/** The account's mark on its comments, kept in place of its code. */
+export const writerSeal = (key: string, voter: string) => seal(key, `writer:${voter}`);
 
 /** Answers /v1/comments and what is under it, or null for another path. */
 export async function handleComments(request: Request, env: Env, ctx: Pick<ExecutionContext, "waitUntil">, authenticate: Authenticate): Promise<Response | null> {
   const url = new URL(request.url);
-  const match = /^\/v1\/comments(?:\/(report|me|queue|decide))?$/.exec(url.pathname);
+  const match = /^\/v1\/comments(?:\/(report|unblock|me|queue|decide))?$/.exec(url.pathname);
   if (!match) return null;
   const route = match[1];
   if (route ? request.method !== "POST" : !["GET", "POST", "DELETE"].includes(request.method)) return fail(405, "method");
@@ -130,8 +151,11 @@ export async function handleComments(request: Request, env: Env, ctx: Pick<Execu
     const game = url.searchParams.get("game");
     const before = url.searchParams.get("before");
     if (!game || !isValidGameId(game)) return fail(400, "invalid", { reason: "game" });
+    const name = url.searchParams.get("name") ?? undefined;
+    const shape = url.searchParams.get("shape") ?? undefined;
+    if ((name || shape) && !parseGame({ game, name: name || "-", shape })) return fail(400, "invalid", { reason: "about" });
     if (before !== null && !/^\d{1,15}$/.test(before)) return fail(400, "invalid", { reason: "before" });
-    return pass(await call("list", { game, before: before === null ? undefined : Number(before) }));
+    return pass(await call("list", { game, name, shape, before: before === null ? undefined : Number(before) }));
   }
 
   const bytes = new Uint8Array(await request.arrayBuffer());
@@ -149,7 +173,7 @@ export async function handleComments(request: Request, env: Env, ctx: Pick<Execu
   if (!isVoter(body.voter)) return fail(400, "invalid", { reason: "voter" });
 
   const who = {
-    writer: await seal(env.TOKEN_KEY, `writer:${body.voter}`),
+    writer: await writerSeal(env.TOKEN_KEY, body.voter),
     caller: key === "dev" ? key : await seal(env.TOKEN_KEY, `writer-key:${key}`),
     // Where a push for this install goes; the id leads to its watcher alone, not back to the key.
     device: env.WATCHERS ? env.WATCHERS.idFromName(key).toString() : null,
@@ -162,16 +186,17 @@ export async function handleComments(request: Request, env: Env, ctx: Pick<Execu
   switch (route) {
     case "report":
       if (!isId(body.id) || !REASONS.includes(body.reason as Reason)) return fail(400, "invalid", { reason: "report" });
-      return pass(await call("report", { ...who, id: body.id, reason: body.reason }));
+      return pass(await call("report", { ...who, id: body.id, reason: body.reason, seats: seats(env) }));
+    case "unblock":
+      if (typeof body.author !== "string" || !/^[0-9a-f]{24}$/.test(body.author)) return fail(400, "invalid", { reason: "author" });
+      return pass(await call("unblock", { ...who, author: body.author }));
     case "me":
-      return pass(await call("me", { ...who, moderator: isModerator(env, body.name) }));
+      return pass(await call("me", { ...who, seat: seatOf(env, body.name) }));
     case "queue":
-      if (!isModerator(env, body.name)) return fail(403, "moderator");
-      return pass(await call("queue", who));
+      return pass(await call("queue", { ...who, seat: seatOf(env, body.name) }));
     case "decide":
-      if (!isModerator(env, body.name)) return fail(403, "moderator");
       if (!isId(body.id) || !ACTIONS.includes(body.action as Action)) return fail(400, "invalid", { reason: "decision" });
-      return pass(await call("decide", { ...who, id: body.id, action: body.action }));
+      return pass(await call("decide", { ...who, seat: seatOf(env, body.name), id: body.id, action: body.action }));
     default: {
       const about = parseGame(body.about);
       if (!about) return fail(400, "invalid", { reason: "about" });
@@ -213,6 +238,8 @@ interface Who {
   writer: string;
   caller: string;
   device: string | null;
+  /** The moderator's seat the person's name asks for. */
+  seat?: string;
 }
 
 interface Row {
@@ -227,14 +254,15 @@ interface Row {
   text: string;
   list: string;
   device: string | null;
-  state: "shown" | "hidden" | "removed";
+  /** `withdrawn`: its author took it back after a report; the moderator still sees it. */
+  state: "shown" | "hidden" | "withdrawn" | "removed";
   kept: number;
   at: number;
 }
 
 /** The game's id of our own, looked up or made (RatingsBook). */
 export interface Works {
-  find(list: string): number | undefined;
+  find(list: string, name?: string, shape?: string): number | undefined;
   make(game: GameRef): number;
 }
 
@@ -259,7 +287,8 @@ export class CommentsDesk {
         at INTEGER NOT NULL, PRIMARY KEY (comment, writer))`,
       "CREATE INDEX IF NOT EXISTS reports_writer ON reports (writer, at)",
       "CREATE TABLE IF NOT EXISTS bans (writer TEXT PRIMARY KEY, at INTEGER NOT NULL)",
-      "CREATE TABLE IF NOT EXISTS moderators (device TEXT PRIMARY KEY, at INTEGER NOT NULL)",
+      "CREATE TABLE IF NOT EXISTS blocks (writer TEXT NOT NULL, author TEXT NOT NULL, PRIMARY KEY (writer, author))",
+      "CREATE TABLE IF NOT EXISTS seats (seat TEXT PRIMARY KEY, caller TEXT NOT NULL, writer TEXT NOT NULL, device TEXT, at INTEGER NOT NULL)",
     ]) {
       storage.sql.exec(statement);
     }
@@ -276,19 +305,22 @@ export class CommentsDesk {
   answer(name: string, body: any): Response {
     switch (name) {
       case "list":
-        return json(this.list(body.game, body.before));
+        return json(this.list(body.game, body.name, body.shape, body.before));
       case "write":
         return this.storage.transactionSync(() => this.write(body));
       case "erase":
         return this.storage.transactionSync(() => this.erase(body, body.id));
       case "report":
-        return this.storage.transactionSync(() => this.report(body, body.id, body.reason));
+        return this.storage.transactionSync(() => this.report(body, body.id, body.reason, body.seats));
+      case "unblock":
+        this.storage.sql.exec("DELETE FROM blocks WHERE writer = ? AND author = ?", body.writer, body.author);
+        return json({ ok: true });
       case "me":
-        return this.me(body, body.moderator);
+        return this.me(body);
       case "queue":
-        return this.queue(body);
+        return this.sits(body) ? this.queue() : fail(403, "moderator");
       case "decide":
-        return this.storage.transactionSync(() => this.decide(body.id, body.action));
+        return this.sits(body) ? this.storage.transactionSync(() => this.decide(body.id, body.action)) : fail(403, "moderator");
       default:
         return fail(404, "not_found");
     }
@@ -296,8 +328,8 @@ export class CommentsDesk {
 
   // MARK: Reading
 
-  private list(game: string, before?: number) {
-    const work = this.works.find(game);
+  private list(game: string, name?: string, shape?: string, before?: number) {
+    const work = this.works.find(game, name, shape);
     if (work === undefined) return { count: 0, comments: [], more: false };
     // One that is gone stays only as the place its answers stand under.
     const found = this.rows<Row>(
@@ -365,6 +397,9 @@ export class CommentsDesk {
     }
 
     const root = target ? (target.root ?? target.id) : null;
+    if (root !== null && this.count("SELECT COUNT(*) AS n FROM comments WHERE root = ? AND state = 'shown'", root) >= COMMENTS.replies) {
+      return fail(429, "limit", { reason: "thread" });
+    }
     const { id } = this.rows<{ id: number }>(
       `INSERT INTO comments (work, root, target, writer, author, name, platinum, text, list, caller, device, at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
@@ -375,8 +410,8 @@ export class CommentsDesk {
     if (asked.platinum) this.storage.sql.exec("UPDATE comments SET platinum = 1 WHERE writer = ? AND work = ?", writer, work);
 
     const notices: Notice[] =
-      target?.device && target.writer !== writer
-        ? [{ device: target.device, kind: "reply", game: target.list, gameName: this.gameName(work), name, text }]
+      target?.device && target.writer !== writer && this.count("SELECT COUNT(*) AS n FROM blocks WHERE writer = ? AND author = ?", target.writer, author) === 0
+        ? [{ device: target.device, writer: target.writer, kind: "reply", game: target.list, gameName: this.gameName(work), name, text }]
         : [];
     return json({ comment: this.told(this.row(id)!), notices });
   }
@@ -392,22 +427,33 @@ export class CommentsDesk {
    * under it, forgets whose it was. */
   private tidy(): void {
     const old = this.now() - DAY;
+    this.storage.sql.exec("UPDATE comments SET state = 'removed', text = '', name = '', author = '', device = NULL WHERE state = 'withdrawn' AND at < ?", this.now() - COMMENTS.withdrawn);
     this.storage.sql.exec("DELETE FROM comments WHERE state = 'removed' AND at < ? AND NOT EXISTS (SELECT 1 FROM comments r WHERE r.root = comments.id)", old);
     this.storage.sql.exec("UPDATE comments SET writer = '', caller = '' WHERE state = 'removed' AND at < ? AND writer != ''", old);
   }
 
   private erase({ writer }: Who, id?: number): Response {
-    if (id === undefined) this.wipe("writer = ?", writer);
-    else this.wipe("writer = ? AND id = ?", writer, id);
+    // An insult taken back once it was reported still has its author to answer: gone for everyone but
+    // the moderator.
+    this.storage.sql.exec(
+      `UPDATE comments SET state = 'withdrawn' WHERE writer = ? AND (? IS NULL OR id = ?) AND state != 'removed' AND kept = 0
+        AND EXISTS (SELECT 1 FROM reports r WHERE r.comment = comments.id AND r.reason != 'block')`,
+      writer, id ?? null, id ?? null,
+    );
+    if (id === undefined) this.wipe("writer = ? AND state != 'withdrawn'", writer);
+    else this.wipe("writer = ? AND id = ? AND state != 'withdrawn'", writer, id);
     return json({ ok: true });
   }
 
   // MARK: Reports
 
-  private report({ writer, caller }: Who, id: number, reason: Reason): Response {
+  private report({ writer, caller }: Who, id: number, reason: Reason, seats: string[]): Response {
     const row = this.row(id);
     // Gone already, or one's own: nothing to report, and nothing to tell the app about it.
     if (!row || row.state === "removed" || row.writer === writer) return json({ ok: true });
+    if (reason === "block") this.storage.sql.exec("INSERT OR IGNORE INTO blocks (writer, author) VALUES (?, ?)", writer, row.author);
+    // Someone who may not write has no say in what others read.
+    if (this.isBanned(writer)) return json({ ok: true });
     const now = this.now();
     if (this.count("SELECT COUNT(*) AS n FROM reports WHERE writer = ? AND at > ?", writer, now - DAY) >= COMMENTS.reportsPerDay) return fail(429, "limit", { reason: "day" });
     const isNew = this.count("SELECT COUNT(*) AS n FROM reports WHERE comment = ? AND writer = ?", id, writer) === 0;
@@ -422,8 +468,8 @@ export class CommentsDesk {
     if (people >= COMMENTS.reportsToHide && row.kept === 0 && row.state === "shown") this.storage.sql.exec("UPDATE comments SET state = 'hidden' WHERE id = ?", id);
     const notices: Notice[] =
       isNew && row.kept === 0
-        ? this.rows<{ device: string }>("SELECT device FROM moderators").map(({ device }) => ({
-            device, kind: "report", game: row.list, gameName: this.gameName(row.work), name: row.name, text: row.text,
+        ? this.rows<{ seat: string; device: string; writer: string }>("SELECT seat, device, writer FROM seats WHERE device IS NOT NULL").filter(({ seat }) => seats.includes(seat)).map(({ device, writer }) => ({
+            device, writer, kind: "report", game: row.list, gameName: this.gameName(row.work), name: row.name, text: row.text,
           }))
         : [];
     return json({ ok: true, notices });
@@ -431,21 +477,27 @@ export class CommentsDesk {
 
   // MARK: A moderator
 
+  /** The seat is the first install's that came with its name: the owner takes it before a release. */
+  private sits({ seat, caller, writer, device }: Who): boolean {
+    if (!seat) return false;
+    this.storage.sql.exec("INSERT OR IGNORE INTO seats (seat, caller, writer, device, at) VALUES (?, ?, ?, ?, ?)", seat, caller, writer, device, this.now());
+    return this.count("SELECT COUNT(*) AS n FROM seats WHERE seat = ? AND caller = ? AND writer = ?", seat, caller, writer) > 0;
+  }
+
   private waiting(limit: number): Row[] {
     return this.rows<Row>(
       `SELECT * FROM comments c WHERE kept = 0 AND state != 'removed' AND EXISTS (SELECT 1 FROM reports r WHERE r.comment = c.id)
-        ORDER BY state = 'hidden' DESC, id LIMIT ?`,
+        ORDER BY state != 'shown' DESC, id LIMIT ?`,
       limit,
     );
   }
 
-  private me({ writer, device }: Who, moderator: boolean): Response {
-    // This phone gets the reports' pushes from now on.
-    if (moderator && device) this.storage.sql.exec("INSERT OR REPLACE INTO moderators (device, at) VALUES (?, ?)", device, this.now());
-    return json({ banned: this.isBanned(writer), moderator, ...(moderator ? { waiting: this.waiting(COMMENTS.queue).length } : {}) });
+  private me(who: Who): Response {
+    const moderator = this.sits(who);
+    return json({ banned: this.isBanned(who.writer), moderator, ...(moderator ? { waiting: this.waiting(COMMENTS.queue).length } : {}) });
   }
 
-  private queue(_: Who): Response {
+  private queue(): Response {
     const reports: Reported[] = this.waiting(COMMENTS.queue).map((row) => ({
       id: row.id,
       at: row.at,
@@ -453,7 +505,7 @@ export class CommentsDesk {
       gameName: this.gameName(row.work),
       name: row.name,
       text: row.text,
-      hidden: row.state === "hidden",
+      hidden: row.state !== "shown",
       reasons: Object.fromEntries(
         this.rows<{ reason: Reason; n: number }>("SELECT reason, COUNT(*) AS n FROM reports WHERE comment = ? GROUP BY reason", row.id).map(({ reason, n }) => [reason, n]),
       ),
@@ -463,8 +515,12 @@ export class CommentsDesk {
 
   private decide(id: number, action: Action): Response {
     const row = this.row(id);
-    if (!row) return fail(404, "gone");
-    if (action === "keep") this.storage.sql.exec("UPDATE comments SET state = 'shown', kept = 1 WHERE id = ? AND state != 'removed'", id);
+    if (!row || row.state === "removed") return fail(404, "gone");
+    if (action === "keep") {
+      // Its author has taken it back: fine or not, it goes.
+      if (row.state === "withdrawn") this.wipe("id = ?", id);
+      else this.storage.sql.exec("UPDATE comments SET state = 'shown', kept = 1 WHERE id = ?", id);
+    }
     if (action === "remove") this.wipe("id = ?", id);
     if (action === "ban") {
       this.storage.sql.exec("INSERT OR IGNORE INTO bans (writer, at) VALUES (?, ?)", row.writer, this.now());

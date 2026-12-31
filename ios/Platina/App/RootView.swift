@@ -78,6 +78,9 @@ struct MainTabView: View {
         .platinumMoment()
         .platinumShareSheet(on: .tabs)
         .asksAboutNotifications()
+        .sheet(isPresented: Binding(get: { app.alerts.isShowingReports }, set: { app.alerts.isShowingReports = $0 })) {
+            ReportedCommentsView()
+        }
         // A tap on a trophy notification: the games tab, where the library opens the game.
         .onChange(of: app.alerts.openRequest, initial: true) { _, request in
             guard let request, request.isFresh else { return }

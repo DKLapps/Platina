@@ -1346,7 +1346,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запретить писать"
+            "value": "Закрыть автору комментарии"
           }
         }
       }
@@ -1363,7 +1363,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убрать все комментарии автора и запретить ему писать?"
+            "value": "Убрать всё, что написал автор, и закрыть ему комментарии?"
           }
         }
       }
@@ -1380,7 +1380,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запретить автору"
+            "value": "Закрыть комментарии"
           }
         }
       }
@@ -1585,6 +1585,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Напишите хотя бы слово"
+          }
+        }
+      }
+    },
+    "comments.error.fullThread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This has 200 replies already. Write a new comment."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь уже 200 ответов. Напишите новый комментарий."
           }
         }
       }
@@ -1969,13 +1986,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reported. You will not see this comment."
+            "value": "Hidden for you. We are passing the report on."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жалоба отправлена, комментарий скрыт у вас"
+            "value": "Комментарий скрыт у вас, жалобу передаём"
           }
         }
       }
@@ -2083,6 +2100,23 @@
       }
     },
     "comments.rules.agree": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Согласен"
+          }
+        }
+      }
+    },
+    "comments.rules.agreeAndSend": {
       "extractionState": "manual",
       "localizations": {
         "en": {

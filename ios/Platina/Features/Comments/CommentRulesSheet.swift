@@ -8,6 +8,8 @@ import DesignComponents
 struct CommentRulesSheet: View {
     /// The person's PSN ID.
     let name: String
+    /// On the way to a comment: agreeing sends it.
+    let sends: Bool
     let onAgree: () -> Void
 
     @Environment(AppModel.self) private var app
@@ -37,7 +39,7 @@ struct CommentRulesSheet: View {
             }
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .safeAreaBar(edge: .bottom) {
-                DSButton(isAgreed ? String(localized: "common.close") : String(localized: "comments.rules.agree"), fullWidth: true) {
+                DSButton(String(localized: isAgreed ? "common.close" : sends ? "comments.rules.agreeAndSend" : "comments.rules.agree"), fullWidth: true) {
                     dismiss()
                     if !isAgreed { onAgree() }
                 }

@@ -57,13 +57,17 @@ struct CommentsView: View {
         }
         .onDisappear { comments.keepDraft(draft, for: gameId) }
         .sheet(isPresented: $isShowingRules) {
-            CommentRulesSheet(name: comments.ownName ?? "PSN") {
+            CommentRulesSheet(name: comments.ownName ?? "PSN", sends: !trimmed.isEmpty) {
                 comments.acceptRules()
                 // Opened to be read, not on the way to a comment: nothing to send.
                 if !trimmed.isEmpty { send() }
             }
         }
-        .sheet(isPresented: $isShowingReports) { ReportedCommentsView() }
+        .sheet(isPresented: $isShowingReports) {
+            Task { await comments.load(gameId, force: true) }
+        } content: {
+            ReportedCommentsView()
+        }
         .messageBanner($actionError, type: .error)
         .messageBanner($actionDone, type: .success)
         .confirmationDialog(Text("comments.delete.confirm"), isPresented: isPresent($erased), titleVisibility: .visible, presenting: erased) { comment in
@@ -73,10 +77,7 @@ struct CommentsView: View {
         }
         .confirmationDialog(Text("comments.ban.confirm"), isPresented: isPresent($banned), titleVisibility: .visible, presenting: banned) { comment in
             Button(String(localized: "comments.ban"), role: .destructive) {
-                act {
-                    try await comments.decide(comment.id, .ban)
-                    await comments.load(gameId, force: true)
-                }
+                act { try await comments.decide(comment.id, .ban) }
             }
         }
     }
@@ -143,16 +144,19 @@ struct CommentsView: View {
         return thread.hasMore ? .more : .end
     }
 
+    /// In a task of its own: the footer's goes with the footer, which gives way to placeholders.
     private func loadMore() async {
         guard !isLoadingMore else { return }
         isLoadingMore = true
-        defer { isLoadingMore = false }
-        do {
-            try await comments.loadMore(gameId)
-            moreFailed = false
-        } catch {
-            moreFailed = true
-        }
+        await Task {
+            do {
+                try await comments.loadMore(gameId)
+                moreFailed = false
+            } catch {
+                moreFailed = true
+            }
+            isLoadingMore = false
+        }.value
     }
 
     @ViewBuilder
@@ -206,7 +210,8 @@ struct CommentsView: View {
                 Menu {
                     ForEach(CommentReport.offered, id: \.self) { reason in
                         Button(reason.title) {
-                            act(done: String(localized: "comments.report.done")) { try await comments.report(comment, reason: reason) }
+                            comments.report(comment, reason: reason)
+                            actionDone = String(localized: "comments.report.done")
                         }
                     }
                 } label: {
@@ -240,12 +245,11 @@ struct CommentsView: View {
         .accessibilityLabel(Text("comments.more"))
     }
 
-    /// Something done to a comment on the server; a banner says how it went.
-    private func act(done: String? = nil, _ work: @escaping () async throws -> Void) {
+    /// Something done to a comment on the server; a banner says if it did not work.
+    private func act(_ work: @escaping () async throws -> Void) {
         Task {
             do {
                 try await work()
-                if let done { actionDone = done }
             } catch {
                 actionError = CommentText.message(for: error)
             }
@@ -366,6 +370,7 @@ enum CommentText {
         case .empty: String(localized: "comments.error.empty")
         case .tooSoon: String(localized: "comments.error.tooSoon")
         case .tooMany: String(localized: "comments.error.tooMany")
+        case .fullThread: String(localized: "comments.error.fullThread")
         case .banned: String(localized: "comments.banned")
         case .gone: String(localized: "comments.error.gone")
         }

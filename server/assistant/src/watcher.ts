@@ -13,6 +13,7 @@
 // refusing the refresh token → one "sign in again" push, then everything is erased; APNs saying
 // the device token is gone → everything is erased. Tokens are kept sealed (vault.ts).
 
+import { voterCode, writerSeal } from "./comments";
 import { sendPush, type ApnsConfig, type PushContent, type PushTarget } from "./apns";
 import { commentAlert, signInAgainAlert, trophyAlerts, type CommentNotice, type AlertLanguage } from "./alerts-text";
 import { earnedSince, isPlaying, recentLists, refreshGrant, SonyError, type Fetcher, type Grant } from "./sony";
@@ -121,7 +122,8 @@ export class TrophyWatcher {
     if (path === "/notice") {
       const notice = (await request.json()) as CommentNotice;
       const sub = await this.storage.get<Subscription>("sub");
-      if (!sub) return json({ error: "not_found" }, 404);
+      // Another account has signed in here since the comment: not theirs to read.
+      if (!sub || (await writerSeal(this.tokenKey(), await voterCode(sub.accountId))) !== notice.writer) return json({ error: "not_found" }, 404);
       const sent = await this.push(sub, commentAlert(sub.language, notice));
       if (sent === "gone") await this.erase();
       return json({ sent });

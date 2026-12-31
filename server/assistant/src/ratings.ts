@@ -220,7 +220,7 @@ export class RatingsBook {
     ]) {
       this.storage.sql.exec(statement);
     }
-    this.comments = new CommentsDesk(state.storage, this.now, { find: (list) => this.work(list), make: (game) => this.workFor(game) });
+    this.comments = new CommentsDesk(state.storage, this.now, { find: (list, name, shape) => this.work(list) ?? this.named(name, shape), make: (game) => this.workFor(game) });
   }
 
   private rows<T>(query: string, ...bindings: (string | number | null)[]): T[] {
@@ -268,6 +268,12 @@ export class RatingsBook {
       }
     });
     return json({ ratings: this.summaries(votes.map((vote) => vote.game)) });
+  }
+
+  /** Another list of the game: the same name with the same trophies. */
+  private named(name?: string, shape?: string): number | undefined {
+    const key = name && shape ? nameKey(name) : "";
+    return key ? this.rows<{ work: number }>("SELECT work FROM names WHERE name = ?", `${key}|${shape}`)[0]?.work : undefined;
   }
 
   private work(list: string): number | undefined {

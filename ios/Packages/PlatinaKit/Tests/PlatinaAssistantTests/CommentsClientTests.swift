@@ -37,6 +37,7 @@ struct CommentsClientTests {
         (422, #"{"error":"refused","reason":"link"}"#, .link),
         (429, #"{"error":"limit","reason":"pause"}"#, .tooSoon),
         (429, #"{"error":"limit","reason":"day"}"#, .tooMany),
+        (429, #"{"error":"limit","reason":"thread"}"#, .fullThread),
         (403, #"{"error":"banned"}"#, .banned),
         (404, #"{"error":"gone"}"#, .gone),
     ])

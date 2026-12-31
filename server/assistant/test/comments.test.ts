@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { commentAlert } from "../src/alerts-text";
-import { authorCode, COMMENTS } from "../src/comments";
+import { authorCode, COMMENTS, writerSeal } from "../src/comments";
 import worker from "../src/index";
 import { RatingsBook } from "../src/ratings";
 import { MemoryKV, sqlStorage } from "./helpers";
@@ -76,6 +76,11 @@ describe("a thread", () => {
     await t.write(1, "PS5");
     await t.write(2, "PS4", { about: about({ game: PS4, name: "EMBERFALL™" }) });
     expect((await t.list(`game=${PS4}`)).comments.map((c: any) => c.text)).toEqual(["PS4", "PS5"]);
+    // A list nobody has written from finds the thread by the game's name and trophies.
+    const other = "game=NPWR10009_00";
+    expect((await t.list(other)).count).toBe(0);
+    expect((await t.list(`${other}&name=Emberfall&shape=30-12-4`)).count).toBe(2);
+    expect((await t.list(`${other}&name=Emberfall&shape=9-2-1`)).count).toBe(0);
     // Met under two names, then tied by a vote.
     await t.write(3, "Третий", { about: { game: "NPWR10003_00", name: "Пепел", shape: "30-12-4" } });
     expect((await t.list()).count).toBe(2);
@@ -134,6 +139,13 @@ describe("the writer", () => {
     expect(t.store.sql.exec("SELECT writer, text, name FROM comments WHERE state = 'removed'").toArray()).toEqual([{ writer: "", text: "", name: "" }]);
   });
 
+  it("cannot answer without end under one comment", async () => {
+    const { comment } = (await t.write(1, "Ветка")).body;
+    for (let i = 0; i < COMMENTS.replies; i++) expect((await t.write(i + 2, `Ответ ${i}`, { to: comment.id })).status).toBe(200);
+    expect((await t.write(999, "Ещё", { to: comment.id })).body).toEqual({ error: "limit", reason: "thread" });
+    expect((await t.list()).comments[0].replies).toHaveLength(COMMENTS.replies);
+  });
+
   it("cannot flood", async () => {
     const send = (text: string) => t.ask("POST", "/v1/comments", { voter: voter(1), name: "player_1", about: about(), platinum: false, text });
     const { body } = await send("Раз");
@@ -171,11 +183,22 @@ describe("a push", () => {
     expect(t.pushes).toEqual([]);
     const answer = await t.write(2, "Через ворота", { to: comment.id });
     expect(answer.body).toEqual({ comment: expect.objectContaining({ text: "Через ворота" }) });
-    expect(t.pushes).toEqual([{ device: "watcher of dev", notice: { kind: "reply", game: PS5, gameName: "Emberfall", name: "player_2", text: "Через ворота" } }]);
+    expect(t.pushes).toEqual([{ device: "watcher of dev", notice: { writer: await writerSeal("a key", voter(1)), kind: "reply", game: PS5, gameName: "Emberfall", name: "player_2", text: "Через ворота" } }]);
+  });
+
+  it("does not come from someone the person blocked, until unblocked", async () => {
+    const { comment } = (await t.write(1, "Как пройти главу 6?")).body;
+    const rude = (await t.write(2, "Никак", { to: comment.id })).body.comment;
+    await t.report(1, rude.id, "block");
+    await t.write(2, "Совсем никак", { to: comment.id });
+    expect(t.pushes).toHaveLength(1);
+    await t.ask("POST", "/v1/comments/unblock", { voter: voter(1), author: await authorCode(voter(2)) });
+    await t.write(2, "Ладно, через ворота", { to: comment.id });
+    expect(t.pushes).toHaveLength(2);
   });
 
   it("says who and what, in the person's language", () => {
-    const notice = { kind: "reply" as const, game: PS5, gameName: "Emberfall", name: "player_2", text: `Через\nворота ${"а".repeat(200)}` };
+    const notice = { writer: "w", kind: "reply" as const, game: PS5, gameName: "Emberfall", name: "player_2", text: `Через\nворота ${"а".repeat(200)}` };
     const alert = commentAlert("ru", notice);
     expect(alert.title).toBe("Ответ от player_2 · Emberfall");
     expect([...alert.body]).toHaveLength(140);
@@ -229,13 +252,56 @@ describe("reports", () => {
     expect((await t.ask("POST", "/v1/comments/me", { voter: voter(1), name: "player_1" })).body).toEqual({ banned: true, moderator: false });
   });
 
+  it("of a banned person count for nothing", async () => {
+    const { comment } = (await t.write(1, "Обычный")).body;
+    for (const n of [2, 3]) {
+      const { comment: theirs } = (await t.write(n, "Чужой")).body;
+      await t.boss("decide", { id: theirs.id, action: "ban" });
+      await t.report(n, comment.id);
+    }
+    expect((await t.list()).comments.map((c: any) => c.text)).toEqual(["Обычный"]);
+    expect((await t.boss("queue")).body.reports).toEqual([]);
+  });
+
+  it("outlive the comment: taken back, it still waits for the moderator", async () => {
+    const { comment } = (await t.write(1, "Грубость")).body;
+    await t.report(2, comment.id);
+    await t.ask("DELETE", "/v1/comments", { voter: voter(1), id: comment.id });
+    expect((await t.list()).count).toBe(0);
+    expect((await t.boss("queue")).body.reports).toMatchObject([{ text: "Грубость", hidden: true }]);
+    await t.boss("decide", { id: comment.id, action: "ban" });
+    expect((await t.write(1, "Снова я")).status).toBe(403);
+    expect((await t.boss("decide", { id: comment.id, action: "ban" })).status).toBe(404);
+    // Nobody decided for a week: the words go anyway.
+    const second = (await t.write(4, "Тоже грубость")).body.comment;
+    await t.report(2, second.id);
+    await t.ask("DELETE", "/v1/comments", { voter: voter(4) });
+    t.clock.now += COMMENTS.withdrawn + 1;
+    await t.write(5, "Позже");
+    expect(JSON.stringify(t.store.sql.exec("SELECT text FROM comments").toArray())).not.toContain("грубость");
+  });
+
+  it("are decided by the first who came with the moderator's name, not by whoever says it later", async () => {
+    expect((await t.boss("me")).body.moderator).toBe(true);
+    expect((await t.boss("me", { voter: voter(901) })).body.moderator).toBe(false);
+    expect((await t.boss("queue", { voter: voter(901) })).status).toBe(403);
+    // A new phone: the secret gives the seat anew, and the old one is out.
+    t.env.MODERATORS = "Boss_1:2";
+    expect((await t.boss("me", { voter: voter(901) })).body.moderator).toBe(true);
+    expect((await t.boss("queue")).status).toBe(403);
+  });
+
   it("are the moderator's alone", async () => {
     const { comment } = (await t.write(1, "Раз")).body;
     for (const path of ["queue", "decide"]) {
       expect((await t.ask("POST", `/v1/comments/${path}`, { voter: voter(2), name: "player_2", id: comment.id, action: "ban" })).status).toBe(403);
     }
+    await t.boss("me");
     t.env.MODERATORS = "";
     expect((await t.boss("queue")).status).toBe(403);
     expect((await t.boss("queue", { name: "" })).status).toBe(403);
+    // Nor do the pushes go on once the name has left the secret.
+    await t.report(3, comment.id);
+    expect(t.pushes).toEqual([]);
   });
 });

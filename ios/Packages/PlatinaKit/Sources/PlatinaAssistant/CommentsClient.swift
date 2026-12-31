@@ -155,6 +155,8 @@ public enum CommentRefusal: Error, Equatable, Sendable {
     case words, link, long, empty
     /// Written too soon after the last one, or too many a day.
     case tooSoon, tooMany
+    /// The comment it answers has as many answers as one takes.
+    case fullThread
     case banned
     /// What it answers is gone.
     case gone
@@ -172,6 +174,7 @@ public enum CommentRefusal: Error, Equatable, Sendable {
         case (422, _, "long"): return .long
         case (422, _, _): return .empty
         case (429, _, "pause"): return .tooSoon
+        case (429, _, "thread"): return .fullThread
         case (429, _, _): return .tooMany
         case (403, "banned", _): return .banned
         case (404, "gone", _): return .gone
@@ -182,11 +185,14 @@ public enum CommentRefusal: Error, Equatable, Sendable {
 
 /// The comments' server. `voter`: the code of the person's account (`RatingVoter`).
 public protocol CommentsTransport: Sendable {
-    func comments(of game: String, before: Int?) async throws -> CommentsPage
+    /// Another console's list of the game finds the thread by its name and trophies.
+    func comments(of game: CommentDraft.Game, before: Int?) async throws -> CommentsPage
     func write(_ draft: CommentDraft) async throws -> GameComment
     /// Takes the person's one comment back, or all of them.
     func erase(id: Int?, voter: String) async throws
     func report(id: Int, reason: CommentReport, voter: String) async throws
+    /// The author's replies may come as pushes again.
+    func unblock(author: String, voter: String) async throws
     func standing(voter: String, name: String) async throws -> CommentStanding
     func reported(voter: String, name: String) async throws -> [ReportedComment]
     func decide(id: Int, _ decision: CommentDecision, voter: String, name: String) async throws
@@ -196,6 +202,7 @@ struct CommentsWire {
     struct Written: Decodable { let comment: GameComment }
     struct Erasure: Encodable { let voter: String; let id: Int? }
     struct Report: Encodable { let voter: String; let id: Int; let reason: CommentReport }
+    struct Unblock: Encodable { let voter: String; let author: String }
     struct Me: Encodable { let voter: String; let name: String }
     struct Queue: Decodable { let reports: [ReportedComment] }
     struct Decision: Encodable { let voter: String; let name: String; let id: Int; let action: CommentDecision }
@@ -218,8 +225,9 @@ public final class CommentsClient: CommentsTransport, Sendable {
         requests = SignedRequests(baseURL: baseURL, signer: signer, session: session) { CommentRefusal.from(status: $0, body: $1) }
     }
 
-    public func comments(of game: String, before: Int?) async throws -> CommentsPage {
-        var query = ["game": game]
+    public func comments(of game: CommentDraft.Game, before: Int?) async throws -> CommentsPage {
+        var query = ["game": game.game]
+        if let shape = game.shape { query.merge(["name": game.name, "shape": shape]) { $1 } }
         if let before { query["before"] = String(before) }
         return try JSONDecoder().decode(CommentsPage.self, from: try await requests.get("v1/comments", query: query))
     }
@@ -235,6 +243,10 @@ public final class CommentsClient: CommentsTransport, Sendable {
 
     public func report(id: Int, reason: CommentReport, voter: String) async throws {
         _ = try await requests.send("POST", path: "v1/comments/report", body: CommentsWire.Report(voter: voter, id: id, reason: reason))
+    }
+
+    public func unblock(author: String, voter: String) async throws {
+        _ = try await requests.send("POST", path: "v1/comments/unblock", body: CommentsWire.Unblock(voter: voter, author: author))
     }
 
     public func standing(voter: String, name: String) async throws -> CommentStanding {

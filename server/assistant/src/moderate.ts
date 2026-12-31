@@ -15,6 +15,8 @@ export function cleanText(text: string): string {
     .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/gu, (mark) => (mark === "\t" ? " " : ""))
     // Marks piled on a letter climb over the lines above.
     .replace(/(\p{M})\p{M}{2,}/gu, "$1")
+    // The joiners hold an emoji together; inside a word they only hide it from the filter.
+    .replace(/(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F])\u200D|\u200C/gu, "")
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
@@ -61,7 +63,7 @@ const ENGLISH = [
   "whore",
   "slut",
   "bitch",
-  "dick(?:$|s$|head)",
+  "dickhead",
   "asshole",
   "kike$|kikes$|chink$|chinks$|spic$|spics$|trann(?:y|ies)",
   "rape(?:$|d$|s$)|rapist",
@@ -78,7 +80,9 @@ export function hasBadWords(text: string): boolean {
   const words = lower.split(/[^\p{L}\p{N}@$*!]+/u).filter(Boolean);
   // "х у й", "f.u.c.k": single letters apart are read together.
   const spelled = [...lower.matchAll(/(?<![\p{L}\p{N}])\p{L}(?:[\s.,_*-]+\p{L}(?![\p{L}\p{N}])){2,}/gu)].map((match) => match[0].replace(/[^\p{L}]/gu, ""));
-  return [...words, ...spelled].some((raw) => {
+  // "f*ck": the star stands for a vowel.
+  const starred = words.filter((word) => /\p{L}\*\p{L}/u.test(word)).flatMap((word) => ["у", "и", "е", "u", "i"].map((vowel) => word.replace(/\*+/g, vowel)));
+  return [...words, ...spelled, ...starred].some((raw) => {
     const word = squeeze(raw.replace(/^[@$*!]+(?=\p{L}{4,})|[!*]+$/gu, ""));
     const cyrillic = mapped(word, TO_CYRILLIC);
     const isRussian = /\p{Script=Cyrillic}/u.test(word);
@@ -90,8 +94,9 @@ export function hasBadWords(text: string): boolean {
 
 const LINK = /(?:https?:\/\/|www\.)\S|(?<![\p{L}\p{N}])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|ru|net|org|gg|io|me|tv|kz|by|ua|su|рф|info|biz|shop|store|site|online|xyz|top|club|link|ly|app|dev|co|cc|to|pro)(?![\p{L}\p{N}])/iu;
 const MAIL = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/u;
-/** A phone or a card: nine digits and more, together or in groups. */
-const NUMBER = /(?:\d[\s()+-]{0,2}){9,}/u;
+/** A phone or a card: ten digits and more together, after a plus, or in a phone's groups. Points in a
+ * game ("100 000 000") and codes digit by digit pass. */
+const NUMBER = /\+\s?\d(?:[\s()-]{0,2}\d){8,}|(?<!\d)\d{10,}|(?<!\d)\(?\d{3}\)?[\s-]{1,2}\d{3}[\s-]\d{2}[\s-]?\d{2}(?!\d)/u;
 
 /** Why a cleaned text is not taken, or undefined. */
 export function refusal(text: string): Refusal | undefined {

@@ -26,8 +26,8 @@ struct DemoComments: CommentsTransport {
         )
     }
 
-    func comments(of game: String, before: Int?) async throws -> CommentsPage {
-        guard game == ScreenshotDemo.gameId else { return CommentsPage(count: 0, comments: []) }
+    func comments(of game: CommentDraft.Game, before: Int?) async throws -> CommentsPage {
+        guard game.game == ScreenshotDemo.gameId else { return CommentsPage(count: 0, comments: []) }
         return CommentsPage(count: 6, comments: [
             comment(6, hours: 3, "mira_lumen", platinum: true,
                     en: "Finish Mira's quest before chapter 6. The gate closes behind you and the golden carp is gone for good.",
@@ -49,6 +49,8 @@ struct DemoComments: CommentsTransport {
 
     func erase(id: Int?, voter: String) async throws {}
     func report(id: Int, reason: CommentReport, voter: String) async throws {}
+
+    func unblock(author: String, voter: String) async throws {}
 
     func standing(voter: String, name: String) async throws -> CommentStanding {
         CommentStanding(moderator: ScreenshotDemo.screen == .reports, waiting: 2)

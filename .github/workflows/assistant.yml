@@ -134,6 +134,7 @@ jobs:
           if [ -n "$PLATINA_MODERATORS" ]; then
             printf '%s' "$PLATINA_MODERATORS" | npx wrangler secret put MODERATORS
           else
+            npx wrangler secret delete MODERATORS 2>/dev/null || true
             echo "::warning::No PLATINA_MODERATORS: nobody can decide on reported comments (docs/assistant.md §12)."
           fi
       - name: Trophy notifications' secrets

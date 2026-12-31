@@ -60,6 +60,8 @@ export function signInAgainAlert(language: AlertLanguage): PushContent {
 }
 
 export interface CommentNotice {
+  /** Whose push it is (comments.ts). */
+  writer: string;
   kind: "reply" | "report";
   game: string;
   gameName: string;
@@ -76,5 +78,5 @@ export function commentAlert(language: AlertLanguage, notice: CommentNotice): Pu
     notice.kind === "reply"
       ? ru ? `Ответ от ${notice.name} · ${notice.gameName}` : `${notice.name} replied · ${notice.gameName}`
       : ru ? `Жалоба на комментарий · ${notice.gameName}` : `Reported comment · ${notice.gameName}`;
-  return { title, body: notice.kind === "report" ? `${notice.name}: ${text}` : text, threadId: `comments-${notice.game}`, data: { gameId: notice.game, comments: notice.kind } };
+  return { title, body: notice.kind === "report" ? `${notice.name}: ${text}` : text, threadId: `comments-${notice.game}`, data: { ...(notice.kind === "reply" ? { gameId: notice.game } : {}), comments: notice.kind } };
 }

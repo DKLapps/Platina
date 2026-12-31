@@ -17,15 +17,19 @@ public final class CommentsService {
             case loading, loaded, failed
         }
 
-        public internal(set) var state: State = .loading
+        public fileprivate(set) var state: State = .loading
         /// The newest first, each with its replies; without the blocked and the reported.
-        public internal(set) var comments: [GameComment] = []
-        /// Of the whole thread on the server, replies too.
-        public internal(set) var count = 0
-        public internal(set) var hasMore = false
-        var loadedAt: Date?
-        /// Where the next page starts; not the last comment shown, which may be hidden here.
-        var oldest: Int?
+        public fileprivate(set) var comments: [GameComment] = []
+        /// Of the whole thread, replies too, less what is hidden on this phone.
+        public fileprivate(set) var count = 0
+        public fileprivate(set) var hasMore = false
+        /// All that came, what is hidden here too.
+        fileprivate var all: [GameComment] = []
+        /// The server's count.
+        fileprivate var total = 0
+        fileprivate var loadedAt: Date?
+        /// Written in or taken from while a page was on its way: that page is older than this.
+        fileprivate var changes = 0
     }
 
     /// An author the person does not want to see.
@@ -33,6 +37,12 @@ public final class CommentsService {
         public let author: String
         public let name: String
         public var id: String { author }
+    }
+
+    /// A report on its way to the server; it waits here for a network.
+    private struct Report: Codable, Equatable {
+        let id: Int
+        let reason: CommentReport
     }
 
     public static let maxLength = 500
@@ -50,14 +60,18 @@ public final class CommentsService {
     private let store: LibraryStore
     private let transport: (any CommentsTransport)?
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var loading: Set<String> = []
+    @ObservationIgnored private var loading: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var loadingMore: [String: Task<Void, any Error>] = [:]
     @ObservationIgnored private var reported: [Int]
+    @ObservationIgnored private var unsent: [Report]
+    @ObservationIgnored private var sendingReports: Task<Void, Never>?
     /// What was being written when its screen closed.
     @ObservationIgnored private var drafts: [String: String] = [:]
 
     private static let rulesKey = "comments.rulesAccepted"
     private static let blockedKey = "comments.blocked"
     private static let reportedKey = "comments.reported"
+    private static let unsentKey = "comments.unsentReports"
     private static let log = Logger(subsystem: "dakacom.Platina", category: "Comments")
 
     /// `transport` nil: no server, or a device that cannot sign (a Mac).
@@ -68,6 +82,7 @@ public final class CommentsService {
         hasAcceptedRules = defaults.bool(forKey: Self.rulesKey)
         blocked = defaults.data(forKey: Self.blockedKey).flatMap { try? JSONDecoder().decode([Blocked].self, from: $0) } ?? []
         reported = defaults.array(forKey: Self.reportedKey) as? [Int] ?? []
+        unsent = defaults.data(forKey: Self.unsentKey).flatMap { try? JSONDecoder().decode([Report].self, from: $0) } ?? []
     }
 
     public var isAvailable: Bool { transport != nil }
@@ -90,58 +105,94 @@ public final class CommentsService {
 
     public func thread(_ gameId: String) -> Conversation { threads[gameId] ?? Conversation() }
 
+    private func about(_ gameId: String) -> CommentDraft.Game? {
+        guard let game = try? store.game(gameId) else { return nil }
+        return .init(game: gameId, name: game.name, shape: game.trophyShape)
+    }
+
     // MARK: Reading
 
-    /// The thread's newest page, unless it has just come.
+    /// The thread's newest page, unless it has just come. The request is the service's own: a screen that
+    /// closes, or another one that opens over it, does not cut it short, and both wait for the same one.
     public func load(_ gameId: String, force: Bool = false, now: Date = .now) async {
-        guard let transport, !loading.contains(gameId) else { return }
+        guard transport != nil else { return }
+        if let running = loading[gameId] { return await running.value }
         if !force, let loaded = threads[gameId]?.loadedAt, now.timeIntervalSince(loaded) < Self.freshFor { return }
-        loading.insert(gameId)
-        defer { loading.remove(gameId) }
+        let task = Task { await fetch(gameId, now: now) }
+        loading[gameId] = task
+        await task.value
+    }
+
+    private func fetch(_ gameId: String, now: Date) async {
+        defer { loading[gameId] = nil }
+        guard let transport, let about = about(gameId) else { return }
         var thread = threads[gameId] ?? Conversation()
         if thread.state == .failed { thread.state = .loading }
         threads[gameId] = thread
+        sendReports()
         do {
-            let page = try await transport.comments(of: gameId, before: nil)
-            thread = Conversation()
-            thread.take(page, shown: shown(page.comments))
-            thread.loadedAt = now
+            // A page older than what the person has just written or taken back is asked for again.
+            for _ in 0..<3 {
+                let changes = threads[gameId]?.changes
+                let page = try await transport.comments(of: about, before: nil)
+                guard threads[gameId]?.changes == changes else { continue }
+                var fresh = Conversation()
+                fresh.changes = changes ?? 0
+                fresh.take(page)
+                fresh.loadedAt = now
+                threads[gameId] = shown(fresh)
+                return
+            }
         } catch {
             Self.log.error("Comments failed: \(String(describing: error), privacy: .public)")
-            // What came before stays readable.
-            if thread.loadedAt == nil { thread.state = .failed }
+            // What came before, or was written meanwhile, stays.
+            if threads[gameId]?.loadedAt == nil, threads[gameId]?.all.isEmpty == true { threads[gameId]?.state = .failed }
         }
-        threads[gameId] = thread
     }
 
     /// The next, older page. Throws: it did not come.
     public func loadMore(_ gameId: String) async throws {
-        guard let transport, let oldest = threads[gameId]?.oldest, threads[gameId]?.hasMore == true, !loading.contains(gameId) else { return }
-        loading.insert(gameId)
-        defer { loading.remove(gameId) }
-        let page = try await transport.comments(of: gameId, before: oldest)
-        guard threads[gameId]?.oldest == oldest else { return }
-        threads[gameId]?.take(page, shown: shown(page.comments))
+        if let running = loadingMore[gameId] { return try await running.value }
+        guard let transport, let about = about(gameId), threads[gameId]?.hasMore == true, loading[gameId] == nil,
+              let oldest = threads[gameId]?.all.last?.id else { return }
+        let task = Task {
+            defer { loadingMore[gameId] = nil }
+            let page = try await transport.comments(of: about, before: oldest)
+            // Started over meanwhile: the footer asks again from there.
+            guard var thread = threads[gameId], thread.all.last?.id == oldest else { return }
+            thread.take(page)
+            threads[gameId] = shown(thread)
+        }
+        loadingMore[gameId] = task
+        try await task.value
     }
 
     /// Without the blocked and the reported; an empty place goes with its last answer.
-    private func shown(_ comments: [GameComment]) -> [GameComment] {
+    private func shown(_ thread: Conversation) -> Conversation {
         let authors = Set(blocked.map(\.author))
         let ids = Set(reported)
         let hides = { (comment: GameComment) in authors.contains(comment.author) || ids.contains(comment.id) }
-        return comments.compactMap { comment in
+        var thread = thread
+        thread.comments = thread.all.compactMap { comment in
             var comment = comment
             comment.replies.removeAll(where: hides)
             guard comment.isRemoved || hides(comment) else { return comment }
             return comment.replies.isEmpty ? nil : comment.emptied
         }
+        thread.count = max(0, thread.total - thread.all.told + thread.comments.told)
+        return thread
     }
 
     private func hideAgain() {
-        for gameId in threads.keys {
-            guard let comments = threads[gameId]?.comments else { continue }
-            threads[gameId]?.comments = shown(comments)
-        }
+        for (gameId, thread) in threads { threads[gameId] = shown(thread) }
+    }
+
+    /// Changes a thread the person sees.
+    private func change(_ gameId: String, _ work: (inout Conversation) -> Void) {
+        var thread = threads[gameId] ?? Conversation()
+        work(&thread)
+        thread.changes += 1
+        threads[gameId] = shown(thread)
     }
 
     // MARK: Writing
@@ -156,73 +207,97 @@ public final class CommentsService {
 
     /// Writes a comment, or an answer to one. Throws `CommentRefusal` where the server does not take it.
     public func write(_ text: String, about gameId: String, answering target: GameComment? = nil) async throws {
-        guard let transport, let me, let game = try store.game(gameId) else { throw AssistantServerError.notConfigured }
-        let comment: GameComment
+        guard let transport, let me, let about = about(gameId) else { throw AssistantServerError.notConfigured }
+        let hasPlatinum = (try? store.game(gameId))?.isPlatinumEarned == true
         do {
-            comment = try await transport.write(CommentDraft(
-                voter: me.voter, name: me.name,
-                about: .init(game: gameId, name: game.name, shape: game.trophyShape),
-                platinum: game.isPlatinumEarned, text: text, to: target?.id
+            let comment = try await transport.write(CommentDraft(
+                voter: me.voter, name: me.name, about: about, platinum: hasPlatinum, text: text, to: target?.id
             ))
+            change(gameId) { $0.add(comment, answering: target?.id) }
         } catch CommentRefusal.banned {
             standing = CommentStanding(banned: true, moderator: standing?.moderator ?? false, waiting: standing?.waiting)
             throw CommentRefusal.banned
         }
-        var thread = threads[gameId] ?? Conversation()
-        thread.add(comment, answering: target?.id)
-        threads[gameId] = thread
     }
 
     /// Takes the person's comment back.
     public func erase(_ comment: GameComment, in gameId: String) async throws {
         guard let transport, let me else { return }
         try await transport.erase(id: comment.id, voter: me.voter)
-        threads[gameId]?.remove(comment.id)
+        change(gameId) { $0.remove(comment.id) }
     }
 
     /// Takes back all the person has written. Throws: nothing was removed.
     public func eraseAll() async throws {
         guard let transport, let me else { return }
         try await transport.erase(id: nil, voter: me.voter)
-        // Counts and answers are the server's to tell anew.
-        threads = [:]
+        for gameId in threads.keys { change(gameId) { $0.remove(by: me.author) } }
     }
 
     // MARK: Reports and blocks
 
-    /// Tells the moderator; the comment is gone from this phone at once.
-    public func report(_ comment: GameComment, reason: CommentReport) async throws {
-        guard let transport, let me else { return }
-        try await transport.report(id: comment.id, reason: reason, voter: me.voter)
-        hide(comment)
-    }
-
-    private func hide(_ comment: GameComment) {
+    /// The comment is gone from this phone at once; the moderator hears of it, without a network later.
+    public func report(_ comment: GameComment, reason: CommentReport) {
         reported = Array((reported + [comment.id]).suffix(Self.reportedKept))
         defaults.set(reported, forKey: Self.reportedKey)
         hideAgain()
+        queue(Report(id: comment.id, reason: reason))
     }
 
-    /// Nothing of this author's shows on this phone any more; the moderator hears which comment did it.
+    /// Nothing of this author's shows on this phone any more, nor comes as a push; the moderator hears which
+    /// comment did it.
     public func block(authorOf comment: GameComment) {
         guard !comment.author.isEmpty, comment.author != ownAuthor, !blocked.contains(where: { $0.author == comment.author }) else { return }
         blocked.append(Blocked(author: comment.author, name: comment.name))
         saveBlocked()
         hideAgain()
-        guard let transport, let me else { return }
-        Task { try? await transport.report(id: comment.id, reason: .block, voter: me.voter) }
+        queue(Report(id: comment.id, reason: .block))
     }
 
     public func unblock(_ author: Blocked) {
         blocked.removeAll { $0.author == author.author }
         saveBlocked()
-        // Their comments come back with the threads.
-        threads = [:]
+        hideAgain()
+        guard let transport, let me else { return }
+        Task { try? await transport.unblock(author: author.author, voter: me.voter) }
     }
 
     private func saveBlocked() {
         defaults.set(try? JSONEncoder().encode(blocked), forKey: Self.blockedKey)
     }
+
+    private func queue(_ report: Report) {
+        unsent.append(report)
+        saveUnsent()
+        sendReports()
+    }
+
+    private func saveUnsent() {
+        defaults.set(try? JSONEncoder().encode(unsent), forKey: Self.unsentKey)
+    }
+
+    /// The reports left from without a network go with the next one, or when a thread is read.
+    private func sendReports() {
+        guard sendingReports == nil, !unsent.isEmpty, let transport, let me else { return }
+        sendingReports = Task {
+            defer { sendingReports = nil }
+            while let next = unsent.first {
+                do {
+                    try await transport.report(id: next.id, reason: next.reason, voter: me.voter)
+                } catch is CommentRefusal {
+                    // Too many for a day: the server will not take it, now or again.
+                } catch {
+                    Self.log.error("Report not sent: \(String(describing: error), privacy: .public)")
+                    return
+                }
+                if unsent.first == next { unsent.removeFirst() }
+                saveUnsent()
+            }
+        }
+    }
+
+    /// The reports on their way, for the tests.
+    func settle() async { await sendingReports?.value }
 
     // MARK: The moderator
 
@@ -246,10 +321,12 @@ public final class CommentsService {
     public func decide(_ id: Int, _ decision: CommentDecision) async throws {
         guard let transport, let me else { return }
         try await transport.decide(id: id, decision, voter: me.voter, name: me.name)
-        if decision == .ban {
-            threads = [:]
-        } else if decision == .remove {
-            for gameId in threads.keys { threads[gameId]?.remove(id) }
+        guard decision != .keep else { return }
+        for gameId in threads.keys {
+            change(gameId) { thread in
+                if decision == .ban, let author = thread.author(of: id) { thread.remove(by: author) }
+                thread.remove(id)
+            }
         }
     }
 
@@ -258,6 +335,8 @@ public final class CommentsService {
         threads = [:]
         drafts = [:]
         standing = nil
+        unsent = []
+        saveUnsent()
         hasAcceptedRules = false
         defaults.removeObject(forKey: Self.rulesKey)
     }
@@ -265,43 +344,56 @@ public final class CommentsService {
 
 extension CommentsService.Conversation {
     /// The next page under what is here.
-    fileprivate mutating func take(_ page: CommentsPage, shown: [GameComment]) {
-        let known = Set(comments.map(\.id))
-        comments += shown.filter { !known.contains($0.id) }
-        count = page.count
+    fileprivate mutating func take(_ page: CommentsPage) {
+        let known = Set(all.map(\.id))
+        all += page.comments.filter { !known.contains($0.id) }
+        total = page.count
         hasMore = page.more
-        oldest = page.comments.last?.id ?? oldest
         state = .loaded
     }
 
     fileprivate mutating func add(_ comment: GameComment, answering target: Int?) {
-        if let target {
-            guard let index = comments.firstIndex(where: { $0.id == target || $0.replies.contains { $0.id == target } }) else { return }
-            guard !comments[index].replies.contains(where: { $0.id == comment.id }) else { return }
-            comments[index].replies.append(comment)
-        } else {
-            guard !comments.contains(where: { $0.id == comment.id }) else { return }
-            comments.insert(comment, at: 0)
-        }
-        count += 1
         // Written before the thread came, or after it failed: it is one now.
         state = .loaded
+        if let target {
+            guard let index = all.firstIndex(where: { $0.id == target || $0.replies.contains { $0.id == target } }),
+                  !all[index].replies.contains(where: { $0.id == comment.id }) else { return }
+            all[index].replies.append(comment)
+        } else {
+            guard !all.contains(where: { $0.id == comment.id }) else { return }
+            all.insert(comment, at: 0)
+        }
+        total += 1
     }
 
     fileprivate mutating func remove(_ id: Int) {
-        if let index = comments.firstIndex(where: { $0.id == id }) {
-            if comments[index].replies.isEmpty {
-                comments.remove(at: index)
-            } else {
-                comments[index] = comments[index].emptied
-            }
-            count = max(0, count - 1)
-        } else if let index = comments.firstIndex(where: { $0.replies.contains { $0.id == id } }) {
-            comments[index].replies.removeAll { $0.id == id }
-            if comments[index].isRemoved, comments[index].replies.isEmpty { comments.remove(at: index) }
-            count = max(0, count - 1)
-        }
+        remove { $0.id == id }
     }
+
+    fileprivate mutating func remove(by author: String) {
+        remove { $0.author == author }
+    }
+
+    /// A comment with answers leaves its place to them.
+    private mutating func remove(where gone: (GameComment) -> Bool) {
+        let before = all.told
+        all = all.compactMap { comment in
+            var comment = comment
+            comment.replies.removeAll(where: gone)
+            guard comment.isRemoved || gone(comment) else { return comment }
+            return comment.replies.isEmpty ? nil : comment.emptied
+        }
+        total = max(0, total - before + all.told)
+    }
+
+    fileprivate func author(of id: Int) -> String? {
+        all.lazy.flatMap { [$0] + $0.replies }.first { $0.id == id }?.author
+    }
+}
+
+extension [GameComment] {
+    /// Comments with words in them, answers too.
+    fileprivate var told: Int { reduce(0) { $0 + ($1.isRemoved ? 0 : 1) + $1.replies.count } }
 }
 
 extension GameComment {

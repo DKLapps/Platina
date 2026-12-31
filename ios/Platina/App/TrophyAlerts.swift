@@ -45,6 +45,8 @@ final class TrophyAlerts {
     var errorMessage: String?
     /// Set by a tap on a notification: the tabs and the library open the game.
     var openRequest: OpenRequest?
+    /// Set by a tap on "Reported comment", the moderator's: the reports over the tabs.
+    var isShowingReports = false
 
     var isOn: Bool { state == .on }
     /// The server is set up and this device signs its requests (App Attest).
@@ -219,7 +221,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // The server's and the app's own both name the trophies.
         let trophyIds = info["trophyIds"] as? [Int] ?? []
         // A reply, or a report for the moderator (server/assistant/src/alerts-text.ts).
-        let opensComments = info["comments"] != nil
+        let comments = info["comments"] as? String
         await MainActor.run {
             ProductAnalytics.shared.capture(.notificationOpened)
             TrophyAlerts.shared.open(
@@ -227,8 +229,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 trophyKey: gameId.flatMap { id in
                     trophyIds.count == 1 ? trophyIds.first.map { TrophyRecord.key(gameId: id, trophyId: $0) } : nil
                 },
-                opensComments: opensComments
+                opensComments: comments == "reply"
             )
+            if comments == "report" { TrophyAlerts.shared.isShowingReports = true }
         }
     }
 }

@@ -18,6 +18,9 @@ private final class FakeComments: CommentsTransport, @unchecked Sendable {
     private(set) var reports: [(id: Int, reason: CommentReport)] = []
     private(set) var erased: [Int?] = []
     private(set) var asked: [Int?] = []
+    private(set) var unblocked: [String] = []
+    /// Runs once while the next page is on its way.
+    var onAsk: (@Sendable () async -> Void)?
 
     private func locked<T>(_ work: () throws -> T) throws -> T {
         try lock.withLock {
@@ -26,12 +29,18 @@ private final class FakeComments: CommentsTransport, @unchecked Sendable {
         }
     }
 
-    func comments(of game: String, before: Int?) async throws -> CommentsPage {
-        try locked {
+    func comments(of game: CommentDraft.Game, before: Int?) async throws -> CommentsPage {
+        let answer = try locked {
             asked.append(before)
             return before == nil ? page : older
         }
+        let work = onAsk
+        onAsk = nil
+        await work?()
+        return answer
     }
+
+    func unblock(author: String, voter: String) async throws { try locked { unblocked.append(author) } }
 
     func write(_ draft: CommentDraft) async throws -> GameComment {
         try locked {
@@ -146,19 +155,62 @@ struct CommentsTests {
         #expect(ids == [8])
     }
 
-    @Test("A reported comment goes from the phone for good; a failed report leaves it")
+    @Test("A reported comment goes from the phone at once and for good; its report waits for a network, over a relaunch too")
     func reporting() async throws {
         await comments.load(gameId)
         let eve = try #require(comments.thread(gameId).comments.last)
         server.failure = AssistantServerError.http(status: 500)
-        await #expect(throws: AssistantServerError.self) { try await comments.report(eve, reason: .spoiler) }
-        #expect(ids.contains(8))
+        comments.report(eve, reason: .spoiler)
+        await comments.settle()
+        #expect(ids == [9, 10, 11])
+        #expect(comments.thread(gameId).count == 3)
+        #expect(server.reports.isEmpty)
         server.failure = nil
-        try await comments.report(eve, reason: .spoiler)
+        let again = CommentsService(store: store, transport: server, defaults: defaults)
+        await again.load(gameId)
+        await again.settle()
         #expect(server.reports.map(\.reason) == [.spoiler])
-        #expect(ids == [9, 10, 11])
+        #expect(again.thread(gameId).comments.map(\.id) == [9])
+        await again.load(gameId, force: true)
+        await again.settle()
+        #expect(server.reports.count == 1)
+    }
+
+    @Test("What is written while a page is on its way is not lost to it, nor a failure to it")
+    func writingMeanwhile() async throws {
+        let comments = self.comments, gameId = self.gameId, server = self.server
+        server.onAsk = { try? await comments.write("41 hours", about: gameId) }
+        await comments.load(gameId)
+        // The page was older than the comment: asked for again.
+        #expect(server.asked == [nil, nil])
+        server.onAsk = {
+            try? await comments.write("Bow for the second boss", about: gameId)
+            server.failure = AssistantServerError.http(status: 500)
+        }
         await comments.load(gameId, force: true)
-        #expect(ids == [9, 10, 11])
+        #expect(comments.thread(gameId).state == .loaded)
+        #expect(comments.thread(gameId).comments.first?.text == "Bow for the second boss")
+    }
+
+    @Test("A screen that closes does not cut the request short")
+    func cancelled() async throws {
+        let comments = self.comments, gameId = self.gameId
+        let screen = Task { await comments.load(gameId) }
+        screen.cancel()
+        await comments.load(gameId)
+        #expect(comments.thread(gameId).state == .loaded)
+    }
+
+    @Test("Everything of the person's goes at once, and of a banned author's")
+    func removingAuthors() async throws {
+        await comments.load(gameId)
+        try await comments.write("41 hours", about: gameId)
+        try await comments.eraseAll()
+        #expect(ids == [9, 10, 11, 8])
+        try await comments.decide(8, .ban)
+        #expect(ids == [9, 11])
+        #expect(comments.thread(gameId).count == 2)
+        #expect(comments.thread(gameId).state == .loaded)
     }
 
     @Test("A blocked author's comments and answers do not show, after a relaunch too, until unblocked")
@@ -167,12 +219,14 @@ struct CommentsTests {
         let eve = try #require(comments.thread(gameId).comments.last)
         comments.block(authorOf: eve)
         #expect(ids == [9, 11])
+        #expect(comments.thread(gameId).count == 2)
+        await comments.settle()
+        #expect(server.reports.map(\.reason) == [.block])
         let again = CommentsService(store: store, transport: server, defaults: defaults)
         await again.load(gameId)
         #expect(again.thread(gameId).comments.map(\.id) == [9])
         #expect(again.blocked.map(\.name) == ["Eve"])
         again.unblock(try #require(again.blocked.first))
-        await again.load(gameId)
         #expect(again.thread(gameId).comments.map(\.id) == [9, 8])
     }
 
