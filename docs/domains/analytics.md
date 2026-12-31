@@ -47,6 +47,8 @@
 | `rating_shown` | на экране вопрос о сложности платины (§3.9 [screens.md](screens.md)) или приглашение к десятке | `place`: `moment`, `deck`, `invite`, `game` |
 | `rating_given` | платина оценена; изменение оценки не считается | `place`: `moment`, `deck`, `game` |
 | `rating_deck_closed` | десятка старых платин закрыта | `rated`: `0`, `1-4`, `5-9`, `10+` |
+| `comments_opened` | открыты комментарии игры | |
+| `comment_sent` | комментарий отправлен | `reply`: `true` — это ответ |
 | `app_error` | ошибка, без текста | `area`: `sign_in`, `session_expired`, `sync`, `plati`, `purchase`; `reason`, тип и код |
 | `$exception` | сбой, приходит при следующем запуске ([«Сбои»](#сбои)) | |
 

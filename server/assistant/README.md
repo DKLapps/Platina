@@ -80,7 +80,8 @@ Cloudflare выключен (`invocation_logs` в `wrangler.toml`): в адре�
 | `APP_ID` | `SY2L2VMQP7.dakacom.Platina` | Team ID + bundle id для App Attest |
 
 Секреты (не в файлах): `ANTHROPIC_API_KEY`, необязательный `DEV_TOKEN`; для уведомлений о трофеях —
-`APNS_KEY_P8` и `APNS_KEY_ID` (ключ APNs) и `TOKEN_KEY` (деплой создаёт его сам, один раз). KV: `ATTEST`
+`APNS_KEY_P8` и `APNS_KEY_ID` (ключ APNs) и `TOKEN_KEY` (деплой создаёт его сам, один раз); для жалоб на
+комментарии — `MODERATORS`. KV: `ATTEST`
 (ключи App Attest), `QUOTA` (счётчики, установки подписок, бесплатные игры), `GUIDES` (гайды, планы и главы прохождений на 30 дней, разобранный
 Stratege на 14 дней).
 
@@ -109,6 +110,7 @@ Stratege на 14 дней).
      не пройдёт, а деплой удалит старый `DEV_TOKEN` с Worker'а;
    - `APNS_KEY_P8` (текст файла `.p8` целиком), `APNS_KEY_ID` — ключ APNs из аккаунта разработчика
      Apple; без них нет уведомлений о трофеях;
+   - `PLATINA_MODERATORS` — PSN ID тех, кто решает жалобы на комментарии, через запятую (docs/assistant.md §12);
    - `ANTHROPIC_EVAL_API_KEY` — по желанию, ключ «Platina eval».
 5. **KV-пространства.** Actions → Assistant server → Run workflow → action `setup`. Он
    создаст `platina-assistant-attest`, `-quota`, `-guides` (если их нет) и напечатает их id.
