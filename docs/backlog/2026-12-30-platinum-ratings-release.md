@@ -4,7 +4,7 @@ type: feature
 priority: 2
 size: m
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 needs-owner: "дождаться решения Apple по 1.3, проверить сборку на iPhone, прочитать правки политики и App Privacy"
 branch: claude/platinum-ratings
 ---
@@ -20,7 +20,7 @@ branch: claude/platinum-ratings
   Настройках;
 - [ ] политика и ответы App Privacy из «Заметок» опубликованы после «да» владельца, `docs/app-store.md` §1 и §2
   поправлены;
-- [ ] «Что нового» на двух языках говорит об оценках;
+- [x] «Что нового» на двух языках говорит об оценках;
 - [ ] на доске PostHog есть воронка `rating_shown` → `rating_given` и `rating_deck_closed` по `rated`;
 - [ ] после первых 100 закрытых десяток решено, идём ли дальше.
 
