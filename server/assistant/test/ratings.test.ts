@@ -1,36 +1,11 @@
-import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
-import { nameKey, parseVote, quantile, RATINGS, RatingsBook, summarize, type RatingsStorage, type Vote } from "../src/ratings";
-import { MemoryKV } from "./helpers";
+import { nameKey, parseVote, quantile, RATINGS, RatingsBook, summarize, type Vote } from "../src/ratings";
+import { MemoryKV, sqlStorage } from "./helpers";
 
 // The players' ratings (docs/assistant.md §11): one vote per account and game, the lists of a game's
 // regions and consoles together, nothing said of a few votes, and the endpoints. The book runs on
 // node's own SQLite.
-
-function storage(): RatingsStorage {
-  const db = new DatabaseSync(":memory:");
-  return {
-    sql: {
-      // A statement runs at once on Cloudflare, whether its rows are read or not.
-      exec: (query, ...bindings) => {
-        const rows = db.prepare(query).all(...bindings) as Record<string, unknown>[];
-        return { toArray: () => rows };
-      },
-    },
-    transactionSync: (closure) => {
-      db.exec("BEGIN");
-      try {
-        const result = closure();
-        db.exec("COMMIT");
-        return result;
-      } catch (error) {
-        db.exec("ROLLBACK");
-        throw error;
-      }
-    },
-  };
-}
 
 const voter = (n: number) => n.toString(16).padStart(64, "0");
 const PS5 = "NPWR10001_00";
@@ -39,7 +14,7 @@ const OTHER = "NPWR10003_00";
 const vote = (difficulty: number, extra: Partial<Vote> = {}): Vote => ({ game: PS5, name: "Emberfall", shape: "30-12-4", difficulty, ...extra });
 
 function setUp() {
-  const store = storage();
+  const store = sqlStorage();
   const book = new RatingsBook({ storage: store });
   const RATINGS_BINDING = { idFromName: (name: string) => name, get: () => ({ fetch: (url: string, init: RequestInit) => book.fetch(new Request(url, init)) }) };
   const env = { ATTEST: new MemoryKV(), QUOTA: new MemoryKV(), GUIDES: new MemoryKV(), RATINGS: RATINGS_BINDING, TOKEN_KEY: "a key", DEV_TOKEN: "secret", ASSISTANT_ENABLED: "false" };

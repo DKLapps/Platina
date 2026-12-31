@@ -10,6 +10,7 @@ import { GUIDE_PROMPT_VERSION, readGuide } from "./guide";
 import { PROMPT_VERSION, type Language } from "./prompt";
 import { tierOf } from "./pro";
 import { consumeCall, quotaRefusal, refund } from "./quota";
+import { handleComments } from "./comments";
 import { handleRatings } from "./ratings";
 import { eventStream } from "./sse";
 import {
@@ -44,6 +45,8 @@ import { readChapter, readWalkthrough, WALKTHROUGH_PROMPT_VERSION } from "./walk
 //                                      watcher.ts): on, a new device token, off
 //   GET, POST, DELETE /v1/ratings, POST /v1/ratings/mine   the players' ratings of platinums
 //                                      (ratings.ts), no model
+//   GET, POST, DELETE /v1/comments, POST /v1/comments/{report,me,queue,decide}   their comments on
+//                                      games (comments.ts), no model
 //
 // /v1/turn and the POSTs that build come only from the real app: each carries an App Attest
 // assertion over its body (x-platina-key, x-platina-assertion), or, while the DEV_TOKEN secret
@@ -86,6 +89,8 @@ export default {
     // So do the players' ratings, in every country.
     const ratings = await handleRatings(request, env, (req, bytes) => authenticate(req, env, config, bytes));
     if (ratings) return ratings;
+    const comments = await handleComments(request, env, ctx, (req, bytes) => authenticate(req, env, config, bytes));
+    if (comments) return comments;
 
     const guidePath = /^\/v1\/guide\/([^/]+)$/.exec(url.pathname);
     const walkthroughPath = /^\/v1\/walkthrough\/([^/]+)(?:\/chapter\/([^/]+))?$/.exec(url.pathname);

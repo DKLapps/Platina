@@ -122,6 +122,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PLATINA_DEV_TOKEN: ${{ secrets.PLATINA_DEV_TOKEN }}
+          PLATINA_MODERATORS: ${{ secrets.PLATINA_MODERATORS }}
         run: |
           printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
           if [ -n "$PLATINA_DEV_TOKEN" ]; then
@@ -129,6 +130,12 @@ jobs:
           else
             echo "No PLATINA_DEV_TOKEN: the Worker keeps no DEV_TOKEN (App Attest only)."
             npx wrangler secret delete DEV_TOKEN 2>/dev/null || true
+          fi
+          if [ -n "$PLATINA_MODERATORS" ]; then
+            printf '%s' "$PLATINA_MODERATORS" | npx wrangler secret put MODERATORS
+          else
+            npx wrangler secret delete MODERATORS 2>/dev/null || true
+            echo "::warning::No PLATINA_MODERATORS: nobody can decide on reported comments (docs/assistant.md §12)."
           fi
       - name: Trophy notifications' secrets
         env:

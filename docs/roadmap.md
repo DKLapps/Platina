@@ -77,6 +77,8 @@
 - **Сложность платин от самих игроков**: вопрос после новой платины, старые платины по десять, среднее и часы на
   странице игры ([domains/screens.md](domains/screens.md) §3.9, [assistant.md](assistant.md) §11). До выпуска —
   [задача](backlog/2026-12-30-platinum-ratings-release.md).
+- **Комментарии и ответы** под игрой, с фильтром, жалобами и блокировкой ([domains/screens.md](domains/screens.md)
+  §3.10, [assistant.md](assistant.md) §12).
 
 ## Чего не будет
 

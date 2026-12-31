@@ -1,3 +1,5 @@
+import { DatabaseSync } from "node:sqlite";
+import type { RatingsStorage } from "../src/ratings";
 import type Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 
@@ -103,4 +105,29 @@ export function parseSSE(text: string): { event: string; data: any }[] {
       const data = /^data: (.*)$/m.exec(chunk)?.[1] ?? "null";
       return { event, data: JSON.parse(data) };
     });
+}
+
+/** A Durable Object's SQLite on node's own. */
+export function sqlStorage(): RatingsStorage {
+  const db = new DatabaseSync(":memory:");
+  return {
+    sql: {
+      // A statement runs at once on Cloudflare, whether its rows are read or not.
+      exec: (query, ...bindings) => {
+        const rows = db.prepare(query).all(...bindings) as Record<string, unknown>[];
+        return { toArray: () => rows };
+      },
+    },
+    transactionSync: (closure) => {
+      db.exec("BEGIN");
+      try {
+        const result = closure();
+        db.exec("COMMIT");
+        return result;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
 }

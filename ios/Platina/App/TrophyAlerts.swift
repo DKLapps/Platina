@@ -30,6 +30,8 @@ final class TrophyAlerts {
     struct OpenRequest: Equatable {
         let gameId: String
         var trophyKey: String?
+        /// Someone answered the person's comment there.
+        var opensComments = false
         let id = UUID()
         let at = Date()
 
@@ -43,6 +45,8 @@ final class TrophyAlerts {
     var errorMessage: String?
     /// Set by a tap on a notification: the tabs and the library open the game.
     var openRequest: OpenRequest?
+    /// Set by a tap on "Reported comment", the moderator's: the reports over the tabs.
+    var isShowingReports = false
 
     var isOn: Bool { state == .on }
     /// The server is set up and this device signs its requests (App Attest).
@@ -149,9 +153,9 @@ final class TrophyAlerts {
 
     /// A tap on a notification (the server's or the background refresh's), a search result or a
     /// widget: its game, and the trophy when it is about one.
-    func open(gameId: String?, trophyKey: String? = nil) {
+    func open(gameId: String?, trophyKey: String? = nil, opensComments: Bool = false) {
         guard let gameId, !gameId.isEmpty else { return }
-        openRequest = OpenRequest(gameId: gameId, trophyKey: trophyKey)
+        openRequest = OpenRequest(gameId: gameId, trophyKey: trophyKey, opensComments: opensComments)
     }
 
     private func requestDeviceToken() async -> String? {
@@ -216,14 +220,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let gameId = info["gameId"] as? String
         // The server's and the app's own both name the trophies.
         let trophyIds = info["trophyIds"] as? [Int] ?? []
+        // A reply, or a report for the moderator (server/assistant/src/alerts-text.ts).
+        let comments = info["comments"] as? String
         await MainActor.run {
             ProductAnalytics.shared.capture(.notificationOpened)
             TrophyAlerts.shared.open(
                 gameId: gameId,
                 trophyKey: gameId.flatMap { id in
                     trophyIds.count == 1 ? trophyIds.first.map { TrophyRecord.key(gameId: id, trophyId: $0) } : nil
-                }
+                },
+                opensComments: comments == "reply"
             )
+            if comments == "report" { TrophyAlerts.shared.isShowingReports = true }
         }
     }
 }

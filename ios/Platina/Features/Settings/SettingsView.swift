@@ -26,13 +26,14 @@ struct SettingsView: View {
     @State private var isConfirmingSignOut = false
     @State private var isConfirmingRatings = false
     @State private var ratingsError: String?
+    @State private var isShowingReports = false
     /// Turning trophy notifications on: Sony's sign-in once more, for the server's own code.
     @State private var isShowingAlertsSignIn = false
     @State private var isShowingPro = false
 
     /// The policy names this group: «Настройки › Конфиденциальность».
     private static let privacyId = "privacy"
-    private static let supportURL = URL(string: "https://dklapps.github.io/Platina/support.html")!
+    static let supportURL = URL(string: "https://dklapps.github.io/Platina/support.html")!
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -64,6 +65,22 @@ struct SettingsView: View {
                             set: { ProductAnalytics.shared.setEnabled($0); sendsStatistics = $0 }
                         ))
                     )
+                    if !app.comments.blocked.isEmpty {
+                        UniversalRow(
+                            String(localized: "comments.blocked.title"),
+                            icon: "person.slash",
+                            value: app.comments.blocked.count.formatted(),
+                            accessory: .navigation { BlockedAuthorsView() }
+                        )
+                    }
+                    if app.comments.standing?.moderator == true {
+                        UniversalRow(
+                            String(localized: "comments.reports.title"),
+                            icon: "flag",
+                            value: (app.comments.standing?.waiting ?? 0).formatted(),
+                            accessory: .action { isShowingReports = true }
+                        )
+                    }
                     if app.ratings.isAvailable {
                         UniversalRow(
                             String(localized: "settings.ratings.delete"),
@@ -98,6 +115,8 @@ struct SettingsView: View {
         .navigationTitle(Text("settings.title"))
         .navigationBarTitleDisplayMode(.inline)
         .proSheet(isPresented: $isShowingPro, from: .settings)
+        .sheet(isPresented: $isShowingReports) { ReportedCommentsView() }
+        .task { await app.comments.refreshStanding() }
         .sheet(isPresented: $isShowingAlertsSignIn) {
             SonyLoginSheet { result in
                 isShowingAlertsSignIn = false
@@ -132,6 +151,7 @@ struct SettingsView: View {
     private func deleteRatings() async {
         do {
             try await app.ratings.removeAll()
+            try await app.comments.eraseAll()
         } catch {
             ratingsError = String(localized: "settings.ratings.delete.error")
         }

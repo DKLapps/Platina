@@ -51,6 +51,10 @@ public enum ProductEvent: Equatable, Sendable {
     case ratingGiven(RatingPlace)
     /// The set of old platinums closed: how many of them were rated.
     case ratingDeckClosed(rated: Int)
+    /// A game's comments opened.
+    case commentsOpened
+    /// A comment written, or an answer to one.
+    case commentSent(isReply: Bool)
 
     public enum RatingPlace: String, Sendable, CaseIterable {
         /// Right after the platinum.
@@ -126,6 +130,8 @@ public enum ProductEvent: Equatable, Sendable {
         case .ratingShown: "rating_shown"
         case .ratingGiven: "rating_given"
         case .ratingDeckClosed: "rating_deck_closed"
+        case .commentsOpened: "comments_opened"
+        case .commentSent: "comment_sent"
         }
     }
 
@@ -133,7 +139,7 @@ public enum ProductEvent: Equatable, Sendable {
     /// everything free-form goes through `safeToken`.
     public var properties: [String: String] {
         switch self {
-        case .onboardingDone, .libraryLoaded, .trophyOpened, .stepDone, .notificationOpened, .sessionStarted:
+        case .onboardingDone, .libraryLoaded, .trophyOpened, .stepDone, .notificationOpened, .sessionStarted, .commentsOpened:
             [:]
         case .notifications(let answer):
             ["answer": answer.rawValue]
@@ -161,6 +167,8 @@ public enum ProductEvent: Equatable, Sendable {
             ["place": place.rawValue]
         case .ratingDeckClosed(let rated):
             ["rated": Self.ratedBucket(rated)]
+        case .commentSent(let isReply):
+            ["reply": String(isReply)]
         }
     }
 

@@ -58,3 +58,25 @@ export function signInAgainAlert(language: AlertLanguage): PushContent {
     ? { title: "Уведомления о трофеях на паузе", body: "Войдите в PSN снова в Platina, чтобы получать их дальше.", threadId: "account", data: { signIn: true } }
     : { title: "Trophy notifications paused", body: "Sign in to PSN again in Platina to keep getting them.", threadId: "account", data: { signIn: true } };
 }
+
+export interface CommentNotice {
+  /** Whose push it is (comments.ts). */
+  writer: string;
+  kind: "reply" | "report";
+  game: string;
+  gameName: string;
+  name: string;
+  text: string;
+}
+
+/** Someone answered the person's comment; for a moderator, someone reported one (comments.ts). */
+export function commentAlert(language: AlertLanguage, notice: CommentNotice): PushContent {
+  const letters = [...notice.text.replace(/\s+/g, " ")];
+  const text = letters.length > 140 ? `${letters.slice(0, 139).join("")}…` : letters.join("");
+  const ru = language === "ru";
+  const title =
+    notice.kind === "reply"
+      ? ru ? `Ответ от ${notice.name} · ${notice.gameName}` : `${notice.name} replied · ${notice.gameName}`
+      : ru ? `Жалоба на комментарий · ${notice.gameName}` : `Reported comment · ${notice.gameName}`;
+  return { title, body: notice.kind === "report" ? `${notice.name}: ${text}` : text, threadId: `comments-${notice.game}`, data: { ...(notice.kind === "reply" ? { gameId: notice.game } : {}), comments: notice.kind } };
+}

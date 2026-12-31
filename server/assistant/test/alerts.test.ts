@@ -253,6 +253,22 @@ describe("trophy watcher", () => {
     expect(storage.alarm).toBe(clock + WATCH.first);
   });
 
+  it("pushes a reply to the account it is for, and not to another one signed in on the phone", async () => {
+    const { voterCode, writerSeal } = await import("../src/comments");
+    const notice = async (account: string) =>
+      watcher.fetch(
+        new Request("https://watcher/notice", {
+          method: "POST",
+          body: JSON.stringify({ writer: await writerSeal(KEY, await voterCode(account)), kind: "reply", game: "NPWR1_00", gameName: "Emberfall", name: "Eve", text: "Yes" }),
+        }),
+      );
+    expect((await notice("7700000000000000002")).status).toBe(404);
+    expect(sony.pushes).toEqual([]);
+    expect((await notice("7700000000000000001")).status).toBe(200);
+    expect(sony.pushes).toHaveLength(1);
+    expect(JSON.stringify(sony.pushes)).toContain("Eve replied");
+  });
+
   it("only records the lists on the first look", async () => {
     await tick(WATCH.first);
     expect(sony.pushes).toEqual([]);
