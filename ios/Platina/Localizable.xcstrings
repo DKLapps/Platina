@@ -32,7 +32,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово"
+            "value": "Выполнено"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово"
+            "value": "Собрано"
           }
         }
       }
@@ -6029,7 +6029,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подробнее: %@"
+            "value": "Пояснение: %@"
           }
         }
       }
@@ -6047,7 +6047,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подробнее"
+            "value": "Пояснение"
           }
         }
       }
@@ -14097,7 +14097,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В пределах плана"
+            "value": "По плану"
           }
         }
       }
@@ -14115,7 +14115,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "сверх"
+            "value": "сверх лимита"
           }
         }
       }
@@ -16133,7 +16133,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорю"
+            "value": "Отвечаю"
           }
         }
       }
